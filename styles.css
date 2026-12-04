@@ -655,6 +655,7 @@ slot>ul>li>a:hover {
 
 .nav-hoist {
 	width: 100%;
+	position: absolute;
 }
 
 #nav-anchor {
