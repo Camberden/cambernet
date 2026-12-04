@@ -1,0 +1,14 @@
+<div id="workspace-console" class="vt323 grid-col-1" style="box-sizing: border-box; border-left: 0.3rem ridge grey; border-right: 0.3rem ridge grey; background-color: black;
+			 font-size: 1rem; color: mediumturquoise; min-height: 10rem; max-height: 10rem;">
+	<div id="wksp-console" style="text-align:left; max-height: 10rem; overflow-y: scroll;" x-data>
+		<div class="flex-table-r"><span x-html="'&hksearow;'"></div>
+		<div x-clock></div>
+		<div x-text="baseHyperlinks[0] + ' | ' + baseHyperlinks[1]"></div>
+		<div x-text="document.location"></div>
+		<div hx-post="/api/auth/version" hx-trigger="load" hx-target="this" hx-swap="outerHTML"></div>
+		<div hx-post="/api/auth/threads" hx-trigger="load delay:500ms" hx-target="this" hx-swap="outerHTML">
+		</div>
+
+	</div>
+	<!--|=====|-->
+</div>

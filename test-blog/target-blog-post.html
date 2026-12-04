@@ -1,18 +1,16 @@
 <div id="single-blog-post-display" x-data="{
 	blogItemSingle: {},
-}">
-	<div class="flex-table"
-		x-effect="blogItemSingle = await $get('/api/blog/' + CMBRutil.blogSelection); $nextTick(() => { console.log($event.target.innerText) });">
-		<template x-for="item in blogItemSingle">
-			<div :class="'flex-table-row grid-col-7x-1'">
-				<span x-html="item.id"></span>
-				<span x-html="item.title"></span>
-				<span x-html="item.location"></span>
-				<span x-html="item.audio"></span>
-				<span x-html="item.photos"></span>
-				<span x-html="item.tags"></span>
-				<span x-html="item.content"></span>
-				<wbr>
+}" x-effect="blogItemSingle = await $get('/api/blog/33');">
+	<div class="flex-table">
+		<template x-for="(item, index) in blogItemSingle" :key="index">
+			<div class="lora-bold flex-table-body">
+				<b class="flex-table-row" x-text="item.id" x-model="selectedBlogPost.id"></b>
+				<b class="flex-table-row" x-text="item.title" x-model="selectedBlogPost.title"></b>
+				<b class="flex-table-row" x-text="item.location" x-model="selectedBlogPost.location"></b>
+				<b class="flex-table-row" x-text="item.audio" x-model="selectedBlogPost.audio"></b>
+				<b class="flex-table-row" x-text="item.photos" x-model="selectedBlogPost.photos"></b>
+				<b class="flex-table-row" x-text="item.tags" x-model="selectedBlogPost.tags"></b>
+				<p class="flex-table-row" x-text="item.content" x-model="selectedBlogPost.content"></p>
 			</div>
 
 		</template>

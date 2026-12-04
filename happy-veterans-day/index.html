@@ -29,7 +29,7 @@
 
 <body data-theme="light" x-data="{
 		}" hx-get="../compon/tube.html" hx-target="this" hx-trigger="load" hx-swap="beforeend"
-	style="height:200vh; overflow-x: hidden" x-effect="siteUser = await $get('/api/auth/reactivate')">
+	style="height:200vh; overflow-x: hidden">
 
 	<nav id="nav" hx-get="/nav.html" hx-target="#nav" hx-trigger="load" hx-swap="innerHTML" x-bg></nav>
 
@@ -144,7 +144,7 @@
 							border-left-width: 0rem; border-top-width: 0rem;
 							background-image: url('../assets/artifacts/chrispy-headshot-2.jpg'); opacity: 90%; width:5rem; height:5rem; 
 							box-shadow:  0.1rem 0.1rem 0.5rem 0.1rem var(--cmbr-indigo);
-background-size: contain;">
+							background-size: contain;">
 						</div>
 						<div style="font-size: 1rem; text-align: left;"
 							x-effect="talking ? talkWithDots() : console.log();">
@@ -158,16 +158,6 @@ background-size: contain;">
 
 				</div>
 			</div>
-
-
-
-
-		</div>
-
-		<!-- <div vid-paused></div> -->
-
-		<!-- % outerHTML will Rain the Screen! -->
-		<div x-show="rainOn" hx-get="../template/rainfall.html" hx-target="this" hx-trigger="load" hx-swap="innerHTML">
 		</div>
 
 		<div style="
@@ -221,7 +211,7 @@ background-size: contain;">
 				<div class="grid-col-1-1">
 					<div class="miniship"
 						:style="linesRead ? 'animation: toAndFro infinite 8s ease-in-out;' : console.log()">
-						<img src="../assets/artifacts/usico.png" width="20" height="20" /<span>04</span>
+						<img src="../assets/artifacts/usico.png" width="20" height="20" /><span>04</span>
 					</div>
 					<div class="miniship" style="animation: toAndFro infinite 7s ease-in-out;"
 						@click="counter = 11; loadLine(lines[counter]);"><img src="../assets/artifacts/usico.png"

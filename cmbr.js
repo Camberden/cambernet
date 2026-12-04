@@ -62,27 +62,32 @@ document.addEventListener("alpine:init", () => {
 	});
 	Alpine.directive('autograph', function (el, { autographTimeout }) {
 		setTimeout(function () {
-			// el.setAttribute('x-show', false);
-			el.setAttribute('x-transition.duration.500ms', '');
-			const validity = CMBRutil.getUser() ? true : false;
+			let validity = CMBRutil.getUser() ? true : false;
 			console.table({ 'X-Autograph: Authenticated BEFORE 2000ms??': validity });
 			if (validity) {
+				el.setAttribute('style', 'opacity: 1; transition: opacity 0.5s ease-out;');
 				el.setAttribute('x-show', validity);
+				el.setAttribute('x-transition.duration.500ms', '');
 				el.setAttribute('x-cloak', validity);
 			}
+			validity = CMBRutil.getUser() ? true : false;
 			console.table({ 'X-Autograph: Authenticated AFTER 2500ms?': validity });
-
+			console.table({ 'X-Autograph User': CMBRutil.autograph() });
+			el.innerHTML = CMBRutil.getUser() ? CMBRutil.autograph()[0].toUpperCase() + CMBRutil.autograph().substring(1, CMBRutil.autograph().length) : "Anonymous";
 			clearTimeout(autographTimeout);
 		}, 2000);
+		el.setAttribute('style', 'opacity: 0.5');
 	});
-	Alpine.directive('clock', function (el, { expression }) {
-		el.setAttribute('x-transition', '');
+	Alpine.directive('clock', function (el, { clockTimeout }) {
+		el.setAttribute('x-transition.duration.500ms', '');
 		setInterval(() => {
 			const now = new Date();
 			const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long', hour: '2-digit', minute: '2-digit', second: '2-digit' };
 			const formattedDateAndTime = now.toLocaleDateString('en-US', options);
 			el.textContent = formattedDateAndTime;
+			clearTimeout(clockTimeout);
 		}, 1000);
+
 	});
 	Alpine.directive('retrieval', function (el, { expression }) {
 		console.log(expression);
@@ -98,10 +103,27 @@ document.addEventListener("alpine:init", () => {
 		};
 		el.appendChild(t);
 	});
-	// *=> end of Alpine Directives
+
+	/**
+	 * 
+	 * @param {HTMLElement} el 
+	 * @param {String} act 
+	 * @yields {CSSAnimation} CSS Animation
+	 * @description Applies a CSS Animation to an element
+	 * @example <div x-data x-vivacious:action="fade-in"></div>
+	 */
+	Alpine.directive('vivacious', function (el, { expression }) {
+		el.setAttribute(expression, '');
+		setTimeout(() => {
+			el.removeAttribute(expression);
+			// clearInterval();
+		}, 5000);
+	}) // *=> end of Alpine Directives
 
 	// !==========| Alpine Store |==========!
 	// TODO Get the Persist Plugin //
+
+
 	Alpine.store('site', {
 		origin: document.location.origin,
 		page: document.location.href,
@@ -125,6 +147,7 @@ document.addEventListener("alpine:init", () => {
 		},
 		rainOn: false,
 		toggleRain: function () {
+			console.log("Rain Toggle: " + (this.rainOn ? 'TRUE' : 'FALSE'));
 			this.rainOn = !this.rainOn;
 		}
 	});
@@ -145,7 +168,7 @@ document.addEventListener("alpine:init", () => {
 				setTimeout(() => {
 					this.open = false;
 					console.log('NOTIFIER OPEN: ' + (this.open ? 'TRUE' : 'FALSE'));
-				}, 1000);
+				}, 1500);
 			}
 		}
 	});
@@ -170,25 +193,6 @@ document.addEventListener("alpine:init", () => {
 			this.on = !this.on;
 		},
 	});
-	Alpine.store('vivacious', {
-		/**
-		 * 
-		 * @param {HTMLElement} el 
-		 * @param {String} act 
-		 * @yields {CSSAnimation} CSS Animation
-		 * @description Applies a CSS Animation to an element
-		 * @example <div x-data x-vivacious:action="fade-in"></div>
-		 */
-		action: (el) => {
-			el.setAttribute(act, '');
-			const doAct = setInterval(() => { el.removeAttribute(act); }, 1000);
-			clearInterval(doAct);
-		},
-		active: false,
-		toggle() {
-			this.active = !this.active;
-		},
-	})
 	// *=> end of Alpine Store
 });
 
@@ -435,28 +439,38 @@ const CMBRutil = {
 
 	/**
 	 * 
-	 * @param {String} currentUser ? null
 	 * @description Checks if a user is currently identified and returns a boolean
 	 * @returns 
 	 */
-	getUser: function (currentUser) {
-		// currentUser != null ? this.user = currentUser : this.user = null;
-		console.log("Current User: " + currentUser);
-		if (this.user === null) {
-			this.identified = false;
-			this.user = null;
-			return false;
-		} else {
-			return true;
+	getUser: function () {
+		return this.user !== null;
+	},
+	setUser: function (user) {
+		this.user = user || null;
+		this.identified = this.user !== null;
+		return this.user;
+	},
+	autograph: function () {
+		return this.user ? this.user.name : null;
+	},
+	loadUser: async function () {
+		try {
+			const response = await fetch('/api/auth/reactivate', {
+				credentials: 'same-origin',
+				headers: { Accept: 'application/json' }
+			});
+
+			if (!response.ok) {
+				return this.setUser(null);
+			}
+
+			const data = await response.json();
+			return this.setUser(data.user);
+		} catch (error) {
+			console.error('Unable to load authenticated user:', error);
+			return this.setUser(null);
 		}
 	},
-	setUser: function (username) {
-		console.log("Setting User: " + this.user);
-		console.log("Identified: " + this.identified);
-		this.idenitfied = true;
-		this.getUser(username);
-	},
-
 	interval: null,
 	killInterval: function (timer) {
 		clearInterval(timer);
@@ -469,15 +483,11 @@ const CMBRutil = {
 		return testMd;
 	},
 
-	iden: '',
-	identify: function (username) {
-		this.iden = username;
-	},
 	/**
 	 * @type {Number}
 	 * @description Determines which blog post is currently selected
 	 */
-	blogSelection: 1,
+	blogSelection: 33,
 	blogToggle: function (update) {
 		this.blogSelection = update;
 	},
@@ -636,25 +646,27 @@ const CMBRutil = {
 	 * @description Reads site index URL and provides gateway for development servers and all configured domains
 	 *  */
 	atSiteIndex: function () {
-		if (document.location.href.endsWith("legacyindex.html")) {
-			return false;
-		} else if (document.location.href.length <= 22) {
-			return false;;
-		} else if (baseHyperlinks.includes(document.location.href)) {
+		if (document.location.href.length >= 22) {
 			return true;
-		} else if (document.location.href.endsWith("index.html")) {
-			return true;
-			/*
-			$ Removed following reindexing; prevents <nav> from being displayed outside index on nested pages.
-			} else if (document.location.href.endsWith(document.location.port + "/")) {
-				return true; 
-			*/
-		} else {
+		}
+		/*
+		$ Removed following reindexing; prevents <nav> from being displayed outside index on nested pages.
+		} else if (document.location.href.endsWith(document.location.port + "/")) {
+			return true; 
+		*/
+		else {
 			return false;
 		}
 	},
 	atSiteBlog: function () {
 		if (document.location.href.includes("blog")) {
+			return true;
+		} else {
+			return false;
+		}
+	},
+	atSiteTestBlog: function () {
+		if (document.location.href.includes("test")) {
 			return true;
 		} else {
 			return false;
@@ -669,6 +681,13 @@ const CMBRutil = {
 	},
 	atSiteVday: function () {
 		if (document.location.href.includes("happy-veterans-day")) {
+			return true;
+		} else {
+			return false;
+		}
+	},
+	atSiteCloudspace: function () {
+		if (document.location.href.includes("cloudspace")) {
 			return true;
 		} else {
 			return false;

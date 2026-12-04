@@ -20,16 +20,19 @@
 			this.randomizePhotos(this.photos);
 		}, 10000);
 	},
-}" x-effect="photos = await CMBRutil.connectCMBRjson(['travel-photos']); randomizePhotos(photos); slideshow();">
+}" x-init="photos = await CMBRutil.connectCMBRjson(['travel-photos']); randomizePhotos(photos); slideshow();">
 
 	<div id="page-info">
 		<p>
-			Welcome to the <i class="affection">camberden</i> corner.<br>
+			Welcome to the <i>camberden</i> corner,
+			<ins x-autograph>
+				<img width="100%" height="100%" src="../images/squares-fade.svg" alt="loading..."
+					cmbr-loading /></ins>.<br>
 			I'm the author, <i>Chrispy,</i> and this site serves as my personal
-			corner of the internet where I post my music and musings and an assortment
+			spot on the internet where I post my music and musings and an assortment
 			of modest software projects. Whatever I create here is meaningful enough
 			to me to justify its existence. One must endeavor to create meaning and
-			substance in the real world in ways which reveal themselves to the beholder.<br>
+			substance in this reality.<br>
 			All the best,<br>
 			<span class="chrispy">🌾🌾🌾 Chrispy 🌾🌾🌾 </span>
 		</p>

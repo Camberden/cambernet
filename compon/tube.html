@@ -17,8 +17,8 @@
 	// ===> BLOG YOUTUBE PLAYER ===>
 	// https://www.youtube.com/embed?listType=playlist&list=PLC77007E23FF423C6 // FOR PLAYLIST //
 	var player;
-	var done = false;
 	var nowPlaying = '';
+	var playColors = false;
 	var playerTag = document.createElement("script");
 	playerTag.src = "https://www.youtube.com/iframe_api";
 	var firstScriptTag = document.getElementsByTagName("script")[0];
@@ -28,7 +28,7 @@
 	// /* |==========| YOUTUBE PLAYER API VARIABLES & FUNCTIONS |====================> */
 	function onYouTubeIframeAPIReady() {
 		player = new YT.Player("player", {
-			height: "100%",
+			height: "300",
 			width: "100%",
 			videoId: tubeVideoIdentity,
 			playerVars: {
@@ -47,11 +47,19 @@
 	function onPlayerReady(event) {
 		event.target.cueVideoById(tubeVideoIdentity);
 	};
+
+	// ! playColors Monitors whether it is playing! :o
 	function onPlayerStateChange(event) {
-		if (event.data == YT.PlayerState.PLAYING && !done) {
-			const ytStateTimeout = setTimeout(console.info("Sixty-five-thousand."), 65000);
-			done = true;
+		const ytStateTimeout = setTimeout(
+			playColors = false,
+			console.info("Sixty-five-thousand."),
+			console.info('playColors is now false'),
+			65000);
+		if (event.data == YT.PlayerState.PLAYING) {
 			clearTimeout(ytStateTimeout);
+			console.info('cleared s65000');
+			playColors = true;
+			console.info('playColors is now true');
 		}
 	};
 	/**
@@ -73,10 +81,12 @@
 			console.groupCollapsed("Loaded & Paused " + player.videoTitle);
 			console.groupEnd();
 			nowPlaying = player.videoTitle;
+			console.log('Playcolors: @ pauseVidonConsole after: ' + playColors);
 		}, 500));
 		console.log("Now Playing: " + nowPlaying);
 	};
 	function loadTubeVideo() {
+		playColors = false;
 		try {
 			if (!tubeVideoIdentity) {
 				player.cueVideoById("TrlKxV5KWJo");
@@ -100,4 +110,6 @@
 			pauseVideoOnConsole();
 		}
 	}
+
+
 </script>

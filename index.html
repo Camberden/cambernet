@@ -7,10 +7,11 @@
 	<meta name="referrer" content="no-referrer" />
 	<link rel="shortcut icon" href="images/cmbr-sig.svg">
 	<link rel="stylesheet" type="text/css" href="styles.css" media="screen" />
-	<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+	<link rel="stylesheet" type="text/css" href="mediaquery.css" media="screen" />
+	<!-- <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
 		integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
 	<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-		integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+		integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script> -->
 	<script src="https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js"></script>
 	<script defer src="https://unpkg.com/alpinejs-fetch@latest/dist/api.min.js"></script>
 	<script defer src="https://cdn.jsdelivr.net/npm/@imacrayon/alpine-ajax@0.12.6/dist/cdn.min.js"></script>
@@ -25,14 +26,11 @@
 </head>
 
 <body data-theme="dark" x-data="{
-	purgeInterval: function() {
-			CMBRutil.killInterval(CMBRutil.interval); 
-		},
-	}" x-effect="CMBRutil.user = $get ('/api/auth/reactivate')">
+	}">
 
-	<nav id="nav" hx-get="nav.html" hx-target="this" hx-trigger="load" hx-swap="innerHTML" x-bg></nav>
+	<!-- <nav id="nav" hx-get="/nav.html" hx-target="#nav" hx-trigger="load" hx-swap="innerHTML" x-bg></nav> -->
 
-	<main class="index-grid cmbr-item">
+	<main class="index-grid">
 
 		<div class=" signature-div">
 			<img id="signature" src="images/cmbr-sig-transform.svg" alt="cmbr">
@@ -48,31 +46,49 @@
 				<div id="camberden-bar" class="grid-col-1-1-1 cmbr-item-center"
 					style="background-color: var(--cmbr-blass);">
 					<!--! AuthAccess !-->
-					<div style="border: 0.2rem ridge transparent; width:12rem;" value="loginlogout"
-						hx-get="../template/exmodal.html" hx-target="#loginlogout" hx-trigger="load delay:2000ms"
-						hx-swap="outerHTML transition:true" x-data="{}">
-
+					<div style="box-sizing:border-box; border: 0.7rem solid transparent; max-height: min-content; width:12rem;"
+						value="loginlogout" hx-get="../template/exmodal.html" hx-target="#loginlogout"
+						hx-trigger="load delay:2000ms" hx-swap="outerHTML transition:true" x-data>
 						<button id="loginlogout" class="cmbr-button-chrispy">
 							<img width="100%" height="100%" src="../images/squares-fade.svg" alt="loading..."
 								cmbr-loading />
 						</button>
 					</div>
 					<!--! Clock !-->
-					<div><samp class="vt323" x-clock></samp></div>
-					<!--! User Prompter !-->
-					<div hx-get="template/user.html" hx-trigger="load delay:2000ms" hx-target="#cmbr-u"
-						hx-swap="outerHTML transition:true" x-show="CMBRutil.getUser(CMBRutil.user)">
-						<div id="cmbr-u" cmbr-i>
-							<img width="100%" height="100%" src="../images/squares-fade.svg" alt="loading..."
-								cmbr-loading />
+					<div class="grid-col-1">
+						<div style="text-wrap:none; flex-wrap: nowrap; justify-content: center; align-items: center;">
+							<span x-text="'႔ ႔ ᠸ^ ^  <'" x-vivacious:action="camberfade"></span>
+							<div class="lora-bold" style="font-size: 0.5rem;" x-clock x-vivacious:action="camberfade">
+							</div>
 						</div>
 					</div>
+					<!--! Shit !-->
+					<div class="grid-col-1-1-1" x-vivacious:action="camberfade" cmbr-right x-data="{
+						setting: document.body.dataset.theme,
+						getSetting: function(value) {
+								return this.setting === value;
+						},
+						toggleMode: function (value){
+								this.setting = value;
+								Alpine.store('thematic').setMode(value);
+								document.body.dataset.theme = this.setting;
+						},
+					}">
+						<span id="dark" class="data-theme-button"
+							:style="getSetting($el.id) ? 'color:initial' : 'color:transparent'"
+							@click="toggleMode($el.id)">🌙</span>
+						<span id="light" class="data-theme-button"
+							:style="getSetting($el.id) ? 'color:initial' : 'color:transparent'"
+							@click="toggleMode($el.id)">☀️</span>
+						<span id="legacy" class="data-theme-button"
+							:style="getSetting($el.id) ? 'color:initial' : 'color:transparent'"
+							@click="toggleMode($el.id)">🪻</span>
+					</div>
+
 				</div>
 
 			</div>
 
-		</div>
-		</div>
 		</div>
 
 		<div hx-get="template/indexinfo.html" hx-trigger="load" hx-target="this" hx-swap="innerHTML"
@@ -84,17 +100,16 @@
 			hx-swap="innerHTML" hx-target="#sections-target" hx-trigger="load" x-cloak>
 			<div id="sections-target" style="background-color: var(--cmbr-blass);"></div>
 		</div>
+		<div hx-get="template/user.html" hx-trigger="load" hx-target="footer" hx-swap="innerHTML">
+		</div>
 		<hr class="hr-cmbr-gradient">
 
-		<footer class="index-footer" style="background-color: var(--cmbr-grid-box); color: var(--link-color);">
-			<p id="footer-text">Made with ♡ by Chrispy</p>
-			<p>Last updated on <span x-ref="update" id="latest-update"></span></p>
-			<p lang="jp"><span id="japanese-date"></span></p>
+
+		<footer hx-get="footer.html" hx-trigger="load delay:500ms" hx-target="this" hx-swap="outerHTML settle:500ms">
 		</footer>
 
 	</main>
 
-	<script src="action.js"></script>
 </body>
 
 </html>

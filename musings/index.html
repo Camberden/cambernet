@@ -14,7 +14,8 @@
 	<title>Chrispy's Musings</title>
 </head>
 
-<body data-theme="dark" x-effect="siteUser = await $get('/api/auth/reactivate')">
+<body data-theme="dark" hx-get="../compon/tube.html" hx-target="this" hx-trigger="load" hx-swap="beforeend">
+
 	<nav id="nav" hx-get="/nav.html" hx-target="#nav" hx-trigger="load" hx-swap="innerHTML" x-bg></nav>
 
 	<main class="flex-grid-cmbr grid-col-1-3-1">

@@ -1,6 +1,8 @@
 <div x-data>
 	<form id="logout-form" class="cmbr-flexfixed" action='/api/auth/logout' method='POST'
-		@submit="CMBRutil.setUser(null); $store.cmbr.setSiteUser(null);">
+		@submit="CMBRutil.setUser(null);">
+		<input type="hidden" name="returnTo"
+			:value="window.location.pathname + window.location.search + window.location.hash">
 
 		<h2 :id="$id('modal-title')" class="marker-green">Confirm Logout?</h2>
 		<hr class=" hr-cmbr-dark-gradient">
@@ -10,8 +12,7 @@
 			<button class="cmbr-button-chrispy" type="button" x-on:click="openModal = false" cmbr-i>
 				Cancel
 			</button>
-			<button class="cmbr-button-chrispy"
-				x-on:submit="openModal = false; CMBRutil.setUser(null); $store.cmbr.setSiteUser(null);" type="submit"
+			<button class="cmbr-button-chrispy" x-on:submit="openModal = false; CMBRutil.setUser(null);" type="submit"
 				id="logout" cmbr-i>Logout</button>
 		</div>
 	</form>

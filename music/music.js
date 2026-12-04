@@ -44,7 +44,7 @@ const tracks = [ // ../assets/music-tracks/music-
 
 const trackList = document.getElementById("track-list");
 let selectedTrack = tracks[0];
-const nowPlaying = document.getElementById("now-playing");
+const CMBRnowPlaying = document.getElementById("now-playing");
 const trackPlayerControls = document.getElementById("track-player-controls");
 let currentAudio = new Audio();
 const sortByYear = document.getElementById("sort-by-year");
@@ -129,7 +129,7 @@ function enableMusicSortButtons() {
 	 * @param {Track} trackObject
 **/
 function loadSelectedTrack(trackObject) {
-	nowPlaying.textContent = trackObject.title;
+	CMBRnowPlaying.textContent = trackObject.title;
 	highlightSelectedTrack();
 	currentAudio = trackObject.audioFileLink;
 	trackPlayerControls.innerHTML = `<audio preload="none" controls>
@@ -139,7 +139,7 @@ function loadSelectedTrack(trackObject) {
 }
 
 function highlightSelectedTrack() {
-	nowPlaying.classList.add("now-playing-highlight");
+	CMBRnowPlaying.classList.add("now-playing-highlight");
 	for (let li of trackList.children) {
 		li.classList.remove("track-list-selected-highlight");
 	}

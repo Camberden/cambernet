@@ -1,0 +1,144 @@
+<!-- ! |---| NAV 2 |---| ! -->
+<div id="nav-2-test" x-data="{ active: 0,  navTwoTestTitle: 'Player' }">
+	<div x-data="{
+								id: 2,
+								tubeVids: {},
+								get expanded() {
+										return this.active === this.id;
+								},
+								set expanded(value) {
+										this.active = value ? this.id : null;
+								},
+								tubeVideoInput: '',
+								tubeListHover: false,
+								vidSubmit: false,
+								localPlayColor: false,
+
+								getTubeVidId: function(str) {
+										let tubeIdStart = str.split('v=')[1];
+										if (tubeIdStart.includes('&')) {
+												let tubeIdDoubleSplit = tubeIdStart.substring(0, tubeIdStart.indexOf('&'));
+												return tubeIdDoubleSplit;
+										} else {
+												return tubeIdStart;
+											}
+										},
+								getNowPlaying: function() {
+									return nowPlaying;
+								},
+								currentPlaySymbol: '⏹︎',
+								getPlayColors: function() {
+									const pcl = setInterval(() => {
+										
+										if (playColors === true) {
+											this.localPlayColor = true;
+											this.currentPlaySymbol = '⏵︎'
+										} 
+										if (playColors === false) {
+											this.localPlayColor = false;
+											this.currentPlaySymbol = '⏸︎';
+										}
+									}, 1000);
+
+								},
+								colorizedSkips: function(ele){
+									const colorArray = [
+										'var(--mo1-1)',
+										'var(--mo1-2)',
+										'var(--mo1-3)',
+										'var(--mo1-4)',
+										'var(--mo1-5)',
+										'var(--mo1-6)',
+										'var(--mo1-7)',
+										'var(--mo1-8)',
+										'var(--mo1-9)',
+										'var(--mo2-9)',
+										'var(--mo2-8)',
+										'var(--mo2-7)',
+										'var(--mo2-6)',
+										'var(--mo2-5)',
+										'var(--mo2-4)',
+										'var(--mo2-3)',
+										'var(--mo2-2)',
+										'var(--mo2-1)',
+									];
+									let clrR;
+									let clrG;
+									let clrB;
+									const colorArrayTwo = [30];
+									for (let i = 0; i < 30; i++) {
+										clrR = parseInt(200 - (i * 5)).toFixed(0);
+										clrG = parseInt(100 + (i * 4)).toFixed(0);
+										clrB = parseInt(50 * (i % 5) + 1).toFixed(0);
+										colorArrayTwo.push(`rgb(${clrR}, ${clrG}, ${clrB})`);
+									};
+									let c = 0;
+									const tbtn = document.querySelector('#tube-button');
+									const bTcolorize = setInterval(() => {
+										ele.setAttribute('style', `color: ${colorArrayTwo[c]};`);
+										tbtn.setAttribute('style', `border-bottom-color: ${colorArrayTwo[c]};`)
+										// sout('Colorarraytwoaye: ' + colorArrayTwo[c] + 'Aye ' + c);
+										c++;
+										if (c === colorArrayTwo.length) {
+											c = 0;
+										};
+										if (this.localPlayColor === false) {
+											ele.setAttribute('style', 'color: inherit; border-bottom-color: black;');
+											clearInterval(bTcolorize);
+										}
+									}, 1000);
+								},
+								
+							}" x-init="tubeVids = await CMBRutil.connectCMBRjson(['tubeVideos']); $nextTick(() => { getPlayColors() });">
+
+		<button id="tube-button" type="button" @click="expanded = !expanded"
+			:class="localPlayColor ? 'trigger-access vt323 ico-flourish': 'trigger-access vt323'"
+			:style="expanded ? 'border-bottom: 0.5rem ridge forestgreen;' : 'border-bottom: 0.5rem ridge inherit;'">
+			<div class="trigger-dropdown"
+				:style="expanded ? 'background-color: inherit' : 'background-color: transparent'"
+				x-effect="localPlayColor ? colorizedSkips($el) : sout();" x-cloak>
+
+				<div
+					:style="localPlayColor ? 'color: yellow; text-shadow: 0.2rem 0.2rem 0.2rem black' : 'color: inherit;'">
+					<span x-show="!expanded && !localPlayColor" x-text="'⏹︎'"></span>
+
+					<samp x-show="expanded || localPlayColor" x-html="currentPlaySymbol"></samp>
+
+					<span x-text="navTwoTestTitle"></span>
+				</div>
+
+			</div>
+		</button>
+
+		<div class="trigger-collapse" x-show="expanded" cmbr-left x-collapse style="resize: horizontal;">
+			<div>
+				<b class="chrispy" style="background-image: var(--cmbr-legacy-gradient); font-size: 1.3rem;"
+					x-text="'Youtube Player'"></b>
+				<hr class="hr-cmbr-legacy-gradient"><br>
+			</div>
+			<div style=" border-bottom: 0.3rem ridge black !important;">
+				<slot x-ref="navSlot2" class="trigger-links">
+					<div id="player"></div>
+					<label for="tube-video-input"></label>
+					<input id="tube-video-input" class="input-legacy" style="width:80%;" name="tube-video-input"
+						x-ref="tubeVidRef" x-model="tubeVideoInput" type="text" placeholder="Paste tube video address!"
+						x-effect="tubeVideoInput.length >= 1 ? vidSubmit = true : vidSubmit = false;" />
+					<hr class="hr-cmbr-dark-gradient">
+					<div class="grid-col-1-1">
+						<button class="trigger-box" x-show="!vidSubmit" x-text="'⨂'" disabled></button>
+						<button class="trigger-box" x-show="vidSubmit"
+							@click="tubeVideoIdentity=getTubeVidId(tubeVideoInput); $nextTick(() => { loadTubeVideo(); tubeVideoInput = ''; })"
+							x-text="'Load Video'"></button>
+						<select @change="tubeVideoIdentity = $el.value; $nextTick(() => { loadTubeVideo(); })">
+							<option x-text="'Select Video'" disabled></option>
+							<template x-for="(item, index) in tubeVids" :key="index">
+								<option x-text="getTubeVidId(item)">
+								</option>
+							</template>
+						</select>
+					</div>
+				</slot>
+			</div>
+		</div> <!-- % END YOUTUBE PLAYER HANDLE % -->
+	</div> <!-- $ End Nav 2 $ -->
+	<!-- |=====| ♪ |=====| -->

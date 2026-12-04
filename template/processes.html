@@ -1,6 +1,6 @@
 <div id="process-handle" x-data="{
-
-}" x-effect="parsedProcess = $get('/api/auth/processes')">
+	parsedProcess: {},
+}" x-init="parsedProcess = await $get('/api/auth/processes')">
 	<template x-for="proc in parsedProcess">
 		<div>
 			<span x-text="'|===| Process |====>'" style="color:cornflowerblue;"></span>
@@ -10,7 +10,7 @@
 					<span x-text="' ' + item + '...'"></span>
 				</div>
 			</template>
-			<span x-text="'|===| End Process |===|'" style="color:coral;"></span>
+			<span x-text="'|===| End Process |===|'" style="color:indianred;"></span>
 		</div>
 	</template>
 </div>

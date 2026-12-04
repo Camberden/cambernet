@@ -1,40 +1,45 @@
-<div id="calendar-handle" class="dashboard-item">
+<div id="calendar-handle" class="dashboard-item" data-color-scheme="dark">
 	<div>
-		<h2 class="marker-green">Calendar</h2>
-		<hr class="hr-cmbr-dark-gradient">
+		<hr class="hr-cmbr-groove-top">
 	</div>
-	<div x-data=" {
+	<div x-data="{
 		calendar: null,
-		events: [
-			{
-				id: 1,
-				title: 'Rush of Feeling Day',
-				start: '2026-07-09',
-				end: '2026-07-09',
-			},
-			{
-				id: 2,
-				title: 'Accounting Career Begins',
-				start: '2026-03-09',
-				// end: '2026-03-09',
-				display: 'background',
-			},
-			{
-				id: 3,
-				title: 'Sunrise Day',
-				start: '2026-04-03',
-				// end: '2026-03-09',
-				display: 'background',
-			},
+		events: [],
+		categories: [
+			'Task',
+			'Anniversary',
+			'Holiday',
+			'Aspiration',
+			'Achievement',
+			'Milestone',
+			'Finances',
+			'Deadline',
+			'Book',
+			'Studies',
+			'Fitness',
+			'Recipe',
+			'Creation',
+			'Software',
+			'Travel',
+			'Expedition',
+			'Loss',
+			'Friendship',
 		],
+		loading: true,
+		loadError: null,
 		newEventTitle: null,
 		newEventStart: null,
 		newEventEnd: null,
+		newEventInfo: null,
+		newEventCategory: null,
 
-		init() {
+		async init() {
+			await this.loadEvents();
+
 			this.calendar = new FullCalendar.Calendar(this.$refs.calendar, {
-				events: (info, success) => success(this.events),
-				initialDate: '2026-04-12',
+				events: (info, success) => success([...this.events]),
+				// all/global.js includes the dayGrid, interaction, and multiMonth plugins.
+				// themes/monarch/global.js registers the Monarch theme plugin globally.
 				/**
 				 * @field initialView
 				 * @options multiMonthYear dayGridMonth
@@ -48,103 +53,239 @@
 					center: 'title',
 					end: 'today prev,next' // will normally be on the right. if RTL, will be on the left
 				},
-				// titleFormat: { year: 'numeric', month: 'short' },
-				// titleRangeSeparator: ' \u2013 ',
-				multiMonthMaxColumns: 2,
-				multiMonthMinWidth: 400,
-				height: 600,
-				expandRows: false,
+				
+				titleFormat: { year: 'numeric', month: 'short' },
+				titleRangeSeparator: ' \u2013 ',
+				// multiMonthMaxColumns: 2,
+				// multiMonthMinWidth: 400,
+				// height: 600,
+				expandRows: true,
 				selectable: true,
 				unselectAuto: false,
 				editable: true,
 				navLinks: true,
-				// navLinkDayClick: true,
-				// navLinkWeekClick: true,
+				navLinkDayClick: true,
+				navLinkWeekClick: true,
 				select: (info) => {
 					this.newEventStart = info.startStr
 					this.newEventEnd = info.endStr
 				},
-				eventClick: (info) => {
-					if (confirm('Are you sure you want to remove this event?')) {
+				eventClick: async (info) => {
+					if (!confirm('Are you sure you want to remove this event?')) return;
+
+					const eventId = info.event.id;
+
+					try {
+						const response = await fetch(
+							`/api/media/calendar/${encodeURIComponent(eventId)}`,
+							{
+								method: 'DELETE',
+								credentials: 'same-origin',
+								headers: {
+									Accept: 'application/json',
+								},
+							},
+						);
+
+						const result = await response.json().catch(() => ({}));
+
+						if (!response.ok) {
+							throw new Error(
+								result.error || `Calendar delete failed with status ${response.status}`,
+							);
+						}
+
 						const index = this.getEventIndex(info);
-						this.events.splice(index, 1);
-						this.calendar.refetchEvents();
-					};
+						if (index !== -1) this.events.splice(index, 1);
+						info.event.remove();
+					} catch (error) {
+						console.error('Unable to delete calendar event:', error);
+						this.loadError = error.message || 'Calendar event could not be deleted.';
+						alert(this.loadError);
+					}
 				},
-				eventChange: (info) => {
+				eventChange: async (info) => {
+					const eventId = info.event.id;
+					const start = info.event.startStr;
+					const end = info.event.endStr || null;
 					const index = this.getEventIndex(info);
-	
-					this.events[index].start = info.event.startStr
-					this.events[index].end = info.event.endStr
+
+					try {
+						const response = await fetch(
+							`/api/media/calendar/${encodeURIComponent(eventId)}`,
+							{
+								method: 'PUT',
+								credentials: 'same-origin',
+								headers: {
+								'Content-Type': 'application/json',
+									Accept: 'application/json',
+								},
+							body: JSON.stringify({ start, end }),
+							},
+						);
+
+						const result = await response.json().catch(() => ({}));
+
+						if (!response.ok) {
+							throw new Error(
+								result.error || `Calendar update failed with status ${response.status}`,
+							);
+						}
+
+					if (index !== -1) {
+						this.events[index].start = info.event.startStr;
+						this.events[index].end = end;
+						}
+					} catch (error) {
+						info.revert();
+						console.error('Unable to update calendar event:', error);
+						this.loadError = error.message || 'Calendar event could not be updated.';
+						alert(this.loadError);
+					}
 				},
-			})
-	
+			});
 			this.calendar.render();
+		},
+		async loadEvents() {
+			try {
+				const response = await fetch('/api/media/calendar/', {
+					credentials: 'same-origin',
+					headers: { Accept: 'application/json' },
+				});
+
+				if (!response.ok) {
+					throw new Error(`Calendar request failed with ${response.status}`);
+				}
+
+				const calendarEvents = await response.json();
+				this.events = Array.isArray(calendarEvents) ? calendarEvents : [];
+			} catch (error) {
+				console.error('Unable to load calendar events:', error);
+				this.loadError = 'Calendar events could not be loaded.';
+				this.events = [];
+			} finally {
+				this.loading = false;
+			}
 		},
 		getEventIndex(info) {
 			return this.events.findIndex((event) => event.id == info.event.id);
 		},
-		addEvent() {
-			if (! this.newEventTitle || ! this.newEventStart) {
+		async addEvent() {
+			if (!this.newEventTitle || !this.newEventStart) {
 				return alert('Please choose a title and start date for the event!');
 			}
-	
-			let event = {
-				id: Date.now(),
-				title: this.newEventTitle,
-				start: this.newEventStart,
-				end: this.newEventEnd,
+
+			try {
+				const response = await fetch('/api/media/calendar', {
+					method: 'POST',
+					credentials: 'same-origin',
+					headers: {
+						'Content-Type': 'application/json',
+						Accept: 'application/json',
+					},
+					body: JSON.stringify({
+						title: this.newEventTitle,
+						start: this.newEventStart,
+						end: this.newEventEnd || null,
+						info: this.newEventInfo || null,
+						category: this.newEventCategory || null,
+					}),
+				});
+
+				const result = await response.json().catch(() => ({}));
+				if (!response.ok) {
+					throw new Error(
+						result.error || `Calendar creation failed with status ${response.status}`,
+					);
+				}
+
+				this.events.push(result);
+				this.calendar.refetchEvents();
+
+				this.newEventTitle = null;
+				this.newEventStart = null;
+				this.newEventEnd = null;
+				this.newEventInfo = null;
+				this.newEventCategory = null;
+				this.calendar.unselect();
+			} catch (error) {
+				console.error('Unable to create calendar event:', error);
+				this.loadError = error.message || 'Calendar event could not be created.';
+				alert(this.loadError);
 			}
-	
-			this.events.push(event);
-			this.calendar.refetchEvents();
-	
-			this.newEventTitle = null
-			this.newEventStart = null
-			this.newEventEnd = null
-	
-			this.calendar.unselect();
+		},
+		destroy() {
+			this.calendar?.destroy();
 		},
 	}">
 		<!-- % Calendar Itself % -->
 		<div x-ref="calendar"></div>
+		<p x-show="loading">Loading calendar events...</p>
+		<p x-show="loadError" x-text="loadError"></p>
 
-		<div id="calendar-table" class="flex-table">
-			<h2 class="marker flex-table-header">List of Events</h2>
-			<hr class="hr-cmbr-gradient">
-			<ul id="calendar-event-list" class="flex-table-body">
+		<div id="calendar-table">
 
-				<template x-for="event in events" :key="event.id">
+			<div><b x-text="'Event Submission'"></b>
+				<hr cmbrhr>
+			</div>
 
-					<li :class="'listed-event flex-table-row'"
-						x-text="`${event.title}: ${event.start} ${(event.end ? ' through ' + event.end : '')}`">
-					</li>
-				</template>
-			</ul>
-
-			<form x-on:submit.prevent="addEvent">
-				<h2 class="marker flex-table-header">Adding a new event</h2>
-				<p class="flex-table-row">Select a date or date range on the calendar and enter a title to
-					create a new event.</p>
-				<div class="flex-table-row grid-col-1-3-1">
-					<label for="new-event-title">Event Title</label>
-					<input id="new-event-title" type="text" x-model="newEventTitle" placeholder="Event title">
-					<button class="button-grid-col" type="submit">Submit</button>
+			<form style="flex-flow:column wrap; align-items: flex-end;" x-on:submit.prevent="addEvent">
+				<div class="grid-col-1-1" style="padding:0.1rem;"><label for="new-event-title">Event
+						Title</label>
+					<input id="new-event-title" class="input-legacy" style="width: 100%;" type="text"
+						x-model="newEventTitle" placeholder="Event title">
+					<label for="new-event-info">Event Info</label>
+					<input id="new-event-info" class="input-legacy" style="width: 100%;" type="text"
+						x-model="newEventInfo" placeholder="Event info">
+					<label for="new-event-category">Event Category</label>
+					<select id="new-event-category" style="width: 100%;" type="select" x-model="newEventCategory">
+						<option value="null" x-text="'Select Category'" selected></option>
+						<template x-for="(categ, index) in categories" :key="index">
+							<option x-html="categ"></option>
+						</template>
+					</select>
+					<button class="cmbr-button-chrispy" type="submit">Submit</button>
+					<div class="miniship" style="background-color: cadetblue;"></div>
 				</div>
 			</form>
 
-			<h2 class="marker flex-table-header">Moving events and changing duration</h2>
-			<p class="flex-table-row">Drag an event to move it to a different day. Drag the right edge to change
-				the duration.</p>
-			<h2 class="marker flex-table-header">Deleting an event</h2>
-			<p class="flex-table-row">Click an event and confirm to remove it.</p>
+
+			<div>
+				<b x-text="'Browse Events Collection'"></b>
+				<hr cmbrhr>
+				<select>
+					<template x-for="event in events" :key="event.id">
+						<option
+							x-text="`${event.title}: ${event.start.substring(0, 10)}${event.end ? ' through ' + event.end.substring(0, 10) : ''}`">
+						</option>
+					</template>
+				</select>
+			</div>
+			<div><b class="lora-bold" x-text="'ωℴℓᶠ LISTO'"></b>
+				<ul>
+					<li x-text="newEventTitle"
+						:style="(newEventTitle !== '' && newEventTitle !== null) ? 'color: chartreuse;' : 'color: sienna;'">
+					</li>
+					<li x-text="newEventStart"
+						:style="(newEventStart !== '' && newEventStart !== null) ? 'color: chartreuse;' : 'color: sienna;'">
+					</li>
+					<li x-text="newEventEnd"
+						:style="(newEventEnd !== '' && newEventEnd !== null) ? 'color: chartreuse;' : 'color: sienna;'">
+					</li>
+					<li x-text="newEventInfo"
+						:style="(newEventInfo !== '' && newEventInfo !== null) ? 'color: chartreuse;' : 'color: sienna;'">
+					</li>
+					<li x-text="newEventCategory"
+						:style="categories.includes(newEventCategory) ? 'color: chartreuse;' : 'color: sienna;'">
+					</li>
+				</ul>
+			</div>
+
 		</div>
-
-
 	</div>
 </div>
 
-<script>
+<!-- Legacy event data retained for future migration:
 	// |=====| CALENDAR UTILITY |=====| //
 
 	class LifeEvent {
@@ -201,4 +342,4 @@
 			"Would have maxxed out CO salary, but no worries."),
 
 	];
-</script>
+-->

@@ -1,11 +1,10 @@
 const { verifyToken } = require('../services/tokenService');
-const cookieParser = require('cookie-parser');
 
 exports.cookieJwtAuth = (req, res, next) => {
 	try {
-		if (req.cookies.jwt_token) {
-			const cook = cookieParser.signedCookie(req.cookies.jwt_token);
-			const user = verifyToken(cook);
+		const token = req.cookies.jwt_token || req.signedCookies?.jwt_token;
+		if (token) {
+			const user = verifyToken(token);
 			if (user) {
 				console.log("Accessed @ cookieJwtAuth!");
 				req.user = user;

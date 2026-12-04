@@ -23,7 +23,7 @@
 
 <body x-ref="body" data-theme="dark" x-data="{
 	
-}" x-effect="siteUser = await $get('/api/auth/reactivate')">
+}" hx-get="../compon/tube.html" hx-target="this" hx-trigger="load" hx-swap="beforeend">
 	<nav id="nav" hx-get="/nav.html" hx-target="#nav" hx-trigger="load" hx-swap="innerHTML" x-bg>
 	</nav>
 

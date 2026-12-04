@@ -1,20 +1,43 @@
 <div id="sections-handle" x-data="{ 
-    atHome: CMBRutil.atSiteIndex(),
+    homeSection: false,
+    atHomeSection: function() {
+        if (document.location.href.length <= 22) {
+            this.homeSection = true;
+        } else {
+            this.homeSection = false;
+        }
+    },
     atVday: CMBRutil.atSiteVday(),
     basePath: document.location.origin + '/',
     homePage:  'Homepage ↺',
+    currentSection: '',
+    loadSection: function(){
+        if (!this.atVday) {
+            this.currentSection = (window.location.pathname).substring((window.location.pathname).indexOf('/') + 1,
+            (window.location.pathname).length).toLowerCase().replace('/','');
+        };
+        if (this.atVday) {
+            this.currentSection = 'Cheers!';
+        };
+            return this.currentSection;
+    },
+    wrangledSection: '',
+    wrangleSectionTitle(){
+        this.wrangledSection = (window.location.pathname).substring((window.location.pathname).indexOf('/') + 1,
+            (window.location.pathname).length).trim();
+            return this.wrangledSection;
+    },
     sitemap: {
         links: {
                 internal: [
 
-                    ['cloudspace', 'Cloudspace'],
                     ['workspace', 'Workspace'],
-                    ['testblog', 'Testblog'],
-                    ['blog', 'Blog'],
-                    ['test-blog', 'Testblog'],
+                    ['cloudspace', 'Cloudspace'],
+                    // ['blog', 'Blog'],
+                    // ['test-blog', 'Testblog'],
                     ['music', 'Original Music'],
-                    ['expeditions', 'Expeditions'],
                     ['studies', 'Studies'],
+                    ['expeditions', 'Expeditions'],
                     ['fantasypad', 'Fantasypad'],
                     ['happy-veterans-day', 'Happy Veteran\'s Day!']
                 ],
@@ -66,9 +89,9 @@
                 },
             },
         },
-    }">
+    }" x-effect="atHomeSection();">
 
-    <template x-if="atHome">
+    <template x-if="homeSection">
         <div>
             <template x-for="link in sitemap.links.internal" :key="index">
                 <div :class="'section-title'">
@@ -80,25 +103,30 @@
     </template>
 
 
-    <template x-if="!atHome">
+    <template x-if="!homeSection">
         <div>
             <b class="chrispy" style="background-image: var(--cmbr-legacy-gradient); font-size: 1.3rem;"
-                x-text="'Internal'"></b>
+                x-text="'Internal'"></b><i x-text="' @ ' + loadSection()"></i>
             <hr class="hr-cmbr-legacy-gradient"><br>
         </div>
     </template>
-    <template x-if="!atHome">
+    <template x-if="!homeSection">
         <div :class="'section-title'" :style="'padding:0.1rem'">
             <a x-text="homePage" :href="basePath" :data-route="'/'">
             </a>
         </div>
     </template>
 
-    <template x-if="!atHome">
+    <template x-if="!homeSection">
         <div>
             <template x-for=" link in sitemap.links.internal" :key="index">
-                <div :class="'section-title'" :style="'padding:0.1rem'">
-                    <a x-text="link[1]" :href="basePath + link[0]" :data-route="'/' + link[0] + '/'">
+                <div :class="link[0] === (currentSection) ? 'common-background' : 'section-title'"
+                    :style="'padding:0.1rem'">
+                    <a x-text="link[1]"
+                        :style="link[0] === (currentSection) ? 'color: var(--listing-hi); cursor:default;' : 'color: var(--section-title);'"
+                        :class="link[0] === (currentSection) ? 'rarr' : ''"
+                        :href="link[0] !== (currentSection) ? basePath + link[0] : ''"
+                        :data-route="link[0] !== (currentSection) ? '/' + link[0] + '/' : ''">
                     </a>
                 </div>
             </template>
@@ -106,7 +134,7 @@
         </div>
     </template>
 
-    <template x-if="!atHome">
+    <template x-if="!homeSection">
         <div>
             <b class="chrispy" style="background-image: var(--cmbr-legacy-gradient); font-size: 1.3rem;"
                 x-text="'External'"></b>
@@ -114,7 +142,7 @@
         </div>
     </template>
 
-    <template x-if="!atHome">
+    <template x-if="!homeSection">
         <div class="grid-col-1-1">
             <template x-for="(category, index) in Object.keys(sitemap.links.external)" :key="index">
                 <div style="padding: 0.1rem; border-bottom: 0.3rem ridge black !important;">

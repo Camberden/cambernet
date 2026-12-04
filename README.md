@@ -40,3 +40,12 @@ I'm proud to say that this has become an enjoyable hobby.
 * 750ms AT #ALTER: hx-trigger="htmx:before-settle" hx-swap="innerHTML settle:750ms" SETTING NOTICE AT #NOTIFIER
 * 1s
 * 1250ms
+
+#### X-AUTOGRAPH PATTERN
+_Custom AlpineJS Directive for lazy-loading a resource, replacing the loader on success._
+* The x-autograph directive writes the user's name into the innerHTML of its div upon successful validation, removing the svg loader img element gracefully.
+```
+<div x-autograph>
+	<img width="100%" height="100%" src="../images/squares-fade.svg" alt="loading..." cmbr-loading />
+</div>
+```

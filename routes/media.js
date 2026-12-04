@@ -41,8 +41,12 @@ router.post('/upload', upload.single('heic-photo'), function (req, res) {
 	// res.redirect('/');
 });
 
+/* // ! |====================>
+* IMAGE & DOCUMENT RETRIEVAL
+*/ // ! |====================>
+
 router.get('/uploads', async (req, res, next) => {
-	console.log("HELLOOOOO FOLDERS?>?>?")
+	console.log("Uploads Photos Access")
 	try {
 		const togetFolder = './images/uploads';
 		const fhouwdoughs = fs.readdirSync(togetFolder);
@@ -57,7 +61,6 @@ router.get('/uploads', async (req, res, next) => {
 		next();
 	}
 });
-
 router.get('/travel-photos', async (req, res, next) => {
 	console.log("Travel Photos Access")
 	try {
@@ -75,7 +78,6 @@ router.get('/travel-photos', async (req, res, next) => {
 		next();
 	}
 });
-
 router.get('/reference-docs', async (req, res, next) => {
 	console.log("Reference Docs Access")
 	try {
@@ -93,7 +95,6 @@ router.get('/reference-docs', async (req, res, next) => {
 		next();
 	}
 });
-
 router.get('/fantasy-graphics', async (req, res, next) => {
 	console.log("Fantasy Graphics Access")
 	try {
@@ -107,7 +108,7 @@ router.get('/fantasy-graphics', async (req, res, next) => {
 		}
 	} catch (err) {
 		console.error("Issue");
-		res.next();
+		next();
 	}
 });
 router.get('/artifacts', async (req, res, next) => {
@@ -143,6 +144,10 @@ router.get('/blog-photos', async (req, res, next) => {
 	}
 });
 
+/* // ! |====================>
+^ CLOUDS	
+*/ // ! |====================>
+
 router.get('/clouds', async (req, res) => {
 	if (!req.message) {
 		console.log('No message... yet!');
@@ -173,8 +178,6 @@ router.get('/clouds', async (req, res) => {
 		res.status(500).json({ error: 'Failed to fetch clouds' });
 	}
 });
-
-
 
 router.post('/clouds', cookieJwtAuth, async (req, res) => {
 
@@ -209,7 +212,7 @@ router.post('/clouds', cookieJwtAuth, async (req, res) => {
 });
 
 router.delete('/clouds/:id', cookieJwtAuth, async (req, res) => {
-	console.log("Todos API: router.delete(`/:id`) [const { deleteCloudId } = req.params;]");
+	console.log("Clouds API: router.delete(`/:id`) [const { deleteCloudId } = req.params;]");
 	// pool.releaseConnection();
 	await pool.getConnection();
 	try {
@@ -253,4 +256,217 @@ router.delete('/clouds/:id', cookieJwtAuth, async (req, res) => {
 	}
 });
 
+
+/* // ! |====================>
+% CALENDAR EVENTS
+*/ // ! |====================>
+
+router.get('/calendar', async (req, res) => {
+	let connection;
+	try {
+		connection = await pool.getConnection();
+		console.log("Calendar Events before query");
+		const [calendarEvents] = await connection.execute(
+			'SELECT cal.id, cal.user_id, cal.title, cal.start, cal.end, cal.info, cal.category, u.username FROM calendar cal JOIN users u ON cal.user_id = u.id ORDER BY cal.start DESC'
+		);
+		console.log("Cal after query before release");
+
+		const parsedCalendarEvents = calendarEvents.map(calendarEvent => ({
+			id: calendarEvent.id,
+			title: calendarEvent.title,
+			start: calendarEvent.start,
+			end: calendarEvent.end,
+			extendedProps: {
+				info: calendarEvent.info || null,
+				category: calendarEvent.category || null,
+			}
+		}));
+		console.log("Calendar Events parsed");
+
+		return res.json(parsedCalendarEvents);
+	} catch (error) {
+		console.error('fetch error:', error);
+		return res.status(500).json({ error: 'Failed to fetch calendar events!' });
+	} finally {
+		connection?.release();
+	}
+});
+
+router.post('/calendar', cookieJwtAuth, async (req, res) => {
+	const userId = req.user?.payload?.id;
+	const payload = req.body ?? {};
+	const customProps = payload.extendedProps ?? {};
+	const {
+		title,
+		start,
+		end = null,
+		info: directInfo,
+		category: directCategory,
+	} = payload;
+	const info = directInfo ?? customProps.info ?? null;
+	const category = directCategory ?? customProps.category ?? null;
+
+	if (!userId) {
+		return res.status(401).json({ error: 'Unauthorized' });
+	}
+
+	if (typeof title !== 'string' || !title.trim() || !start) {
+		return res.status(400).json({ error: 'Title and start date are required' });
+	}
+
+	let connection;
+
+	try {
+		connection = await pool.getConnection();
+
+		const [result] = await connection.execute(
+			'INSERT INTO calendar (user_id, title, `start`, `end`, info, category) VALUES (?, ?, ?, ?, ?, ?)',
+			[userId, title.trim(), start, end || null, info, category]
+		);
+
+		return res.status(201).json({
+			id: result.insertId,
+			title: title.trim(),
+			start,
+			end: end || null,
+			extendedProps: {
+				info,
+				category,
+			},
+		});
+	} catch (error) {
+		console.error('Calendar event creation error:', error);
+		return res.status(500).json({ error: 'Failed to create calendar event' });
+	} finally {
+		connection?.release();
+	}
+
+});
+
+
+router.put('/calendar/:id', cookieJwtAuth, async (req, res) => {
+	const eventId = Number.parseInt(req.params.id, 10);
+	const userId = req.user?.payload?.id;
+	const { start, end = null } = req.body ?? {};
+
+	if (!Number.isInteger(eventId) || eventId < 1) {
+		return res.status(400).json({ error: 'Invalid calendar event id' });
+	}
+
+	if (!userId) {
+		return res.status(401).json({ error: 'Unauthorized' });
+	}
+
+	if (typeof start !== 'string' || !start.trim()) {
+		return res.status(400).json({ error: 'A start date is required' });
+	}
+
+	if (end !== null && typeof end !== 'string') {
+		return res.status(400).json({ error: 'The end date must be a string or null' });
+	}
+
+	let connection;
+
+	try {
+		connection = await pool.getConnection();
+
+		const [calendarEvents] = await connection.execute(
+			'SELECT user_id FROM calendar WHERE id = ?',
+			[eventId]
+		);
+
+		if (calendarEvents.length === 0) {
+			return res.status(404).json({ error: 'Calendar event not found' });
+		}
+
+		if (String(calendarEvents[0].user_id) !== String(userId)) {
+			return res.status(403).json({ error: 'Unauthorized' });
+		}
+
+		const [result] = await connection.execute(
+			'UPDATE calendar SET `start` = ?, `end` = ? WHERE id = ? AND user_id = ?',
+			[start, end || null, eventId, userId]
+		);
+
+
+		if (result.affectedRows !== 1) {
+			return res.status(404).json({ error: 'Calendar event not found' });
+		}
+
+		return res.json({
+			message: 'Calendar event updated successfully',
+			id: eventId,
+		});
+	} catch (error) {
+		if (ReferenceError) {
+			console.error('ReferenceError:', error);
+			console.info(error.type);
+		} else {
+			console.error('Calendar event PUT Non-Reference Error:', error);
+			console.info(error.type);
+		}
+		return res.status(500).json({ error: 'Failed to update calendar event at PUT' });
+	} finally {
+		connection?.release();
+	}
+});
+
+router.delete('/calendar/:id', cookieJwtAuth, async (req, res) => {
+	const eventId = Number.parseInt(req.params.id, 10);
+	const userId = req.user?.payload?.id;
+
+	if (!Number.isInteger(eventId) || eventId < 1) {
+		return res.status(400).json({ error: 'Invalid calendar event id' });
+	}
+
+	if (!userId) {
+		return res.status(401).json({ error: 'Unauthorized' });
+	}
+
+	let connection;
+
+	try {
+		connection = await pool.getConnection();
+
+		const [calendarEvents] = await connection.execute(
+			'SELECT user_id FROM calendar WHERE id = ?',
+			[eventId]
+		);
+
+		if (calendarEvents.length === 0) {
+			return res.status(404).json({ error: 'Calendar event not found' });
+		}
+
+		if (String(calendarEvents[0].user_id) !== String(userId)) {
+			return res.status(403).json({ error: 'Unauthorized' });
+		}
+
+		const [result] = await connection.execute(
+			'DELETE FROM calendar WHERE id = ? AND user_id = ?',
+			[eventId, userId]
+		);
+
+		if (result.affectedRows !== 1) {
+			return res.status(404).json({ error: 'Calendar event not found' });
+		}
+
+		return res.json({
+			message: 'Calendar event DELETE successful',
+			id: eventId,
+		});
+	} catch (error) {
+		if (ReferenceError) {
+			console.error('ReferenceError:', error);
+			console.info(error.type);
+		} else {
+			console.error('Calendar event DELETE Non-Reference Error:', error);
+			console.info(error.type);
+		}
+		return res.status(500).json({ error: 'Failed to DELETE calendar event' });
+	} finally {
+		connection?.release();
+	}
+});
+
+// |==========| MODULE EXPORTS |==========| //
 module.exports = router;

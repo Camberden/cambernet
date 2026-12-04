@@ -1,9 +1,12 @@
-<div style="border: 0.2rem ridge transparent; width: 12rem;" x-data>
-	<template x-for="(spec, index) in CMBRutil.user" :key=" index">
-		<div style="color: burlywood;" x-data>
-			<template x-if="index === 'identity'">
-				<samp class="rarr" x-html="spec" x-initialized="$store.cmbr.setSiteUser(spec)"></samp>
-			</template>
+<div style="border: 0.2rem ridge transparent; width: 12rem;" x-data="{ user: null, loading: true }"
+	x-init="user = await CMBRutil.loadUser(); loading = false">
+	<template x-if="loading">
+		<samp class="rarr">Checking session...</samp>
+	</template>
+	<template x-if="!loading && user">
+		<div style="color: burlywood;">
+			<div class="rarr">Welcome, <u x-text="user.name"></u><span x-text="'!'"></span></div>
+			<i class="nusr" x-text="'Account'"></i><span class="nmro" x-text="user.id"></span>
 		</div>
 	</template>
 </div>

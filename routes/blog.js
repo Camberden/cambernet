@@ -34,7 +34,7 @@ router.post('/', cookieJwtAuth, async (req, res, next) => {
     await pool.releaseConnection();
 
     // res.redirect('../blog/blog.html');
-    res.redirect('../../test-blog/test-blog.html');
+    res.redirect('../../test-blog/');
 
     // res.send({
     //   message: '(1) Blog post created successfully!',
@@ -46,7 +46,6 @@ router.post('/', cookieJwtAuth, async (req, res, next) => {
     console.error('Blog post creation error:', error);
     res.status(500).json({ error: 'Failed to create blog post' });
   }
-
   next();
 });
 router.get('/', async (req, res) => {
@@ -102,10 +101,9 @@ router.get('/all/:username', cookieJwtAuth, async (req, res) => {
     const parsedPosts = posts.map(post => ({
       ...post,
     }));
-    // tags: post.tags ? JSON.parse(post.tags) : [];
-    content: post.content ? markdownMarkup(post.content) : '';
-
-    console.log(content + 'This is content, ' + typeof content + 'This is content type, ' + typeof post.content + 'This is post.content type');
+    //  tags: post.tags ? JSON.parse(post.tags) : [],
+    // content: post.content ? markdownMarkup(post.content) : ''
+    // console.log(content + 'This is content, ' + typeof content + 'This is content type, ' + typeof post.content + 'This is post.content type');
     pool.releaseConnection();
     res.json(parsedPosts);
   } catch (error) {

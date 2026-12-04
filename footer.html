@@ -1,5 +1,6 @@
-<footer class="index-footer" x-data="{
-	latestUpdate: 'Sunday, October 11th, 2026',
+<footer class="index-footer" style="background-color: var(--cmbr-grid-box); color: var(--link-color);" x-data="{
+	latestUpdateEN: 'Friday, December 4th, 2026',
+	latestUpdateJP: '',
 	convertDate: function (month, calendarDay, year) {
 		const convertedMonth = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 		const convertedCalendarDay = calendarDay.replace(/[^0-9]/g, ' ');
@@ -13,7 +14,7 @@
 	 * @returns {Date} Formatted Date
 	 */
 	formatter: function (update) { 
-		const x = update.split(' '); return convertDate(x[1], x[2], x[3]); 
+		const x = update.split(' '); return  this.convertDate(x[1], x[2], x[3]); 
 	},
 	/**
 	 * @param {Date} date
@@ -54,12 +55,13 @@
 				japaneseDate += '(' + japaneseDaysOfWeek[i] + ')';
 			}
 		}
-		document.querySelector('#japanese-date').textContent = japaneseDate;
+		return japaneseDate;
 	},
-}" x-effect="convertToJapaneseDate(formatter(latestUpdate));">
+}" x-init="latestUpdateJP = convertToJapaneseDate(formatter(latestUpdateEN));">
 
-	<p id="footer-text" class="marker">Nearly Abandoned: Why? It's Hurting Me.</p>
-	<p class="marker">Last updated on <span x-text="latestUpdate"></span></p>
-	<p lang="jp"><span id="japanese-date"></span></p>
 
+	<p id="footer-text" x-text="'Made with ❤︎ by Chrispy'"></p>
+	<span x-text="'Last updated on '"></span>
+	<span x-text="latestUpdateEN"></span>
+	<p lang="jp"><span x-text="latestUpdateJP" class="yusei-magic-regular"></span></p>
 </footer>

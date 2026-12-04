@@ -9,24 +9,26 @@
 	<link rel="stylesheet" type="text/css" href="/mediaquery.css" media="screen" />
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/simplemde/1.11/simplemde.min.css">
 	<script src="https://cdn.jsdelivr.net/simplemde/1.11/simplemde.min.js"></script>
-	<script defer src="https://cdn.jsdelivr.net/npm/@imacrayon/alpine-ajax@0.12.6/dist/cdn.min.js"></script>
+
+	<script src="https://unpkg.com/smoothscroll-polyfill@0.4.4/dist/smoothscroll.js"></script>
+	<script defer src="https://unpkg.com/alpinejs-fetch@latest/dist/api.min.js"></script>
 	<script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/focus@3.x.x/dist/cdn.min.js"></script>
 	<script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.x.x/dist/cdn.min.js"></script>
-	<script defer src="https://unpkg.com/alpinejs-fetch@latest/dist/api.min.js"></script>
-
+	<script defer src="https://cdn.jsdelivr.net/npm/@imacrayon/alpine-ajax@0.12.6/dist/cdn.min.js"></script>
 	<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+
 	<script src="https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/dompurify@3.4/dist/purify.min.js"></script>
+
 	<script src="/cmbr.js"></script>
 	<script src="/htmx.js"></script>
 	<title>Chrispy's Cloudspace</title>
 </head>
 
-<body data-theme="light" style="height:150vh; background-image: url('/assets/artifacts/wallpaper-cereal-1.jpg');
- overflow-x: hidden" x-data="{
-	siteUser: {},
-}" x-effect="siteUser = await $get('/api/auth/reactivate')">
-	<nav id=" nav" hx-get="../nav.html" hx-target="this" hx-trigger="load" hx-swap="innerHTML" x-bg>
+<body data-theme="light" style="max-height: 200vh; overflow-x: hidden !important;" x-data="{
+	}" hx-get="../compon/tube.html" hx-target="this" hx-trigger="load" hx-swap="beforeend">
+
+	<nav hx-get="../nav.html" hx-target="this" hx-trigger="load" hx-swap="innerHTML" x-bg>
 	</nav>
 
 	<main x-data="{
@@ -128,6 +130,10 @@
 			const result = this.sky.find(x => x.id === clId).thought;
 			return result;
 		},
+		getCloudWeightById: function(clId) {
+			const result = sky.find(x => x.id === clId).weight;
+			return result;
+		},
 
 	}" x-init="sky = await getClouds();">
 		<!-- % !ALTER! % -->
@@ -140,11 +146,8 @@
 			<div>
 				<i x-text="'Hi there! Nice catch! :D'"></i>
 			</div>
-			<div id="notifier"></div>
+			<!-- <div id="notifier"></div> -->
 		</slot>
-		<div x-show="$store.cmbr.rainOn" hx-get="../template/rainfall.html" hx-target="this" hx-trigger="load"
-			hx-swap="innerHTML">
-		</div>
 
 		<!-- ! NOTIFIER ! %-->
 
@@ -178,38 +181,44 @@
 			style="z-index:90; position: sticky; opacity: 100%; left:0%; bottom:25%; top:50%; width:25rem; height: 20rem; text-align: left;">
 		</section> -->
 
-
 		<section class="cmbr-flexfixed"
-			style=" z-index:60; background: var(--cmbr-blass); opacity: 90%; height:20rem; border: 0.5rem groove black;">
+			style=" z-index:60; background: var(--cmbr-blass); opacity: 90%; height:40rem; border: 0.5rem groove black;">
 			<div id="cloudDataList">
 				<!-- ! TEMPLATE ! -->
-				<button class="cmbr-button" style="font-size: 2rem;" x-text="'⛆'"
-					@click="$store.cmbr.toggleRain();"></button>
-				<dl>
-					<template x-for="cloud in getClouds()">
-						<div class=" grid-col-5x-1" @mouseenter="cloudSelected = cloud.id"
-							:style="cloudSelected === cloud.id ? 'background-color:darkslategrey; color:goldenrod; cursor: pointer;' : 'background-color:inherit;'"
-							style="width:30rem; height:fit-content; text-align: left; border: 0.1rem solid cornflowerblue;">
-							<div>
-								<b x-html="cloud.id"></b>
-							</div>
-							<div>
-								<b x-html="cloud.username"></b>
-							</div>
-							<div>
-								<dt x-html="cloud.title"></dt>
-							</div>
-							<div>
-								<dd x-html="cloud.thought"></dd>
-							</div>
-							<div>
-								<button style="border-color:darkred;" :hx-delete="'/api/media/clouds/' + cloud.id"
-									hx-trigger="click" hx-target="#alter" hx-swap="none settle:1s transition:true"
-									@click="htmx.process($el)" x-text="'Delete'"></button>
-							</div>
+				<div class="grid-col-5x-1 flex-table-header lora-bold" style="color: indianred;">
+					<div x-text="'ID'"></div>
+					<div x-text="'User'"></div>
+					<div x-text="'Cloud Title'"></div>
+					<div x-text="'Thought'"></div>
+					<!-- <div x-text="'Weight'"></div> -->
+					<div x-text="'Delete?'"></div>
+					<!-- <div x-text="'Update?'"></div> -->
+				</div>
+				<hr class="hr-groove-top">
+				<template x-for="cloud in getClouds()">
+					<div class=" grid-col-5x-1" @mouseenter="cloudSelected = cloud.id"
+						:style="cloudSelected === cloud.id ? 'background-color:darkslategrey; color:goldenrod; cursor: pointer;' : 'background-color:inherit;'"
+						style="width:30rem; height:fit-content; text-align: left; border: 0.1rem solid cornflowerblue;">
+						<div class="flex-table-row">
+							<b x-html="cloud.id"></b>
 						</div>
-					</template>
-				</dl>
+						<div class="flex-table-row">
+							<u class="rarr" x-html="cloud.username"></u>
+						</div>
+						<div class="flex-table-row">
+							<b x-html="cloud.title"></b>
+						</div>
+						<div class="flex-table-row">
+							<i class="cmbr-pen" x-html="cloud.thought"></i>
+						</div>
+						<div class="flex-table-row">
+							<button class="cmbr-button" style="border: 0.3rem solid darkred;"
+								:hx-delete="'/api/media/clouds/' + cloud.id" hx-trigger="click" hx-target="#alter"
+								hx-swap="none settle:1s transition:true" @click="htmx.process($el)" x-text="'Delete'"
+								cmbr-i></button>
+						</div>
+					</div>
+				</template>
 			</div>
 		</section>
 		<!-- <div style="
@@ -230,7 +239,12 @@
 			height: 25%;
 			z-index: 80;
 			background-color: blue;
-			background-image: var(--mosky-4);
+			background-image: url('../images/wood1.png');
+			background-repeat: repeat-x;
+			background-size: contain;
+			border-top: 1rem inset sienna;
+			box-shadow: 0.3rem 0.3rem 3rem black;
+			/* background-image: var(--mosky-4); */
 			">
 
 			<div class="cmbr-item chrispyfruit-2" style="width: 100%; z-index: 100; align-items: center; justify-items:stretch;
@@ -257,9 +271,25 @@
 					<hr class="hr-hkri-gradient">
 				</div>
 			</div>
-			<div class="grid-row-1-1-1" style="width: 70vw; align-items: center; justify-items:stretch;"></div>
-			<div class="grid-row-1-1-1" style="width: 70vw; align-items: center; justify-items:stretch;"></div>
 			<div class="grid-row-1-1-1" style="width: 70vw; align-items: center; justify-items:stretch;">
+				<div id="notifier"></div>
+			</div>
+			<div class="grid-row-1-1-1" style="width: 70vw; align-items: center; justify-items:stretch;">
+				<!-- <div class="segsquare"></div>
+				<div class="segsquare"></div>
+				<div class="segsquare"></div> -->
+			</div>
+			<div class="cmbr-item chrispyfruit-3" style="width: 100%; z-index: 100; align-items: center; justify-items:stretch;
+				 background-color: var(--cmbr-blass); border: 1rem inset sienna;" cmbr-right>
+				<!-- ! PUT & STUFF ! %-->
+
+				<div>
+					<i x-text="'☁ '"></i><b x-ref="grabby" x-text="cloudSelected"></b><i x-text="'.'"></i>
+					<!-- TODO <samp x-effect="$watch($refs.grabby, value => console.log(value))"></samp> -->
+					<!-- TODO <ins x-html="'TODO! Get their weights to play with them.'"></ins> -->
+					<hr class="hr-hkri-gradient">
+				</div>
+			</div>
 		</footer>
 
 

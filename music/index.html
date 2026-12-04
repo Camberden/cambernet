@@ -6,6 +6,7 @@
 	<link rel="shortcut icon" href="../images/cmbr-sig.svg">
 	<link rel="stylesheet" type="text/css" href="../styles.css" media="screen" />
 	<link rel="stylesheet" type="text/css" href="./music.css" media="screen" />
+	<script src="https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js"></script>
 	<script defer src="https://cdn.jsdelivr.net/npm/@imacrayon/alpine-ajax@0.12.6/dist/cdn.min.js"></script>
 	<script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.x.x/dist/cdn.min.js"></script>
 	<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
@@ -13,7 +14,8 @@
 	<script src="/htmx.js"></script>
 </head>
 
-<body id="backdrop" data-theme="dark" x-effect="siteUser = await $get('/api/auth/reactivate')">
+<body id="backdrop" data-theme="dark" hx-get="../compon/tube.html" hx-target="this" hx-trigger="load"
+	hx-swap="beforeend">
 
 	<nav id="nav" hx-get="/nav.html" hx-target="#nav" hx-trigger="load" hx-swap="innerHTML" x-bg></nav>
 
@@ -79,8 +81,8 @@
 	<hr>
 	<div id="backdrop-low"></div>
 
-	< <script src="music.js">
-		</script>
+	<script src="music.js">
+	</script>
 </body>
 
 </html>

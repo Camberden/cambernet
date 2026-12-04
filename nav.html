@@ -1,285 +1,480 @@
 <div id="nav-handle" x-data="{ 
-        atIndex: CMBRutil.atSiteIndex(),
-        atBlog: CMBRutil.atSiteBlog(),
-        atExpeditions: CMBRutil.atSiteExpeditions(),
-        atVday: CMBRutil.atSiteVday(),
-        sectionsHandle: CMBRutil.staticLinkTransform('sections.html'),
-        four04Handle: CMBRutil.staticLinkTransform('404.html'),
-    }" x-bg>
+		homeNav: false,
+        atHomeNav: function() {
+				if (document.location.href.length <= 22) {
+				this.homeNav = true;
+				} else {
+					this.homeNav = false;
+				}
+			},
+			atBlog: CMBRutil.atSiteBlog(),
+			atExpeditions: CMBRutil.atSiteExpeditions(),
+			atVday: CMBRutil.atSiteVday(),
+			atCloudspace: CMBRutil.atSiteCloudspace(),
+			sectionsHandle: CMBRutil.staticLinkTransform('sections.html'),
+			four04Handle: CMBRutil.staticLinkTransform('404.html'),
+		}" x-effect="atHomeNav()">
 
-        <template x-if="!atIndex" x-show="$store.navStore.on">
-                <div class="nav-sail">
+	<div id="nav-sail" style="
+		/* display: grid;
+		grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+		-ms-grid-row-span: 2; */
+		display: flex;
+		box-sizing: border-box;
+		position: fixed;
+		top: 0;
+		width: 100%;
+		height: 3rem;
+		max-height: 3rem;
+		">
 
-                        <!-----| NAV 1 |----->
-                        <div id="nav-1" x-data="{ active: 0 }">
-                                <div x-data="{
-                            navOneTitle: 'Navigation',
-                            id: 1,
-                            get expanded() {
-                                return this.active === this.id
-                            },
-                            set expanded(value) {
-                                this.active = value ? this.id : null
-                            },
-                            }" role="region">
+		<!-- ! |---| NAV 1 |---| ! -->
+		<div id="nav-1" x-data="{ active: 0, navOneTitle: 'Navigation' }">
+			<div x-data="{
+						id: 1,
+						get expanded() {
+								return this.active === this.id
+						},
+						set expanded(value) {
+								this.active = value ? this.id : null
+						},
+					}" role="region">
 
-                                        <button class="trigger-access vt323" type="button" @click="expanded = !expanded"
-                                                :style="expanded ? ' border-bottom: 0.3rem groove indianred;' : 'border-bottom: 0.5rem groove black;'"
-                                                x-bind:hx-get="sectionsHandle" hx-target="next slot" hx-trigger="load"
-                                                hx-swap="innerHTML">
-                                                <div class="trigger-dropdown "
-                                                        :style="expanded ? 'background-color: transparent' : 'background-color: inherit;'">
-                                                        <span x-show="expanded"
-                                                                :style="expanded ? 'color: coral;' : 'color: inherit;'"
-                                                                x-cloak>&UpArrow;</span>
-                                                        <span x-show="!expanded" x-cloak>&DownArrow;</span>
-                                                        <span x-text="navOneTitle"
-                                                                :style="expanded ? 'color: orangered;' : 'color: inherit;'"></span>
-                                                        <span x-show="expanded" x-cloak
-                                                                :style="expanded ? 'color: coral;' : 'color: inherit;'">&UpArrow;</span>
-                                                        <span x-show="!expanded" x-cloak>&DownArrow;</span>
-                                                </div>
-                                        </button>
+				<button class="trigger-access vt323" type="button" @click="expanded = !expanded"
+					:style="expanded ? 'border-bottom: 0.5rem ridge forestgreen;' : 'border-bottom: 0.5rem groove black;'"
+					x-bind:hx-get="sectionsHandle" hx-target="next slot" hx-trigger="load" hx-swap="innerHTML">
+					<div class="trigger-dropdown "
+						:style="expanded ? ' background-color: transparent' : 'background-color: inherit;'">
+						<div style="box-sizing: border-box;">
+							<span x-show="expanded" :style="expanded ? 'color: coral;' : 'color: inherit;'"
+								x-text="'⛿_'" x-cloak>
+							</span>
+							<span x-show="!expanded" x-text="'⛴'" x-cloak></span>
+							<span x-text="navOneTitle"
+								:style="expanded ? 'color: orangered;' : 'color: inherit;'"></span>
+						</div>
+					</div>
+				</button>
 
-                                        <div class="trigger-collapse" x-show="expanded" x-collapse>
-                                                <slot x-ref="navSlot1" class="trigger-links">
-                                                        <template x-show="expanded">
-                                                        </template>
-                                                </slot>
-                                        </div>
-                                </div>
-                        </div>
+				<div class="trigger-collapse" x-show="expanded" x-collapse>
+					<slot x-ref="navSlot1" class="trigger-links">
+						<template x-show="expanded">
+						</template>
+					</slot>
+				</div>
+			</div>
+		</div> <!-- $ End Nav 1 $ -->
+		<!-- |=====| ♪ |=====| -->
+
+		<!-- ! |---| NAV 2 |---| ! -->
+		<div id="nav-2" x-data="{ active: 0,  navTwoTitle: 'Player' }">
+			<template x-if="!atBlog">
+				<div x-data="{
+								id: 2,
+								tubeVids: {},
+								get expanded() {
+										return this.active === this.id;
+								},
+								set expanded(value) {
+										this.active = value ? this.id : null;
+								},
+								tubeVideoInput: '',
+								tubeListHover: false,
+								vidSubmit: false,
+								localPlayColor: false,
+
+								getTubeVidId: function(str) {
+										let tubeIdStart = str.split('v=')[1];
+										if (tubeIdStart.includes('&')) {
+												let tubeIdDoubleSplit = tubeIdStart.substring(0, tubeIdStart.indexOf('&'));
+												return tubeIdDoubleSplit;
+										} else {
+												return tubeIdStart;
+											}
+										},
+								getNowPlaying: function() {
+									return nowPlaying;
+								},
+								currentPlaySymbol: '⏹︎',
+								getPlayColors: function() {
+									const pcl = setInterval(() => {
+										
+										if (playColors === true) {
+											this.localPlayColor = true;
+											this.currentPlaySymbol = '⏵︎'
+										} 
+										if (playColors === false) {
+											this.localPlayColor = false;
+											this.currentPlaySymbol = '⏸︎';
+										}
+									}, 1000);
+
+								},
+								colorizedSkips: function(ele){
+									const colorArray = [
+										'var(--mo1-1)',
+										'var(--mo1-2)',
+										'var(--mo1-3)',
+										'var(--mo1-4)',
+										'var(--mo1-5)',
+										'var(--mo1-6)',
+										'var(--mo1-7)',
+										'var(--mo1-8)',
+										'var(--mo1-9)',
+										'var(--mo2-9)',
+										'var(--mo2-8)',
+										'var(--mo2-7)',
+										'var(--mo2-6)',
+										'var(--mo2-5)',
+										'var(--mo2-4)',
+										'var(--mo2-3)',
+										'var(--mo2-2)',
+										'var(--mo2-1)',
+									];
+									let clrR;
+									let clrG;
+									let clrB;
+									const colorArrayTwo = [30];
+									for (let i = 0; i < 30; i++) {
+										clrR = parseInt(200 - (i * 5)).toFixed(0);
+										clrG = parseInt(100 + (i * 4)).toFixed(0);
+										clrB = parseInt(50 * (i % 5) + 1).toFixed(0);
+										colorArrayTwo.push(`rgb(${clrR}, ${clrG}, ${clrB})`);
+									};
+									let c = 0;
+									const tbtn = document.querySelector('#tube-button');
+									const bTcolorize = setInterval(() => {
+										ele.setAttribute('style', `color: ${colorArrayTwo[c]};`);
+										tbtn.setAttribute('style', `border-bottom-color: ${colorArrayTwo[c]};`)
+										// sout('Colorarraytwoaye: ' + colorArrayTwo[c] + 'Aye ' + c);
+										c++;
+										if (c === colorArrayTwo.length) {
+											c = 0;
+										};
+										if (this.localPlayColor === false) {
+											ele.setAttribute('style', 'color: inherit; border-bottom-color: black;');
+											clearInterval(bTcolorize);
+										}
+									}, 1000);
+								},
+								
+							}" role="region"
+					x-init="tubeVids = await CMBRutil.connectCMBRjson(['tubeVideos']); $nextTick(() => { getPlayColors() });">
+
+					<button id="tube-button" type="button" @click="expanded = !expanded"
+						:class="localPlayColor ? 'trigger-access vt323 ico-flourish': 'trigger-access vt323'"
+						:style="expanded ? 'border-bottom: 0.5rem ridge forestgreen;' : 'border-bottom: 0.5rem ridge inherit;'">
+						<div class="trigger-dropdown"
+							:style="expanded ? 'background-color: inherit' : 'background-color: transparent'"
+							x-effect="localPlayColor ? colorizedSkips($el) : sout();" x-cloak>
+
+							<div
+								:style="localPlayColor ? 'color: yellow; text-shadow: 0.2rem 0.2rem 0.2rem black' : 'color: inherit;'">
+								<span x-show="!expanded && !localPlayColor" x-text="'⏹︎'"></span>
+
+								<samp x-show="expanded || localPlayColor" x-html="currentPlaySymbol"></samp>
+
+								<span x-text="navTwoTitle"></span>
+							</div>
+
+						</div>
+					</button>
+
+					<div class="trigger-collapse" x-show="expanded" cmbr-left x-collapse style="resize: horizontal;">
+						<div>
+							<b class="chrispy" style="background-image: var(--cmbr-legacy-gradient); font-size: 1.3rem;"
+								x-text="'Youtube Player'"></b>
+							<hr class="hr-cmbr-legacy-gradient"><br>
+						</div>
+						<div style=" border-bottom: 0.3rem ridge black !important;">
+							<slot x-ref="navSlot2" class="trigger-links">
+								<div id="player"></div>
+								<label for="tube-video-input"></label>
+								<input id="tube-video-input" class="input-legacy" style="width:80%;"
+									name="tube-video-input" x-ref="tubeVidRef" x-model="tubeVideoInput" type="text"
+									placeholder="Paste tube video address!"
+									x-effect="tubeVideoInput.length >= 1 ? vidSubmit = true : vidSubmit = false;" />
+								<hr class="hr-cmbr-dark-gradient">
+								<div class="grid-col-1-1">
+									<button class="trigger-box" x-show="!vidSubmit" x-text="'⨂'" disabled></button>
+									<button class="trigger-box" x-show="vidSubmit"
+										@click="tubeVideoIdentity=getTubeVidId(tubeVideoInput); $nextTick(() => { loadTubeVideo(); tubeVideoInput = ''; })"
+										x-text="'Load Video'"></button>
+									<select
+										@change="tubeVideoIdentity = $el.value; $nextTick(() => { loadTubeVideo(); })">
+										<option x-text="'Select Video'" disabled></option>
+										<template x-for="(item, index) in tubeVids" :key="index">
+											<option x-text="getTubeVidId(item)">
+											</option>
+										</template>
+									</select>
+								</div>
+							</slot>
+						</div>
+					</div> <!-- % END YOUTUBE PLAYER HANDLE % -->
+			</template>
+		</div> <!-- $ End Nav 2 $ -->
+		<!-- |=====| ♪ |=====| -->
+
+		<!-- ! |---| NAV 3 |---| ! -->
+		<div id="nav-3" x-data="{ navThreeTitle: 'Heading' }">
+		</div> <!-- $ End Nav 3 $ -->
+		<!-- |=====| ♪ |=====| -->
+
+		<!-- ! |---| NAV 4 |---| ! -->
+		<div id="nav-4" x-data="{ active: 0, navFourTitle: 'Options' }">
+			<div x-data="{
+				id: 4,
+				get expanded() {
+						return this.active === this.id;
+				},
+				set expanded(value) {
+						this.active = value ? this.id : null;
+				},
+				setting: document.body.dataset.theme,
+				getSetting: function(value) {
+						return this.setting === value;
+				},
+				toggleMode: function (value){
+						this.setting = value;
+						Alpine.store('thematic').setMode(value);
+						document.body.dataset.theme = this.setting;
+				},
+				}" role="region" x-init="toggleMode(setting)">
+
+				<button class="trigger-access vt323" type="button" @click="expanded = !expanded"
+					:style="expanded ? 'border-bottom: 0.5rem ridge forestgreen;' : 'border-bottom: 0.5rem groove black;'">
+					<div class="trigger-dropdown"
+						:style="expanded ? ' background-color: transparent' : 'background-color: inherit;'">
+
+						<span x-show="!expanded" x-text="'⛭'" x-cloak></span>
+						<span x-show="expanded" :style="expanded ? 'color: coral;' : 'color: inherit;'" x-text="'⛮'"
+							x-cloak>
+						</span>
+
+						<span x-text="navFourTitle" :style="expanded ? 'color: orangered;' : 'color: inherit;'"></span>
+					</div>
+				</button>
+
+				<div x-show="expanded" class="trigger-collapse" x-collapse x-cloak>
+					<div>
+						<b class="chrispy" style="background-image: var(--cmbr-legacy-gradient); font-size: 1.3rem;"
+							x-text="'Display Modes'"></b>
+						<hr class="hr-cmbr-legacy-gradient">
+					</div>
+					<slot style="padding:0.3rem;" x-ref="navSlot4">
+						<span id="dark" class="data-theme-button"
+							:style="getSetting($el.id) ? 'color:initial' : 'color:transparent'"
+							@click="toggleMode($el.id)">🌙</span>
+						<span id="light" class="data-theme-button"
+							:style="getSetting($el.id) ? 'color:initial' : 'color:transparent'"
+							@click="toggleMode($el.id)">☀️</span>
+						<span id="legacy" class="data-theme-button"
+							:style="getSetting($el.id) ? 'color:initial' : 'color:transparent'"
+							@click="toggleMode($el.id)">🪻</span>
+					</slot>
+					<div>
+						<b class="chrispy" style="background-image: var(--cmbr-legacy-gradient); font-size: 1.3rem;"
+							x-text="'Site Effects'"></b>
+						<hr class="hr-cmbr-legacy-gradient">
+						<!-- % Site Effects Buttons % -->
+						<span class="data-theme-button" x-text="'🌧️'" @click="$store.cmbr.toggleRain()"
+							:style="$store.cmbr.rainOn ? 'color:initial' : 'color:transparent'">
+						</span>
+						<span class="data-theme-button" x-text="'⛰'" @click="alert('Pending: montagne.')"
+							style="color:initial">
+						</span>
+						<span class="data-theme-button" x-text="'☸'" @click="alert('Pending: dharma.')"
+							style="color:initial">
+						</span>
+						<span class="data-theme-button" x-text="'☁'" @click="alert('Pending: kumho.')"
+							style="color:initial">
+						</span>
+
+					</div>
+					<div x-data="{
+							choiceWallpapers: [
+								'../images/wallpapers/wallpaper-cereal-mountain-1.jpg','⛰︎',
+								'../images/wallpapers/wallpaper-2011-japan-1.jpg','🇯🇵',
+								'../images/wallpapers/wallpaper-2011-japan-4.jpg','🇯🇵'
+							],
+							currentWallpaper: '',
+							removeOrChangeWallpaper: function(paper) {
+								const bodyTag = document.querySelector('body');
+								this.currentWallpaper = `url('${paper}');`;
+								bodyTag.setAttribute('style', `background-image: ${this.currentWallpaper}`);
+								alert('Wallpaper Changed: ' + paper);
+							},
+							sortWallpaper: function(ele) {
+								if (ele.includes('japan')) {
+									return '🇯🇵';
+								}
+								if (ele.includes('mountain')) {
+									return '⛰︎';
+								} else {
+									return '⛝';
+								}
+								// if ($el.value.includes('sea')) {
+								// 	return '⚓︎';
+								// }
+								// if ($el.value.includes('rainy')) {
+								// 	return '🌧️';
+								// }
+								// if ($el.value.includes('stormy')) {
+								// 	return '⛈️';
+								// }
+								// if ($el.value.includes('nightsky')) {
+								// 	return '🌌';
+								// }
+								// if ($el.value.includes('spring')) {
+								// 	return '🌱';
+								// }
+								// if ($el.value.includes('fox')) {
+								// 	return '🦊';
+								// }
+								// if ($el.value.includes('wolf')) {
+								// 	return '🐺';
+								// }
+								// if ($el.value.includes('furry')) {
+								// 	return '🐾';
+								// }
+								// if ($el.value.includes('cozy')) {
+								// 	return '☕︎';
+								// }
+								// if ($el.value.includes('zen')) {
+								// 	return '🪷';
+								// }
+								// if ($el.value.includes('flashy')) {
+								// 	return '✰';
+								// }
+								// if ($el.value.includes('snowy')) {
+								// 	return '❆';
+								// }
+										},
+								}">
+
+						<b class="chrispy" style="background-image: var(--cmbr-legacy-gradient); font-size: 1.3rem;"
+							x-text="'Wallpapers'"></b>
+						<hr class="hr-cmbr-legacy-gradient">
+						<!-- % Wallpaper Buttons % -->
+
+						<div class="grid-col-1">
+							<template x-for="(wallpaper, index) in choiceWallpapers" :key="index">
+								<button class=" cmbr-button" :value="wallpaper"
+									:style="(index + 1) % 2 === 0 ? 'display:none' : 'color:white; font-size:1.5rem;'"
+									@click="(index + 1) % 2 === 1 ? removeOrChangeWallpaper(wallpaper) : sout('ouf')"
+									x-text="(choiceWallpapers[index + 1])"></button>
+							</template>
+						</div>
+
+						<!-- |==========| Dispatch |==========| -->
+
+					</div>
+				</div>
+			</div>
+		</div> <!-- $ End Nav 4 $ -->
+		<!-- |=====| ♪ |=====| -->
+
+		<!-- ! |---| NAV 5 |---| ! -->
+		<div id="nav-5" x-data="{ active: 0, navFiveTitle: 'Self' }">
+			<div x-data="{
+				id: 5,
+				get expanded() {
+					return this.active === this.id
+				},
+				set expanded(value) {
+						this.active = value ? this.id : null
+				},
+				}" role="region">
+
+				<button class="trigger-access vt323" type="button" @click="expanded = !expanded"
+					:style="expanded ? 'border-bottom: 0.5rem ridge forestgreen;' : 'border-bottom: 0.5rem groove black;'">
+
+					<div class="trigger-dropdown"
+						:style="expanded ? ' background-color: transparent' : 'background-color: inherit;'">
+						<div>
+							<span x-show="!expanded" x-text="'♘'" x-cloak></span>
+							<span x-show="expanded" :style="expanded ? 'color: coral;' : 'color: inherit;'" x-text="'♞'"
+								x-cloak>
+							</span>
+							<span x-text="navFiveTitle" :style="expanded ? 'color: orangered;' : 'color: inherit;'"
+								x-autograph>
+							</span x-cloak>
+						</div>
+
+					</div>
+				</button>
+
+				<div class="trigger-collapse" x-show="expanded" x-collapse>
+					<div>
+						<b class="chrispy" style="background-image: var(--cmbr-legacy-gradient); font-size: 1.3rem;"
+							x-text="'User'"></b>
+						<hr class="hr-cmbr-legacy-gradient"><br>
+					</div>
+
+					<div hx-get="../template/user.html" hx-trigger="load delay:500ms" hx-target="this"
+						hx-swap="innerHTML">
+					</div>
+
+					<hr class="hr-cmbr-legacy-gradient">
+					<!-- % AuthAccess % -->
+					<div style="box-sizing:border-box; border: 0.7rem solid transparent; max-height: min-content; width:12rem;"
+						value="navLoginlogout" hx-get="../template/exmodal.html" hx-target="#navLoginlogout"
+						hx-trigger="load delay:2000ms" hx-swap="outerHTML transition:true" x-data>
+						<button id="navLoginlogout" class="cmbr-button-chrispy">
+							<img width="100%" height="100%" src="../images/squares-fade.svg" alt="loading..."
+								cmbr-loading />
+						</button>
+					</div>
 
 
-                        <!-----| NAV 4 |----->
-                        <div id="nav-4" x-data="{ active: 0 }" x-show="!atVday">
-                                <div x-data="{
-                        markedFileParse: function(mdFile) {
-                            fetch(mdFile).then( response => response.text()).then( (result) => {
-                                var parsedMd = marked.use({
-                                    pedantic: false,
-                                    gfm: true,
-                                    breaks: false,
-                                    extensions: [descriptionList, description], walkTokens,
-                                }).parse(result);
-                                document.querySelector( '#mdNavSlot' ).innerHTML = parsedMd;
-                            });
-                        },
-                        navFourTitle: 'Docs',
-                        id: 1,
-                        refDocs: {},
-                        docsTabs: ['Refs', 'Study', 'Variety'],
-                        docsTabSelected: 'Refs',
-                        get expanded() {
-                            return this.active === this.id
-                        },
-                        set expanded(value) {
-                            this.active = value ? this.id : null
-                        },
-                        }" role="region" x-effect="refDocs = await CMBRutil.connectCMBRjson(['studyDocs']);">
 
-                                        <button class="trigger-access vt323" type="button" @click="expanded = !expanded"
-                                                :style="expanded ? ' border-bottom: 0.3rem groove indianred;' : ' border-bottom: 0.5rem groove black;'">
-                                                <div class="trigger-dropdown"
-                                                        :style="expanded ? 'background-color: transparent' : 'background-color: inherit;'">
-                                                        <span x-show="expanded"
-                                                                :style="expanded ? 'color: coral;' : 'color: inherit;'"
-                                                                x-cloak>&UpArrow;</span>
-                                                        <span x-show="!expanded" x-cloak>&DownArrow;</span>
-                                                        <span x-text="navFourTitle"
-                                                                :style="expanded ? 'color: orangered;' : 'color: inherit;'"></span>
-                                                        <span x-show="expanded" x-cloak
-                                                                :style="expanded ? 'color: coral;' : 'color: inherit;'">&UpArrow;</span>
-                                                        <span x-show="!expanded" x-cloak>&DownArrow;</span>
-                                                </div>
-                                        </button>
-                                        <div class="trigger-collapse" x-show="expanded" x-collapse>
-                                                <slot x-ref="navSlot4">
-                                                        <div class="grid-col-1-1-1">
-                                                                <template x-for="(tab, index) in docsTabs" :key="index">
-                                                                        <div class="lora-bold expedition-tab"
-                                                                                :style="docsTabSelected === docsTabs[index] ? 'color: burlywood; opacity: 1; cursor: pointer; user-select:none;' : 'color: inherit; opacity: 0.5; cursor: pointer;'"
-                                                                                x-text="docsTabs[index]"
-                                                                                @click="docsTabSelected = docsTabs[index];">
-                                                                        </div>
-                                                                </template>
-                                                        </div>
-                                                        <select id="nav-refDoc-select"
-                                                                @change="$refs.navRefDocSource.src = $el.value"
-                                                                x-show="docsTabSelected === 'Study'">
-                                                                <template x-for="(item, index) in refDocs" :key="index">
-                                                                        <option :value="item"
-                                                                                x-text="item.substring(item.lastIndexOf('/refdoc') + 8, item.lastIndexOf('.')).replaceAll('-', ' ')">
-                                                                        </option>
-                                                                </template>
-                                                        </select>
-                                                        <hr class="hr-cmbr-legacy-gradient">
-                                                        <slot id="mdNavSlot" x-html="markedFileParse('../cmbr.md')"
-                                                                width="600" height="600"
-                                                                x-show="docsTabSelected === 'Refs'"
-                                                                class="cmbr-flex-table">
-                                                        </slot>
-                                                        <iframe x-ref="navRefDocSource"
-                                                                src="../assets/reference-docs/refdoc-usn-ad-pay-2025.pdf"
-                                                                width="600" height="600"
-                                                                x-show="docsTabSelected === 'Study'"></iframe>
-                                        </div>
-                                        </slot>
-                                </div>
-                        </div>
-                        <!-- ♪ -->
+					<!-- % Site Monitor % -->
+					<!--  <div>
+						<b class="chrispy" style="background-image: var(--cmbr-legacy-gradient); font-size: 1.3rem;"
+							x-text="'Site Monitor'"></b>
+						<hr class="hr-cmbr-legacy-gradient"><br>
+					</div>
+					<div x-show="expanded" id="site-monitor" class="vt323"
+						style="box-sizing: border-box; border-left: 0.3rem ridge grey; border-right: 0.3rem ridge grey;
+						background-color: black; font-size: 1rem; color: mediumturquoise; min-height: 10rem; max-height: 10rem; overflow-y: scroll; overflow-x: hidden;" x-cloak>
+						<div class="flex-table-r"><span x-html="'&hksearow;'"></div>
+						<div x-clock></div>
+						<div x-text="baseHyperlinks[0] + ' | ' + baseHyperlinks[1]"></div>
+						<div x-text="document.location"></div>
+						<div hx-post="/api/auth/version" hx-trigger="load delay:500ms" hx-target="this"
+							hx-swap="outerHTML"></div>
+						<div hx-post="/api/auth/threads" hx-trigger="load delay:1000ms" hx-target="this"
+							hx-swap="outerHTML">
+						</div>
+					</div>
+					<div>
+						<button class="cmbr-button-chrispy" hx-get="../template/processes.html"
+							hx-trigger="click delay:1s" hx-target="#site-monitor" hx-swap="beforeend"
+							x-text="'Processes'">
+						</button>
+					</div> -->
 
-                        <!-----| NAV 2 |----->
-                        <div id="nav-2" x-data="{ active: 0 }">
-                                <template x-if="!atBlog">
-                                        <div x-data="{
-                                id: 1,
-                                tubeVids: {},
-                                navTwoTitle: 'Player',
-                                get expanded() {
-                                    return this.active === this.id;
-                                },
-                                set expanded(value) {
-                                    this.active = value ? this.id : null;
-                                },
-                                tubeVideoInput: '',
-                                tubeListHover: false,
-                                vidSubmit: false,
-                                getTubeVidId: function(str) {
-                                    return str.split('v=')[1];
-                                },
-                                getNowPlaying: function() {
-                                    return nowPlaying;
-                                }
-                        }" role="region" x-effect="tubeVids = await CMBRutil.connectCMBRjson(['tubeVideos']);">
+					<!-- ! Site Effects Dispatch ! -->
+					<div style="z-index: 0;" hx-get="../template/rainfall.html" hx-target="body"
+						hx-trigger="load delay:1000ms" hx-swap="afterbegin">
+					</div>
 
-                                                <button class="trigger-access vt323" type="button"
-                                                        @click="expanded = !expanded"
-                                                        :style="expanded ? ' border-bottom: 0.3rem groove indianred;' : ' border-bottom: 0.5rem groove black;'">
-                                                        <div class="trigger-dropdown "
-                                                                :style="expanded ? 'background-color: transparent' : 'background-color: inherit;'">
-                                                                <span x-show="expanded"
-                                                                        :style="expanded ? 'color: coral;' : 'color: inherit;'"
-                                                                        x-cloak>&UpArrow;</span>
-                                                                <span x-show="!expanded" x-cloak>&LeftArrow;</span>
-                                                                <span x-text="navTwoTitle"
-                                                                        :style="expanded ? 'color: orangered;' : 'color: inherit;'"></span>
-                                                                <span x-show="expanded" x-cloak
-                                                                        :style="expanded ? 'color: coral;' : 'color: inherit;'">&UpArrow;</span>
-                                                                <span x-show="!expanded" x-cloak>&LeftArrow;</span>
-                                                        </div>
-                                                </button>
 
-                                                <div class="trigger-collapse" x-show="expanded" cmbr-left x-collapse>
-                                                        <div>
-                                                                <b class="chrispy"
-                                                                        style="background-image: var(--cmbr-legacy-gradient); font-size: 1.3rem;"
-                                                                        x-text="'Youtube Player'"></b>
-                                                                <hr class="hr-cmbr-legacy-gradient"><br>
-                                                        </div>
-                                                        <div
-                                                                style="padding: 0.1rem; border-bottom: 0.3rem ridge black !important;">
-                                                                <slot x-ref="navSlot2" class="trigger-links">
-                                                                        <div id="player"></div>
-                                                                        <label for="tube-video-input"></label>
-                                                                        <input id="tube-video-input"
-                                                                                class="cmbr-input-1" style="width:100%;"
-                                                                                name="tube-video-input"
-                                                                                x-ref="tubeVidRef"
-                                                                                x-model="tubeVideoInput" type="text"
-                                                                                placeholder="Paste tube video address!"
-                                                                                x-effect="tubeVideoInput.length >= 1 ? vidSubmit = true : vidSubmit = false;" />
-                                                                        <hr class="hr-cmbr-dark-gradient">
-                                                                        <div class="grid-col-1-1">
-                                                                                <button class="trigger-box"
-                                                                                        x-show="!vidSubmit" x-text="'⨂'"
-                                                                                        disabled></button>
-                                                                                <button class="trigger-box"
-                                                                                        x-show="vidSubmit"
-                                                                                        @click="tubeVideoIdentity=getTubeVidId(tubeVideoInput); $nextTick(() => { loadTubeVideo(); tubeVideoInput = ''; })"
-                                                                                        x-text="'Load Video'"></button>
-                                                                                <select
-                                                                                        @change="tubeVideoIdentity = $el.value; $nextTick(() => { loadTubeVideo(); })">
-                                                                                        <option x-text="'Select Video'"
-                                                                                                disabled></option>
-                                                                                        <template
-                                                                                                x-for="(item, index) in tubeVids"
-                                                                                                :key="index">
-                                                                                                <option
-                                                                                                        x-text="getTubeVidId(item)">
-                                                                                                </option>
-                                                                                        </template>
-                                                                                </select>
-                                                                        </div>
-                                                                </slot>
-                                                        </div>
+					<slot x-ref="navSlot5" class="trigger-links" x-data="{}">
+					</slot>
+				</div>
+				<!-- |=====| ♪ |=====| -->
+			</div> <!-- $ End Nav 5 $ -->
+		</div> <!-- % End Nav Sail % !-->
+		<template x-if="!homeNav">
+			<div class="nav-hoist">
+				<hr class="hr-nav-pad">
+				<hr class="hr-cmbr-gradient" style="position: fixed; height: 1rem; z-index: 0;">
+				<hr class="hr-cmbr-gradient">
+				<hr id="nav-anchor" class="hr-groove-top z-index: 0;">
+			</div>
+		</template>
 
-                                                        <!-- <div>
-                                <b class="chrispy"
-                                    style="background-image: var(--cmbr-legacy-gradient); font-size: 1.3rem;"
-                                    x-text="'CMBR Mediatool'"></b>
-                                <hr class="hr-cmbr-legacy-gradient"><br>
-                            </div>
-                            <div hx-get="../template/mediatool.html" hx-target="this" hx-trigger="load"
-                                hx-swap="innerHTML"
-                                style="width:100%; text-align: center; justify-content: center; align-items:center;">
-                            </div> -->
-                                                </div> <!-- % END YOUTUBE PLAYER HANDLE % -->
-                                </template>
-                        </div>
-
-                        <!-----| NAV 3 |----->
-                        <div id="nav-3" x-data="{
-                    currentSection: '',
-                    loadSection: function(){
-                        if (!atVday) {
-                            this.currentSection = (window.location.pathname).substring((window.location.pathname).indexOf('/') + 1,
-                            (window.location.pathname).length).toLowerCase().replace('/','');
-                            };
-                        if (atVday) {
-                            this.currentSection = 'Cheers!';
-                        };
-                        return this.currentSection;
-                    }}">
-                                <div>
-                                        <h1 id="current-section" class="h1-lamp rarr"
-                                                x-effect="$el.innerHTML=loadSection();">
-                                        </h1>
-                                </div>
-                        </div>
-
-                        <!-----| NAV 5 |----->
-                        <div id="nav-5" x-data="{
-                setting: document.body.dataset.theme,
-                getSetting: function(value) {
-                    return this.setting === value;
-                },
-                toggleMode: function (value){
-                    this.setting = value;
-                    Alpine.store('thematic').setMode(value);
-                    document.body.dataset.theme = this.setting;
-                },
-                }" x-init="$watch('setting', value => console.info(setting + ' mode active.'))">
-
-                                <span id="dark" class="data-theme-button"
-                                        :style="getSetting($el.id) ? 'color:initial' : 'color:transparent'"
-                                        @click="toggleMode($el.id)">🌙</span>
-                                <span id="light" class="data-theme-button"
-                                        :style="getSetting($el.id) ? 'color:initial' : 'color:transparent'"
-                                        @click="toggleMode($el.id)">☀️</span>
-                                <span id="legacy" class="data-theme-button"
-                                        :style="getSetting($el.id) ? 'color:initial' : 'color:transparent'"
-                                        @click="toggleMode($el.id)">🪻</span>
-                        </div>
-                </div> <!-- ! end Nav Sail !-->
-        </template>
-
-        <template x-if="!atIndex">
-                <div class="nav-hoist">
-                        <hr class="hr-nav-pad">
-                        <hr class="hr-cmbr-gradient" style="position: fixed; height: 1rem; z-index: 0;">
-                        <hr class="hr-cmbr-gradient">
-                        <hr id="nav-anchor" class="hr-groove-top z-index: 0;">
-                </div>
-        </template>
+	</div> <!-- & End Nav Handle & !-->
 </div>

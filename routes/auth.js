@@ -6,6 +6,31 @@ const { notifyUser } = require('../middleware/notify.js');
 const { cookieJwtAuth } = require('../middleware/auth.js');
 const router = express.Router();
 
+const COOKIE_OPTIONS = {
+	httpOnly: true,
+	sameSite: 'lax',
+	secure: process.env.NODE_ENV === 'production',
+	path: '/',
+	maxAge: 7 * 24 * 60 * 60 * 1000
+};
+
+const getSafeReturnTo = (req) => {
+	const requestedUrl = req.body.returnTo || req.get('referer') || '/';
+
+	try {
+		const parsedUrl = new URL(requestedUrl, `${req.protocol}://${req.get('host')}`);
+		const requestOrigin = `${req.protocol}://${req.get('host')}`;
+
+		if (parsedUrl.origin !== requestOrigin) {
+			return '/';
+		}
+
+		return `${parsedUrl.pathname}${parsedUrl.search}${parsedUrl.hash}` || '/';
+	} catch (error) {
+		return '/';
+	}
+};
+
 router.post('/version', async (req, res) => {
 	await pool.getConnection();
 	const [rows] = await pool.query('SELECT VERSION() AS version');
@@ -94,17 +119,16 @@ router.post('/register', async (req, res, next) => {
 		return res.status(500).json({ error: 'Registration failed', details: err.message });
 	}
 });
-router.post('/login', async (req, res, next) => {
+router.post('/login', async (req, res) => {
 	try {
 		console.log("AT LOGIN TRY CATCH");
 		const { currentUsername, currentPassword } = req.body;
-		console.log("Awaiting connection")
+		const returnTo = getSafeReturnTo(req);
+		console.log("Awaiting user query");
 
 		if (!currentUsername || !currentPassword) {
 			return res.status(400).json({ error: 'Username and password are required' });
 		}
-		await pool.getConnection();
-		console.log("POOL GOT CONNECTION");
 		console.log("Users being queried...");
 		// Find user as users array
 		const [users] = await pool.execute(
@@ -121,18 +145,14 @@ router.post('/login', async (req, res, next) => {
 		console.log("Model Selected: " + selectedUser.username);
 
 		// Compare password with stored hash
-
-		const validPassword = comparePassword(currentPassword, selectedUser.password_hash);
+		const validPassword = await comparePassword(currentPassword, selectedUser.password_hash);
 		if (!validPassword) {
-			await pool.releaseConnection();
 			return res.status(401).json({ error: 'Invalid username or password' });
 		}
 		console.log("Password Compared: " + (selectedUser.password_hash).substr(0, 10) + "...");
 
 		const token = await generateToken({ id: selectedUser.id, username: selectedUser.username });
 		console.log("TOKEN GENERATED");
-		console.log("Releasing Connection...");
-		await pool.releaseConnection();
 
 		if (!token) {
 			console.log('token: undefined');
@@ -142,67 +162,48 @@ router.post('/login', async (req, res, next) => {
 			const user = verifyToken(token);
 			req.user = user;
 			res.cookie('jwt_token', token, {
-				// signed: true,
-				httpOnly: true,
-				// secure: true, 
-				// sameSite: 'strict', 
-				// 'strict' can block cookies on same-site requests
-				// maxAge: 7 * 24 * 60 * 60 * 1000
-				// 7 days
+				...COOKIE_OPTIONS
 			});
-			// res.redirect('/workspace/');
+			return res.redirect(returnTo);
 		}
 	} catch (err) {
 		console.error('Login error:', err);
-		res.clearCookie('jwt_token');
+		res.clearCookie('jwt_token', COOKIE_OPTIONS);
 		return res.status(500).json({ error: 'Login failed', details: err.message });
 	}
-	console.log("Login route completed.");
-	// Only call next() if response wasn't already sent
-	if (!res.headersSent) {
-		console.log("No headers sent.");
-		res.redirect('reactivate');
-	}
-	next();
 });
 
-router.get('/reactivate', cookieJwtAuth, async (req, res) => {
-	pool.releaseConnection();
-	try {
-		if (req.user) {
-			// ).redirect('/');
-			console.log("User reactivated: " + req.user.payload.username);
-			console.log("User reactivated: " + req.user.payload.id);
-			// console.log("Authenticated: " + res.isAuthenticated);
-			pool.releaseConnection();
-			// res.redirect('/');
-		} else {
-			console.log("No token-user in cookies.");
-			throw new Error("No token-user in cookies.");
-		}
-	} catch (err) {
-		console.log("Reactivation Triggered with Error: " + err.message);
-		pool.releaseConnection();
-
-	};
-	if (!res.headersSent) {
-		console.log("No headers sent.");
-		pool.releaseConnection();
-		console.log("Reactivation route completed.");
-		res.json({
-			identity: req.user.payload.username,
-			identityNumber: req.user.payload.id,
+router.get('/reactivate', cookieJwtAuth, (req, res) => {
+	if (!req.user?.payload) {
+		return res.status(401).json({
+			error: 'Not authenticated',
+			user: null
 		});
 	}
+
+	const user = {
+		id: req.user.payload.id,
+		name: req.user.payload.username
+	};
+
+	console.log(`User reactivated: ${user.name} (${user.id})`);
+	return res.json({
+		user,
+		identity: user.name,
+		identityNumber: user.id
+	});
 });
 
 
-router.post('/logout', async (req, res) => {
+router.post('/logout', (req, res) => {
 	console.log("Logging out user...");
-	res.get('jwt_token');
-	res.clearCookie('jwt_token');
-	pool.releaseConnection();
-	res.redirect('/');
+	res.clearCookie('jwt_token', COOKIE_OPTIONS);
+	return res.redirect(getSafeReturnTo(req));
+});
+
+
+router.get('/smoothlanding', (req, res) => {
+	return res.redirect(getSafeReturnTo(req));
 });
 
 module.exports = router;

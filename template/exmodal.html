@@ -2,8 +2,9 @@
 <div id="exmodal-handle" x-data="{ 
 	openModal: false,
  }">
-	<div x-on:click="openModal = true">
-		<button type="button" class="cmbr-button-chrispy" x-text="CMBRutil.identity ? 'Logout' : 'Login'">
+	<div @click="openModal = true">
+		<button type="button" class="cmbr-button-chrispy" style="position: sticky;"
+			x-text="CMBRutil.getUser() ? 'Logout' : 'Login'">
 		</button>
 	</div>
 
@@ -21,15 +22,15 @@
 				style="position: relative; min-height: auto; max-width: fit-content; padding:4rem;">
 				<div class="modal-field">
 					<!-- ! Auth True ! -->
-					<template x-if="CMBRutil.getUser(CMBRutil.user) === true">
+					<template x-if="CMBRutil.getUser() === true">
 						<div hx-get="../template/logout.html" hx-target="this" hx-trigger="load" hx-swap="outerHTML"
-							x-text="'Logout'" @load="console.log(CMBRutil.identity)">
+							x-text="'Logout'" @load="console.log('Iden ' + CMBRutil.identified)">
 						</div>
 					</template>
 					<!-- ! Auth False ! -->
-					<template x-if="CMBRutil.getUser(CMBRutil.user) === false">
+					<template x-if="CMBRutil.getUser() === false">
 						<div hx-get="../template/login.html" hx-target="this" hx-trigger="load" hx-swap="outerHTML"
-							x-text="'Login'" @load="console.log(CMBRutil.identity)">
+							x-text="'Login'" @load="console.log('Iden ' + CMBRutil.identified)">
 						</div>
 					</template>
 				</div>
