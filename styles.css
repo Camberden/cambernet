@@ -36,10 +36,10 @@ ROOT STYLES *
 	--cmbr-blue: #a1dbf8;
 	--cmbr-orange: #f59b60;
 	--cmbr-violet: #700caa;
-	--cmbr-green: #8acb88;
+	--cmbr-green: rgb(138, 203, 136);
 	--cmbr-curtain-plum: #292540;
 	--cmbr-grid-box: rgba(144, 229, 238, 0.1);
-	--cmbr-gold: #ffcc00;
+	--cmbr-gold: rgb(255, 204, 0);
 	--cmbr-degrees: 120deg;
 	--cmbr-gradient: linear-gradient(var(--cmbr-degrees), var(--cmbr-indigo), var(--cmbr-blue), var(--cmbr-orange), var(--cmbr-violet));
 	--cmbr-gradient-alt-a: linear-gradient(120deg, rgb(112, 12, 170), rgb(0, 12, 170), rgb(161, 219, 248), rgb(245, 155, 96));
@@ -74,6 +74,7 @@ ROOT STYLES *
 	--cmbr-blass: rgba(4, 6, 17, 0.75);
 	--cmbr-blass-light: rgba(4, 6, 17, 0.25);
 	--cmbr-blass-frame: rgba(22, 17, 17, 0.855);
+	--cmbr-blass-solid: rgb(4, 6, 17);
 	--cmbr-dark-gradient: linear-gradient(var(--cmbr-degrees), var(--cmbr-dark-grey), var(--cmbr-dark-ash), var(--cmbr-dark-iron), var(--cmbr-dark-steel));
 	/* !  CMBR 2023 STYLES |====================> */
 	/* !  LEGACY NAMES AND COLORS |====================> */
@@ -418,7 +419,7 @@ CMBRgrid
 }
 
 .cmbr-item-lower {
-	order: 1;
+	order: 2;
 	flex: 30%;
 	/* box-sizing: content-box; */
 	top: 10%;
@@ -1988,21 +1989,59 @@ PARTITIONING TRIAL
 	justify-content: center;
 }
 
+.cmbr-banner-left {
+	z-index: -10;
+	position: absolute;
+	box-sizing: border-box;
+	border: 0.2rem solid transparent;
+	/* outline: 1rem ridge orange; */
+	margin-left: 5rem;
+	width: 100px;
+	height: 80%;
+	background-image: none;
+	background-repeat: repeat;
+	background-size: contain;
+
+}
+
+.cmbr-tealight {
+	border: 0.5rem solid var(--cmbr-blass-solid);
+	border-radius: 50%;
+	border-bottom-width: 2rem;
+	width: 100px;
+	height: 100px;
+	background-image: url('/images/gifs/overlook-overit.gif');
+	border: 0.5rem solid var(--cmbr-blass-solid);
+	border-radius: 50%;
+	border-bottom-width: 2rem;
+}
+
 .signature-div {
-	text-align: left;
-	z-index: 10;
+	position: absolute;
+	margin-left: 3rem;
+	width: 100px;
+	height: 100px;
+	background-image: none;
+	background-repeat: no-repeat;
+	background-size: cover;
+	background-clip: border-box;
 }
 
 #signature {
+	z-index: 30;
 	position: absolute;
-	margin-top: 2rem;
-	margin-left: 3rem;
-	width: 6rem;
+	box-sizing: content-box;
+	border-radius: 80%;
+	/* outline: 0.2rem dotted fuchsia; */
+	margin-top: 1rem;
+	width: 7rem;
 	min-height: 5rem;
-	user-select: none;
 	transform: rotate(29.75deg);
-	background-repeat: no-repeat;
-	background-size: contain;
+	contain: size;
+}
+
+.cmbr-sig-path {
+	transition: all 0.5s ease-in;
 }
 
 #camberden-div {
@@ -2043,42 +2082,14 @@ PARTITIONING TRIAL
 	animation-iteration-count: 1;
 }
 
-#slideshow-frame {
-	box-sizing: content-box;
-	border-right: 0.5rem solid transparent;
-	margin-inline-end: 0%;
-	animation-name: info-div-load;
-	animation-duration: 10s;
-	animation-delay: 1s;
-	animation-iteration-count: infinite;
-	animation-direction: normal;
-	animation-timing-function: ease-in-out;
-}
-
-
-
-.slideshow-div {
+#info-div {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
 	margin-inline: auto;
-	padding-bottom: 3rem;
-	flex: 1;
-	/* flex:content; */
-}
 
-#slideshow-background {
-	background-image: none;
-	background-size: cover;
-	width: 100%;
-	height: 100%;
-	opacity: 0%;
-	animation-name: info-div-shift;
-	animation-duration: 10s;
-	animation-delay: 1s;
-	animation-iteration-count: infinite;
-	animation-direction: normal;
-	animation-timing-function: ease-in-out;
-	animation-play-state: running;
+	flex: 1;
+	background-color: var(--cmbr-blass);
+	/* flex:content; */
 }
 
 #info-div-frame {
@@ -2097,14 +2108,6 @@ PARTITIONING TRIAL
 
 }
 
-#info-div {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	margin-inline: auto;
-	padding-bottom: 3rem;
-	flex: 1;
-	/* flex:content; */
-}
 
 #info-div-background {
 	background-image: none;
@@ -2121,6 +2124,11 @@ PARTITIONING TRIAL
 
 	animation-play-state: running;
 }
+
+
+
+/* |=====| INFO-DIV from .com site |=====| */
+
 
 #page-info {
 	font-size: 1.0rem;

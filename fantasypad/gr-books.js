@@ -165,11 +165,13 @@ const grBooks = [
 				been annexed to the Tendou Region.\næ]'/H)'/['H]:>('H«/2O/ 2012/0H/«+~=\"H</\n}*<[¬<;<[
 				/.æ]'/('¬</\næ<;}][/[!/0H/[;<['+~/\n«\"%H<\\")]), "author" : String("MusicalYoshi"), "title" :
 				String("«+~=\"H</æ<æ}]")})})`,
+
 	`Found minecraft:written_book in chunk at x 96, z 432: Compound({"Count":
 				Byte(1), "id" : String("minecraft:written_book"), "tag" : Compound({"author": String("Player"), "pages"
 				: List([String("{\"text\":\"This is truly astonishing. I may now create as I please. I am now
 				considering enjoying minecraft again, Rejoice.\"}")]), "title" : String("Reconsideration"), "resolved" :
 				Byte(1)}), "Slot" : Byte(11)})`,
+
 	`Found minecraft:written_book in chunk at x 336, z 320: Compound({"id":
 				String("minecraft:written_book"), "Count" : Byte(1), "tag" : Compound({"title": String("Attomoses'
 				Islan"), "pages" : List([String("{\"text\":\"Welcome to Attomoses' Island, this island is where the
@@ -179,6 +181,7 @@ const grBooks = [
 				String("mocha2007"), "pages" : List([String("{\"text\":\"some day this will be
 				read\\n\\n\\n\\n\\n\\n\\n\\n\\n\\u003c3\\n\\nboop\"}")]), "title" : String("some day")}), "id" :
 				String("minecraft:written_book")})`,
+
 	`Found minecraft:written_book in chunk at x 80, z 384:
 				Compound({"Slot": Byte(0), "id" : String("minecraft:written_book"), "Count" : Byte(1), "tag" :
 				Compound({"title": String("Jane's Diary"), "author" : String("Shpoozels"), "pages" :
@@ -195,6 +198,7 @@ const grBooks = [
 				String("{\"text\":\"EVERYTHING IS VERY WRONG!!! MOM AND DAD ARE DEAD!!! THE LEADER IS DEAD!!! IT\\u0027S
 				SO COLD!!! THERE\\u0027S NO FOOD!!! HELP US PLEASE!!!!! ANYONE, PLEASE!!!! IF YOU FIND THIS PLEASE HELP
 				US!!!!!!!!!!!!\"}")]), "resolved" : Byte(1)}), "Damage" : Short(0)})`,
+
 	`Found minecraft:written_book in
 				chunk at x 48, z 352: Compound({"Slot": Byte(9), "id" : String("minecraft:written_book"), "tag" :
 				Compound({"title": String("Sheer District"), "author" : String("MusicalYoshi"), "pages" :
@@ -207,17 +211,20 @@ const grBooks = [
 				Second Month, but the district nonetheless retains its historical\"}"), String("{\"text\":\"name. The
 				Sheer District as of the Twelfth Month has become the frontier for the ever sprawling Capital of
 				Farentia.\"}")])}), "Count" : Byte(16)})`,
+
 	`Found minecraft:written_book in chunk at x 384, z 400:
 				Compound({"tag": Compound({"title": String("Provisions"), "author" : String("Abwio"), "pages" :
 				List([String("{\"text\":\"You found the first clue!\\n\\nHere you will find provisions you may need for
 				the rest of your quest.\\n\\nIt may not be much, but you\\u0027ll find that these humble items will do
 				you well.....\"}")])}), "Slot" : Byte(9), "Count" : Byte(1), "id" : String("minecraft:written_book")})`,
+
 	`Found minecraft:written_book in chunk at x 144, z 432: Compound({"Slot": Byte(11), "tag" :
 				Compound({"pages": List([String("{\"text\":\"This tower was erected in commemoration of the Twelfth
 				Month (First Year) since the establishment of the Great Regions and the Sixth Month since the dawn of
 				the Industrial Age. The honor was given to Farentia, wherein the Great Regions were
 				established.\"}")]), "title" : String("Commemoration12m"), "author" : String("MusicalYoshi")}), "Count"
 				: Byte(1), "id" : String("minecraft:written_book")})`,
+
 	`Found minecraft:written_book in chunk at x 320, z 336: Compound({"id": String("minecraft:written_book"), "Slot" : Byte(0), "tag" : Compound({"author":
 				String("MusicalYoshi"), "pages" : List([String("{\"text\":\"Farentian\\nGoverment\\nDeclaration of
 				Annexation, 40m\\n\\n\"}"), String("{\"text\":\"As of today, 25th of the 40m, the Farentian region shall
@@ -233,6 +240,7 @@ const grBooks = [
 				the Farentian values of preservation and apt development, and it shall present all inhabitants a\"}"),
 				String("{\"text\":\"challenging, yet grander endeavor to overcome.\"}")]), "title" : String("Federal
 				Annex"), "resolved" : Byte(1)}), "Count" : Byte(1)})`,
+
 	`Found minecraft:written_book in chunk at x 288, z 416: Compound({"tag": Compound({"pages": List([String("{\"text\":\"Arboreal Renovation\\nFarentia
 				C.D.\\n18th Month\\n\\nIt has been decided that the trees of the historical capital shall be removed and
 				replaced with biome suitable greenery. The capital needs much renovation and further development\"}"),
@@ -240,8 +248,10 @@ const grBooks = [
 				that must be taken to meet that much desired goal of both residents, citizens, and
 				tourists.\"}")]), "author" : String("MusicalYoshi"), "title" : String("Arboreal Renov.")}), "Slot" :
 				Byte(0), "Count" : Byte(16), "id" : String("minecraft:written_book")})`,
+
 	`Found minecraft:writable_book in chunk at x 432, z 224: Compound({"Slot": Byte(26), "tag" : Compound({"pages": List([String("I can
 				write a book...")])}), "id" : String("minecraft:writable_book"), "Count" : Byte(1)})`,
+
 	`Found minecraft:written_book in chunk at x 432, z 208: Compound({"tag": Compound({"author":
 				String("MusicalYoshi"), "title" : String("G.Selu Tower Dem"), "pages" :
 				List([String("{\"text\":\"Demolition of Tower\\n-Grand Selunia, Selunia Region\\n-36m\\n\\nAs of this
@@ -249,4 +259,5 @@ const grBooks = [
 				a by gone age that once loomed over the sea shall be surely\"}"), String("{\"text\":\"demolished. In
 				accordance with the Selunia Mining Guild and Pinto Commission, it shall be done
 				swiftly.\"}")])}), "Count" : Byte(16), "Slot" : Byte(12), "id" : String("minecraft:written_book")})`,
+
 ];

@@ -32,7 +32,7 @@ app.use('/api/blog', require('./routes/blog'));
 app.use('/api/notes', require('./routes/notes'));
 app.use('/api/todos', require('./routes/todos'));
 
-app.use(express.static(path.join(__dirname)));
+app.use(express.static(path.join(__dirname, '/'), { index: ['index.html'], extensions: ['html'] }));
 app.get('*', (req, res) => {
 	res.sendFile(path.join(__dirname, '404.html'));
 });

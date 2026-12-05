@@ -35,15 +35,13 @@
 
 	<nav id="nav" hx-get="/nav.html" hx-target="#nav" hx-trigger="load" hx-swap="innerHTML" x-bg></nav>
 
-	<hr class="hr-push-up">
-	<hr class="hr-cmbr-legacy-gradient">
+	<!-- <hr class="hr-push-up">
+	<hr class="hr-cmbr-legacy-gradient"> -->
 	<!--^^-->
-	<main style="padding: 3rem;">
-		<div id="workspace-monitor" class="grid-col-1-1"
-			style="border:0.2rem; padding:0.1rem; background-image: var(--mosky-6); border: 0.2rem ridge burlywood; padding: 0.8rem;"
-			x-data="{
+	<main class="cmbr-grid" style="padding: 3rem;">
 
-				}">
+		<div id="workspace-monitor" class="grid-col-1-1 cmbr-item-lower"
+			style="border:0.2rem; padding:0.1rem; background-image: var(--mosky-6); border: 0.2rem ridge burlywood; padding: 0.8rem;">
 
 			<div id="workspace-notifier" value="loginlogout" hx-get="../template/exmodal.html" hx-target="#loginlogout"
 				hx-trigger="load delay:1200ms" hx-swap="outerHTML transition:true">
@@ -56,35 +54,34 @@
 					<img width="100%" height="100%" src="../images/squares-fade.svg" alt="loading..." cmbr-loading />
 				</button>
 			</div>
+		</div>
 
 
-			<div id="workspace-config" x-data="{}">
-				<div>
-					<span x-show="true"
-						style="min-width:15rem; min-height:10rem; box-sizing: border-box; border: 0.5rem solid fuchia;">
-						<img width="100px" height="42px" src="../images/cmbr-sig-transform.svg" alt="emblem" />
-						<hr class="hr-push-down">
-					</span>
-				</div>
-				<slot id="workspace-testing-slot"
-					style="background-color: var(--moterra-1); width: max-content; height: min-content;">
-					<!-- & -->
-					<!-- $ hx-get="../template/calendar.html" hx-target="#wksp-center" hx-trigger="load" hx-swap="afterbegin settle:500ms transition:true show:bottom" ^ -->
-					<!-- & -->
-					<!-- % WORKSPACE TESTING SLOT % -->
-					<button class="cmbr-button-chrispy" style="background-color: cornsilk !important; width: 6rem;"
-						hx-get="../template/calendar.html" hx-target="#wksp-center" hx-trigger="click"
-						hx-swap="afterbegin settle:500ms transition:true show:bottom" x-text="'Calendar'">
-					</button>
-					<!-- % WORKSPACE TESTING SLOT % -->
-				</slot>
+		<div id="workspace-config" class="cmbr-item cmbr-item-right" x-data="{}">
+			<div>
+				<span x-show="true"
+					style="min-width:15rem; min-height:10rem; box-sizing: border-box; border: 0.5rem solid fuchia;">
+					<img width="100px" height="42px" src="../images/cmbr-sig-transform.svg" alt="emblem" />
+					<hr class="hr-push-down">
+				</span>
 			</div>
+			<slot id="workspace-testing-slot"
+				style="background-color: var(--moterra-1); width: max-content; height: min-content;">
+				<!-- & -->
+				<!-- $ hx-get="../template/calendar.html" hx-target="#wksp-center" hx-trigger="load" hx-swap="afterbegin settle:500ms transition:true show:bottom" ^ -->
+				<!-- & -->
+				<!-- ! WORKSPACE TESTING SLOT ! -->
+				<button class="cmbr-button-chrispy" style="background-color: cornsilk !important; width: 6rem;"
+					hx-get="../template/calendar.html" hx-target="#wksp-center" hx-trigger="click"
+					hx-swap="afterbegin settle:500ms transition:true show:bottom" x-text="'Calendar'">
+				</button>
+				<!-- ! WORKSPACE TESTING SLOT ! -->
+			</slot>
 		</div>
 		<!--^^-->
-		<div id="wksp-button-control">
+		<div class="button-grid-row cmbr-item cmbr-item-center">
 			<hr class=" hr-cmbr-gradient">
-			<div class="button-grid-row cmbr-item cmbr-item-center"
-				style="border:0.2rem ridge burlywood; background-image: var(--mosky-1); padding: 0.8rem; ">
+			<div style="border:0.2rem ridge burlywood; background-image: var(--mosky-1); padding: 0.8rem; ">
 				<!-- TODO: GROUP ALL FINANCE TOOLS; DISPLAY TOGETHER -->
 				<button class="cmbr-button-chrispy" hx-get="../sections.html" hx-target="#wksp-center"
 					hx-trigger="click" hx-swap="innerHTML settle:250ms transition:true">Sitemap</button>
@@ -143,9 +140,9 @@
 					Plan</button>
 			</div>
 		</div>
+	</main>
 
-
-
+	<section>
 
 		<div class="flex-grid-cmbr" style="background-color: var(--cmbr-grid-box)" x-data>
 			<!--^^-->
@@ -170,7 +167,7 @@
 		<hr class="hr-push-down">
 		<!--^^-->
 
-	</main>
+	</section>
 	<!-- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --  -->
 
 	<footer id="workspace-footer">

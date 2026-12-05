@@ -303,7 +303,7 @@
 								const bodyTag = document.querySelector('body');
 								this.currentWallpaper = `url('${paper}');`;
 								bodyTag.setAttribute('style', `background-image: ${this.currentWallpaper}`);
-								alert('Wallpaper Changed: ' + paper);
+								console.info('Wallpaper Changed: ' + paper);
 							},
 							sortWallpaper: function(ele) {
 								if (ele.includes('japan')) {
@@ -427,8 +427,6 @@
 						</button>
 					</div>
 
-
-
 					<!-- % Site Monitor % -->
 					<div>
 						<b class="chrispy" style="background-image: var(--cmbr-legacy-gradient); font-size: 1.3rem;"
@@ -466,7 +464,8 @@
 				</div>
 				<!-- |=====| ♪ |=====| -->
 			</div> <!-- $ End Nav 5 $ -->
-		</div> <!-- % End Nav Sail % !-->
+		</div>
+
 		<template x-if="!homeNav">
 			<div class="nav-hoist">
 				<hr class="hr-nav-pad">
@@ -476,5 +475,7 @@
 			</div>
 		</template>
 
-	</div> <!-- & End Nav Handle & !-->
-</div>
+	</div> <!-- % End Nav Sail % !-->
+	<hr class="hr-push-up">
+	<hr class="hr-cmbr-legacy-gradient">
+</div> <!-- & End Nav Handle & !-->

@@ -1,0 +1,111 @@
+<div id="signature" x-data="{
+	cmbrSigPathClasses: document.querySelectorAll('.cmbr-sig-path'),
+	//60 50 90 60 100 120 = nice
+	cmbrSigPathClrs: [0, 78, 36, 47, 31, 63],
+	clickedForGradientSigPath: false,
+	toggleClickedForGradientSigPath: function(){
+		this.clickedForGradientSigPath = ! this.clickedForGradientSigPath;
+	},
+	clrAlterR: 0,
+	clrAlterG: 0,
+	clrAlterB: 0,
+	cmbrSigPathClrLimit: 255,
+	clrAlterIncrement: 20,
+	
+	animateSignature: function() {
+		const cmbrSigPaths = document.querySelectorAll('.cmbr-sig-path');
+		let sigClrs = [0, 78, 36, 47, 31, 63];
+		let sigMonochromeClrs = sigClrs;
+		// CMBR Gradient Values
+		let baseRGBs = [
+			[112, 12, 170], [0, 12, 170],
+			[161, 219, 248], [245, 155, 96],
+			[138, 203, 136], [255, 204, 0]
+		];
+		// TO CMBR Gradient Values FROM Monochrome
+		// let toBaseRGBs = [
+		// 	[112, 12, 170], [-78, -66, 92],
+		// 	[125, 187, 212], [198, 108, 49],
+		// 	[107, 172, 105], [192, 144, -63]
+		// ];
+		
+		for (let i = 0; i < this.cmbrSigPathClasses.length; i++) {
+			cmbrSigPaths[i].onmouseenter = function () {
+				cmbrSigPaths[i].style.fill = `rgb(${baseRGBs[i][0]}, ${baseRGBs[i][1]}, ${baseRGBs[i][2]})`;
+				cmbrSigPaths[i].style.fillOpacity = '60%';
+			};
+			cmbrSigPaths[i].onmouseleave = function () {
+				cmbrSigPaths[i].style.fill = `rgb(${sigClrs[0] + this.clrAlterR}, ${sigClrs[0] + this.clrAlterG}, ${sigClrs[0] + this.clrAlterB})`;
+				cmbrSigPaths[i].style.fillOpacity = '100%';
+			};
+		};
+		<!-- ! INTERVAL ! -->
+		const cmbrSigPathFlash = setInterval(() => {
+			console.log(sigClrs);
+			if (this.clickedForGradientSigPath === true) {
+				sigClrs = this.refreshSigPathClrs(sigMonochromeClrs);
+			} else {
+				sigClrs = this.refreshSigPathClrs(sigClrs);
+			}
+		}, 1000);
+	},
+	refreshSigPathClrs: function(clrArr) {
+		// TO CMBR Gradient Values FROM Monochrome
+		let toBaseRGBs = [
+			[112, 12, 170], [-78, -66, 92],
+			[125, 187, 212], [198, 108, 49],
+			[107, 172, 105], [192, 144, -63]
+		];
+		
+		for (let i = 0; i < this.cmbrSigPathClrs.length; i++) {
+			
+			if (clrArr[i] + this.clrAlterIncrement >= this.cmbrSigPathClrLimit) {
+				clrArr[i] = this.cmbrSigPathClrs[i];
+			} else {
+				clrArr[i] = clrArr[i] + this.clrAlterIncrement;
+			}
+
+			if (this.clickedForGradientSigPath === true) {
+				this.clrAlterR = toBaseRGBs[i][0];
+				this.clrAlterG = toBaseRGBs[i][1];
+				this.clrAlterB = toBaseRGBs[i][2];
+			}
+			this.cmbrSigPathClasses[i].style.fill = `rgb(${clrArr[i] + this.clrAlterR}, ${clrArr[i] + this.clrAlterG}, ${clrArr[i] + this.clrAlterB})`;
+			this.cmbrSigPathClasses[i].style.fillOpacity = '100%';
+		}
+		if (this.clickedForGradientSigPath === true) { this.toggleClickedForGradientSigPath() }
+		this.clrAlterR = clrArr[5] % 20;
+		this.clrAlterG = clrArr[3] % 30;
+		this.clrAlterB = clrArr[0] % 25;
+		return clrArr;
+	},
+	alterSigPathClrLimit: function(val) {
+		this.cmbrSigPathClrLimit = val;
+	},
+}" x-init="animateSignature()" @click="toggleClickedForGradientSigPath()">
+
+
+
+	<!--|=====| CAMBERDEN SIGNATURE ICONOGRAPH EDITOR @cmbr-sig-transform.svg |=========================|-->
+	<svg transform=" 29.5deg" id="cmbr-signature" xmlns=" http://www.w3.org/2000/svg" version="1.1"
+		xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 -0 442 330" xml:space="preserve" x-transition>
+		<g id="cmbr-sig-root" transform="matrix(1.000, 0.000, 0.000, 1.000, 0.000, 0.000)">
+			<g id="cmbr-sig-layer" transform="matrix(1.000, 0.000, 0.000, 1.000, 0.000, 0.000)">
+				<path class="cmbr-sig-path" d="M 311.40,-0.09 L 311.40,120.09 L 338.11,105.09 L 338.11,14.91 L 311.40,-0.09  z
+" style="fill:rgb(0, 0, 0);fill-opacity:1.00" />
+				<path class="cmbr-sig-path" d="M 337.39,14.88 L 337.42,104.81 L 259.73,149.63 L 260.13,119.81 L 233.46,104.94 L 233.45,285.05 L 260.17,300.09 L 260.10,180.24 L 441.89,75.30 L 441.60,44.63 L 363.80,89.63 L 364.08,29.88 L 337.39,14.88  z
+" style="fill:rgb(78, 78, 78);fill-opacity:1.00" />
+				<path class="cmbr-sig-path" d="M 103.55,29.95 L 103.55,240.05 L 130.27,225.05 L 130.27,44.95 L 103.55,29.95  z
+" style="fill:rgb(36, 36, 36);fill-opacity:1.00" />
+				<path class="cmbr-sig-path" d="M 129.53,44.94 L 129.55,224.88 L 52.15,269.68 L 52.33,179.91 L 25.61,164.93 L 25.89,315.36 L 208.07,210.30 L 207.85,179.62 L 156.23,209.85 L 156.25,59.94 L 129.53,44.94  z
+" style="fill:rgb(48, 47, 47);fill-opacity:1.00" />
+				<path class="cmbr-sig-path" d="M 207.47,89.94 L 207.47,270.05 L 234.20,285.06 L 234.20,104.95 L 207.47,89.94  z
+" style="fill:rgb(31, 31, 31);fill-opacity:1.00" />
+				<path class="cmbr-sig-path" d="M -0.37,149.94 L -0.37,330.06 L 26.35,315.06 L 26.35,164.94 L -0.37,149.94  z
+" style="fill:var(--cmbr-sig);fill-opacity:1.00" />
+			</g>
+		</g>
+	</svg>
+	<!--|=====| CAMBERDEN SIGNATURE ICONOGRAPH EDITOR @cmbr-sig-transform.svg |=========================|-->
+	<!-- rgb(0, 0, 0) rgb(78, 78, 78) rgb(36, 36, 36) rgb(48, 47, 47) rgb(31, 31, 31) rgb(63, 63, 63)-->
+</div>

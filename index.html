@@ -29,20 +29,24 @@
 	}">
 
 	<!-- <nav id="nav" hx-get="/nav.html" hx-target="#nav" hx-trigger="load" hx-swap="innerHTML" x-bg></nav> -->
+	<div class="banner-left">
+	</div>
 
 	<main class="index-grid">
 
-		<div class=" signature-div">
-			<img id="signature" src="images/cmbr-sig-transform.svg" alt="cmbr">
-		</div>
+
 
 		<div class="index-grid-reduced">
 			<div id="camberden-div" style="background-color: var(--cmbr-grid-box);">
+				<!-- ! Dotnet Site Title ! -->
+				<div class="signature-div" hx-get="signature" hx-trigger="load" hx-target="this" hx-swap="innerHTML">
+				</div>
 
 				<h1 hx-get="template/camberden.html" hx-trigger="load" hx-target="this" hx-swap="outerHTML">camberden
 				</h1>
 
-				<!-- % Dotnet Titlebar %-->
+
+				<!-- ! Dotnet Titlebar ! -->
 				<div id="camberden-bar" class="grid-col-1-1-1 cmbr-item-center"
 					style="background-color: var(--cmbr-blass);">
 					<!--! AuthAccess !-->
@@ -62,7 +66,7 @@
 							</div>
 						</div>
 					</div>
-					<!--! Shit !-->
+					<!--! DataTheme @ Index !-->
 					<div class="grid-col-1-1-1" x-vivacious:action="camberfade" cmbr-right x-data="{
 						setting: document.body.dataset.theme,
 						getSetting: function(value) {
@@ -86,15 +90,13 @@
 					</div>
 
 				</div>
-
 			</div>
-
+		</div>
+		<!-- % Dotnet Index INFO & Slideshow % -->
+		<div id="info-div" hx-get="template/indexinfo.html" hx-trigger="load" hx-target="this" hx-swap="innerHTML">
 		</div>
 
-		<div hx-get="template/indexinfo.html" hx-trigger="load" hx-target="this" hx-swap="innerHTML"
-			style="background-color: var(--cmbr-blass);">
-		</div>
-
+		<!-- % Dotnet Index Sections % -->
 		<hr class="hr-cmbr-gradient">
 		<div class="sections-links" style="background-color: var(--cmbr-grid-box)" hx-get="sections.html"
 			hx-swap="innerHTML" hx-target="#sections-target" hx-trigger="load" x-cloak>

@@ -1,27 +1,19 @@
 /** === CMBR.JS: GLOBAL PERSONAL UTILITIES ===>
  * @fileoverview Camberden's general site utility toolkit.
- * @version 1.2 Formerly known as buttons.js
+ * @version 1.3 Formerly known as buttons.js
  * @interface CMBRutil
+ * @fileoverview  htmx.config.selfRequestsOnly = false;
  * @author Camberden (Chrispy | Kippi)  
  */
-// htmx.config.selfRequestsOnly = false;
-const coordinates = {
-	"Chapel Hill, NC": [35.963193, -79.058806],
-	"Hillsborough, NC": [36.074342, -79.100648],
-	"Pittsboro, NC": [35.71951016932923, -79.18136391788723],
-	"Raleigh, NC": [35.81529, -78.614098],
-	"Marshall, NC": [35.913106, -82.738448],
-	"Myrtle Beach, SC": [33.704501, -78.865456],
-	"Nesquehoning, PA": [40.863396, -75.814703],
-	"Weatherly, PA": [40.942216, -75.830163],
-	"Lebanon, PA": [40.341082, -76.422731],
-	"Tokyo, Japan": [35.69286, -220.300989],
-	"Nagoya, Japan": [34.879172, -222.726984]
-}
+console.info('[=====| CMBRjs v1.3 |=====>');
 /** @global @readonly @description Determines the Site's Port Number */
 const basePort = document.location.port.length ? document.location.port : "";
 
-/** @global @readonly @description Site-specific Links Configuration */
+/**
+ * @global
+ * @readonly
+ * @description Site-specific Links Configuration 
+ */
 const baseHyperlinks = [
 	"https://camberden.com/",
 	"https://camberden.github.io/",
@@ -39,8 +31,6 @@ const nonStaticDev = "http://localhost:3020";
  * @description Intializes ALPine DAta, MAgics, DIrectives, and STores
  */
 document.addEventListener("alpine:init", () => {
-
-	// !==========| Alpine Data |==========!
 
 	// !==========| Alpine Magics |==========!
 	Alpine.magic('tooltip', el => message => {
@@ -405,9 +395,7 @@ const description = {
 	childTokens: ['dt'],                       // Any child tokens to be visited by walkTokens
 };
 
-// };
-
-function walkTokens(token) {                        // Post-processing on the completed token tree
+function walkTokens(token) {   // Post-processing on the completed token tree
 	if (token.type === 'strong') {
 		token.text += ' walked';
 		token.depth += 1;
