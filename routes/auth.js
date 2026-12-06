@@ -14,6 +14,7 @@ const COOKIE_OPTIONS = {
 	maxAge: 7 * 24 * 60 * 60 * 1000
 };
 
+// % IMPORTANT ROUTE RETURN HANDLER % //
 const getSafeReturnTo = (req) => {
 	const requestedUrl = req.body.returnTo || req.get('referer') || '/';
 
@@ -29,8 +30,9 @@ const getSafeReturnTo = (req) => {
 	} catch (error) {
 		return '/';
 	}
-};
+}; // % [=== | END IMPORTANT ROUTE RETURN HANDLER |===> % //
 
+// & PROCESS AND THREAD HANDLERS % //
 router.post('/version', async (req, res) => {
 	await pool.getConnection();
 	const [rows] = await pool.query('SELECT VERSION() AS version');
@@ -81,11 +83,12 @@ router.get('/processes', notifyUser, async (req, res) => {
 	res.json(resultRows);
 	pool.releaseConnection();
 	res.end();
-});
+}); // & [===| END | ====> PROCESS AND THREAD HANDLERS & //
 
-router.post('/register', async (req, res, next) => {
+router.post('/register', async (req, res) => {
 	try {
 		const { usernameRegister, emailRegister, passwordRegister } = req.body;
+		const returnTo = getSafeReturnTo(req);
 		if (!usernameRegister || !passwordRegister) {
 			return res.status(400).json({ error: 'Username and password are required' });
 		}
@@ -97,7 +100,7 @@ router.post('/register', async (req, res, next) => {
 			[usernameRegister]
 		);
 		if (existingUsers.length > 0) {
-			await pool.releaseConnection();
+			pool.releaseConnection();
 			return res.status(409).json({ error: 'Username already exists' });
 		}
 		const newUser = (usernameRegister[0]).toString();
@@ -109,11 +112,15 @@ router.post('/register', async (req, res, next) => {
 			'INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)',
 			[usernameRegister, emailRegister, passwordHash]
 		);
-		await pool.releaseConnection();
+		pool.releaseConnection();
 		console.log("User registered successfully");
 		// res.status(201).json({ message: 'User registered successfully' });
-		res.send("User Registered Successfully. Welcome, " + newUser + "!");
-		next();
+		return res.redirect(returnTo);
+		// return res.json({ message: 'User Registered Successfully!', details: newUser });
+		// return res.send({
+		// 	message: 'User Registered Successfully!',
+		// 	details: newUser
+		// });
 	} catch (err) {
 		console.error('Registration error:', err);
 		return res.status(500).json({ error: 'Registration failed', details: err.message });
@@ -151,14 +158,13 @@ router.post('/login', async (req, res) => {
 		}
 		console.log("Password Compared: " + (selectedUser.password_hash).substr(0, 10) + "...");
 
-		const token = await generateToken({ id: selectedUser.id, username: selectedUser.username });
+		const token = generateToken({ id: selectedUser.id, username: selectedUser.username });
 		console.log("TOKEN GENERATED");
 
 		if (!token) {
 			console.log('token: undefined');
 			return res.status(500).json({ error: 'Invalid token generated.' });
 		} else {
-			// % Access Token Set! % //
 			const user = verifyToken(token);
 			req.user = user;
 			res.cookie('jwt_token', token, {
@@ -172,27 +178,27 @@ router.post('/login', async (req, res) => {
 		return res.status(500).json({ error: 'Login failed', details: err.message });
 	}
 });
-
+// ! REACTIVATE ! //
 router.get('/reactivate', cookieJwtAuth, (req, res) => {
 	if (!req.user?.payload) {
-		return res.status(401).json({
-			error: 'Not authenticated',
+		return res.status(404).json({
+			error: 'User Not Found',
 			user: null
 		});
 	}
-
 	const user = {
 		id: req.user.payload.id,
 		name: req.user.payload.username
 	};
 
 	console.log(`User reactivated: ${user.name} (${user.id})`);
+	// % IDENTITY VARIABLE IS RETURNED TO CLIENT % //
 	return res.json({
 		user,
 		identity: user.name,
 		identityNumber: user.id
 	});
-});
+}); // ! [=== | END REACTIVATE |===> ! //
 
 
 router.post('/logout', (req, res) => {
@@ -200,7 +206,6 @@ router.post('/logout', (req, res) => {
 	res.clearCookie('jwt_token', COOKIE_OPTIONS);
 	return res.redirect(getSafeReturnTo(req));
 });
-
 
 router.get('/smoothlanding', (req, res) => {
 	return res.redirect(getSafeReturnTo(req));

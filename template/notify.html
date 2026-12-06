@@ -1,0 +1,82 @@
+<!-- |=====| NOTIFY |=====| -->
+<!-- |=====| THROUGH HX-SELECT |=====| -->
+<!-- * AND <slot id="notifier"></slot> *-->
+<!-- ! 
+& <button 
+	hx-get="/api/media/stuff/" hx-trigger="click" hx-target="notify" hx-select="#prenotice" hx-swap="none settle:1s transition:true"
+& > </button>
+! --> <!-- ^ Include @click="htmx.process($el)" for dynamic bound x-data ^ -->
+
+<!-- * FROM $STORE *-->
+<!-- Alpine.store('notifier', {
+		open: false,
+		toggle() {
+			this.open = true;
+			console.log('NOTIFIER OPEN at Toggle?: ' + (this.open ? 'TRUE' : 'FALSE'));
+		},
+		trigger() {
+			if (this.open === true) {
+				setTimeout(() => {
+					this.open = false;
+					console.log('NOTIFIER OPEN: ' + (this.open ? 'TRUE' : 'FALSE'));
+				}, 1500);
+			}
+		}
+	}); -->
+<!-- * TO $DATA *-->
+
+<!-- $ FROM $DATA $ -->
+<!-- notice: {},
+parseNotice: function() {
+	return JSON.parse(this.notice);
+}, -->
+<!-- $ TO ELEMENT $ -->
+<!-- ! Which Actually SENDS the API endpoint -->
+<!-- & <button 
+	hx-get="/api/media/stuff/"
+	hx-trigger="click" 
+	hx-target="notify" 
+	hx-select="#prenotice" 
+	hx-swap="none settle:1s 
+	transition:true" 
+	@click="htmx.process($el)"
+& ></button>
+!-->
+
+<div x-data="{
+	notice: {},
+	parseNotice: function() {
+		return JSON.parse(this.notice);
+	},
+}" x-effect="notice = $get(event.detail.serverResponse); $nextTick(() => { console.log($event.target.innerText) });">
+	<!-- % PRENOTICE % -->
+	<!-- ^ Shows when notifier off. ^ -->
+	<!-- & Might need to swap it into a slot on origin page instead of none 1s & -->
+	<!-- ? Gets the POSTNOTICE ==> Sends to SHOWNOTICE (for display) ?-->
+	<!-- ? Triggers TRUE after ELEMENT settles none for 1s ?-->
+	<slot id="prenotice" @htmx:before-swap="notice = event.detail.serverResponse"
+		@htmx:after-settle="$store.notifier.toggle()" hx-get="#postnotice" hx-target="#shownotice"
+		hx-trigger="htmx:after-settle" hx-swap="innerHTML" @load="console.log('at PRENOTICE')">
+	</slot>
+	<!-- % POSTNOTICE % -->
+	<!-- ^ This is all sent INTO the SHOWNOTICE ^ -->
+	<!-- ? Forces the 1.5s display trigger when affected by PRENOTICE ? -->
+	<div id="postnotice" style="text-align: center; justify-content: center; list-style-type: none;"
+		@intersect="console.log('at POSTNOTICE')" x-effect="$store.notifier.trigger()">
+		<template x-for="note in parseNotice()">
+			<!-- $ DATA DISPLAY $ -->
+			<!-- ? Closes the data display after 1.5s trigger ?-->
+			<div x-html="note" x-show="$store.notifier.open === true"></div>
+		</template>
+	</div>
+	<!-- % SHOWNOTICE % -->
+	<div class="grid-row-1-1-1" style="width: 70vw; align-items: center; justify-items:stretch;">
+		<div id="shownotice"></div>
+	</div>
+
+	<!-- $ MORE DATA DISPLAYS $ -->
+	<!-- ^ Shows when notifier on. ^ -->
+	<!-- <slot hx-get="COMPONENT" hx-trigger="htmx:after-swap from:(#notifier)" hx-target="#cloudDataList"
+		hx-swap="innerHTML transition:true" x-show="$store.notifier.open === true;">
+	</slot> -->
+</div>

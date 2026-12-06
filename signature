@@ -41,7 +41,7 @@
 		};
 		<!-- ! INTERVAL ! -->
 		const cmbrSigPathFlash = setInterval(() => {
-			console.log(sigClrs);
+			// console.log(sigClrs);
 			if (this.clickedForGradientSigPath === true) {
 				sigClrs = this.refreshSigPathClrs(sigMonochromeClrs);
 			} else {

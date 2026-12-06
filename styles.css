@@ -2445,7 +2445,6 @@ FLEX-TABLES
 .flex-table-col-body {
 	display: flex;
 	flex-flow: row nowrap;
-
 }
 
 .flex-table-row {
@@ -2755,7 +2754,7 @@ LEGACY: uncommon
 	border-style: double;
 }
 
-.kipta-box-1 {
+.kiptabox {
 	box-sizing: border-box;
 	border: 0.2rem double transparent;
 	border-radius: 0.2rem;

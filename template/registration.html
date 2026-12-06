@@ -1,8 +1,19 @@
-<div id="registration-handler" x-data>
+<div id="registration-handler" x-data="{
+	registered: false,
+	toggleRegistered(){
+		this.registered = !this.registered;
+	},
+}">
 	<!-- % regregreg -->
 
-	<form id="register-form" hx-post='/api/auth/register' hx-trigger="submit" hx-target="#wksp-console"
-		hx-swap="beforeend settle:1s" @submit="openModal = false">
+
+	<!-- action='/api/auth/register' method='POST' -->
+	<div hx-get="/template/notify.html" hx-trigger="htmx:after-swap from:(#register-form)" hx-target="this"
+		hx-swap="innerHTML"></div>
+
+	<form id="register-form" hx-post="/api/auth/registration/" hx-trigger="submit delay:1s" hx-target="#prenotice"
+		hx-swap="none settle:500ms 
+		transition:true">
 		<h2 :id="$id('modal-title')" class="marker-green">Register</h2>
 		<hr class=" hr-cmbr-dark-gradient">
 		<hr class="hr-groove-top">
@@ -38,7 +49,9 @@
 			<button class="cmbr-button-chrispy" type="button" x-on:click="openModal = false" cmbr-i>
 				Cancel
 			</button>
-			<button class="cmbr-button-chrispy" type="submit" cmbr-i>Register</button>
+			<!-- TODO: DISABLED; FIX-->
+			<button class="cmbr-button-chrispy" type="submit" disabled>Register</button>
+			<!-- TODO: DISABLED; FIX-->
 		</div>
 		<div class="grid-col-1">
 			<i hx-get="../template/login.html" hx-target="#registration-handler" hx-trigger="click" hx-swap="outerHTML"

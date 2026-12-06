@@ -1,6 +1,8 @@
 <div x-data>
+	<!-- <form id="logout-form" class="cmbr-flexfixed" action='/api/auth/logout' method='POST' -->
+	<!-- @submit.prevent="openModal = false" -->
 	<form id="logout-form" class="cmbr-flexfixed" action='/api/auth/logout' method='POST'
-		@submit="CMBRutil.setUser(null);">
+		@submit="openModal = false; CMBRutil.setUser(null);">
 		<input type="hidden" name="returnTo"
 			:value="window.location.pathname + window.location.search + window.location.hash">
 

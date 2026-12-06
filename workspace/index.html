@@ -30,143 +30,111 @@
 	<title>Chrispy's Workspace</title>
 </head>
 
-<body x-ref="body" data-theme="light" style="max-height: 200vh; overflow-x: hidden !important;" x-data="{
+<body x-ref="body" data-theme="light" style="height: 120vh; max-height: 200vh; overflow-x: hidden !important;" x-data="{
 }" hx-get="../compon/tube.html" hx-target="this" hx-trigger="load" hx-swap="beforeend">
 
 	<nav id="nav" hx-get="/nav.html" hx-target="#nav" hx-trigger="load" hx-swap="innerHTML" x-bg></nav>
 
-	<!-- <hr class="hr-push-up">
-	<hr class="hr-cmbr-legacy-gradient"> -->
 	<!--^^-->
-	<main class="cmbr-grid" style="padding: 3rem;">
-
-		<div id="workspace-monitor" class="grid-col-1-1 cmbr-item-lower"
-			style="border:0.2rem; padding:0.1rem; background-image: var(--mosky-6); border: 0.2rem ridge burlywood; padding: 0.8rem;">
-
-			<div id="workspace-notifier" value="loginlogout" hx-get="../template/exmodal.html" hx-target="#loginlogout"
-				hx-trigger="load delay:1200ms" hx-swap="outerHTML transition:true">
-
-				<div>
-					<span id="camberden-title"></span>
-					<hr class="hr-push-down">
+	<main class="dashboard-grid" style="padding: 3rem;">
+		<div class="button-grid-row cmbr-item">
+			<div class="grid-col-1-1" style="background-color: var(--cmbr-grid-box); width: 100%;">
+				<div class="signature-div" hx-get="../signature" hx-trigger="load" hx-target="this" hx-swap="innerHTML"
+					style="position: relative; top: 0;">
 				</div>
-				<button id="loginlogout" class="cmbr-button-chrispy">
-					<img width="100%" height="100%" src="../images/squares-fade.svg" alt="loading..." cmbr-loading />
-				</button>
+				<!-- <div style="box-sizing: border-box; border: 0.3rem solid transparent; height: rem; width: 10rem;"><span
+						id="camberden-title"></span>
+				</div> -->
+				<div style="box-sizing: border-box; border: 0.3rem solid transparent; border-top-width: 2.5rem;">
+					<div hx-get="../template/interval-panel.html" hx-target="this" hx-trigger="load" hx-swap="innerHTML"
+						class="yusei-magic-regular" style="font-size:2rem; opacity: 0.3;">
+					</div>
+				</div>
 			</div>
-		</div>
-
-
-		<div id="workspace-config" class="cmbr-item cmbr-item-right" x-data="{}">
-			<div>
-				<span x-show="true"
-					style="min-width:15rem; min-height:10rem; box-sizing: border-box; border: 0.5rem solid fuchia;">
-					<img width="100px" height="42px" src="../images/cmbr-sig-transform.svg" alt="emblem" />
-					<hr class="hr-push-down">
-				</span>
-			</div>
-			<slot id="workspace-testing-slot"
-				style="background-color: var(--moterra-1); width: max-content; height: min-content;">
-				<!-- & -->
-				<!-- $ hx-get="../template/calendar.html" hx-target="#wksp-center" hx-trigger="load" hx-swap="afterbegin settle:500ms transition:true show:bottom" ^ -->
-				<!-- & -->
-				<!-- ! WORKSPACE TESTING SLOT ! -->
-				<button class="cmbr-button-chrispy" style="background-color: cornsilk !important; width: 6rem;"
-					hx-get="../template/calendar.html" hx-target="#wksp-center" hx-trigger="click"
-					hx-swap="afterbegin settle:500ms transition:true show:bottom" x-text="'Calendar'">
-				</button>
-				<!-- ! WORKSPACE TESTING SLOT ! -->
-			</slot>
-		</div>
-		<!--^^-->
-		<div class="button-grid-row cmbr-item cmbr-item-center">
 			<hr class=" hr-cmbr-gradient">
-			<div style="border:0.2rem ridge burlywood; background-image: var(--mosky-1); padding: 0.8rem; ">
-				<!-- TODO: GROUP ALL FINANCE TOOLS; DISPLAY TOGETHER -->
-				<button class="cmbr-button-chrispy" hx-get="../sections.html" hx-target="#wksp-center"
-					hx-trigger="click" hx-swap="innerHTML settle:250ms transition:true">Sitemap</button>
-				<button class="cmbr-button-chrispy" hx-get="../template/scuffle.html" hx-target="#wksp-center"
-					hx-trigger="click" hx-swap="innerHTML settle:250ms transition:true">Scuffle</button>
-				<button class="cmbr-button-chrispy" hx-get="../template/seg.html" hx-target="#wksp-center"
-					hx-trigger="click" hx-swap="innerHTML settle:250ms transition:true">Seg</button>
-				<button class="cmbr-button-chrispy" hx-get="../template/interval-panel.html" hx-target="#wksp-center"
-					hx-trigger="click" hx-swap="innerHTML settle:250ms transition:true">Panel</button>
-				<button class="cmbr-button-chrispy" hx-get="../template/dummyjson.html" hx-target="#wksp-center"
-					hx-trigger="click" hx-swap="innerHTML settle:250ms transition:true">Dummyjson</button>
-				<button class="cmbr-button-chrispy" hx-get="../blog/new-blog-post.html" hx-target="#wksp-center"
-					hx-trigger="click" hx-swap="innerHTML settle:250ms transition:true">all BLOG POSTS BY
-					user</button>
-				<button class="cmbr-button-chrispy" hx-get="../template/depository.html" hx-target="#wksp-center"
-					hx-trigger="click" hx-swap="innerHTML settle:250ms transition:true">New Note</button>
-				<button class="cmbr-button-chrispy" hx-get="../template/heic-convert.html" hx-target="#wksp-center"
-					hx-trigger="click" hx-swap="innerHTML settle:250ms transition:true">Heic to Jpeg</button>
-				<button class="cmbr-button-chrispy" hx-get="../template/mdeditor.html" hx-target="#wksp-center"
-					hx-trigger="click" hx-swap="innerHTML settle:250ms transition:true">Markdown
-					Editor</button>
-				<button class="cmbr-button-chrispy" hx-get="../template/greatregions.html" hx-target="#wksp-center"
-					hx-trigger="click" hx-swap="innerHTML settle:250ms transition:true">Great Regions</button>
-				<button class="cmbr-button-chrispy" hx-get="../template/rainfall.html" hx-target="#wksp-center"
-					hx-trigger="click" hx-swap="innerHTML settle:250ms transition:true">Rainfall</button>
-				<button class="cmbr-button-chrispy" hx-get="../template/cmbrstyle.html" hx-target="#wksp-center"
-					hx-trigger="click" hx-swap="innerHTML settle:250ms transition:true">cmbr
-					Styles</button>
-				<button class="cmbr-button-chrispy" hx-get="../template/mediatool.html" hx-target="#wksp-dash"
-					hx-trigger="click" hx-swap="innerHTML settle:250ms transition:true">Mediatool</button>
-				<button class="cmbr-button-chrispy" hx-get="../template/travel-photos.html" hx-target="#wksp-center"
-					hx-trigger="click" hx-swap="innerHTML settle:250ms transition:true">Travel Photos</button>
-				<button class="cmbr-button-chrispy" hx-get="../template/uploads.html" hx-target="#wksp-center"
-					hx-trigger="click" hx-swap="innerHTML settle:250ms transition:true">Uploads</button>
+			<div style="border:0.2rem ridge burlywood; background-image: var(--mosky-4); padding: 0.8rem; ">
 
-				<button class="cmbr-button-chrispy " hx-get="../template/roles.html" hx-target="#wksp-dash"
-					hx-trigger="click" hx-swap="beforeend transition:true show:bottom">Acc. Jobs</button>
-				<button class="cmbr-button-chrispy " hx-get="../template/expenses.html" hx-target="#wksp-dash"
-					hx-trigger="click" hx-swap="beforeend transition:true show:bottom">Expenses</button>
-				<button class="cmbr-button-chrispy " hx-get="../template/reeducation.html" hx-target="#wksp-dash"
-					hx-trigger="click" hx-swap="beforeend transition:true show:bottom">Reeducation</button>
+				<!--^^-->
 				<button class="cmbr-button-chrispy " hx-get="../template/days-and-weeks-lived.html"
-					hx-target="#wksp-dash" hx-trigger="click" hx-swap="beforeend transition:true show:bottom" hx->Days &
-					Weeks Lived</button>
+					hx-target="#wksp-dash" hx-trigger="click" hx-swap="beforeend transition:true "
+					x-text="'☀️ Days Lived ☀️'">
+				</button>
+				<button class="cmbr-button-chrispy " hx-get="../template/calendar.html" hx-target="#wksp-dash"
+					hx-trigger="click" hx-swap="beforeend transition:true " x-text="'🗓️ Calendar 🗓️'">
+				</button>
+				<button class="cmbr-button-chrispy " hx-get="../template/expenses.html" hx-target="#wksp-dash"
+					hx-trigger="click" hx-swap="beforeend transition:true ">💸 Expenses 💸</button>
 				<button class="cmbr-button-chrispy " hx-get="../template/pension-calculator.html" hx-target="#wksp-dash"
-					hx-trigger="click" hx-swap="beforeend transition:true show:bottom">Pension
-					Calc</button>
+					hx-trigger="click" hx-swap="beforeend transition:true ">💎 Pension
+					Calc 💎</button>
 				<button class="cmbr-button-chrispy " hx-get="../template/reserves-calculator.html"
-					hx-target="#wksp-dash" hx-trigger="click" hx-swap="beforeend transition:true show:bottom">Reserves
-					Calc</button>
+					hx-target="#wksp-dash" hx-trigger="click" hx-swap="beforeend transition:true ">⚓️
+					Reserves
+					Calc ⚓️</button>
 				<button class="cmbr-button-chrispy " hx-get="../template/pslf-calculator.html" hx-target="#wksp-dash"
-					hx-trigger="click" hx-swap="beforeend transition:true show:bottom">PSLF
-					Calc</button>
+					hx-trigger="click" hx-swap="beforeend transition:true ">🎉 PSLF
+					🎉</button>
 				<button class="cmbr-button-chrispy " hx-get="../template/step-pay-plan.html" hx-target="#wksp-dash"
-					hx-trigger="click" hx-swap="beforeend transition:true show:bottom">Step Pay
-					Plan</button>
+					hx-trigger="click" hx-swap="beforeend transition:true ">🏛️ Step Pay
+					Plan 🏛️</button>
+				<!-- TODO: GROUP ALL FINANCE TOOLS; DISPLAY TOGETHER -->
+				<button class="cmbr-button-chrispy " hx-get="../template/roles.html" hx-target="#wksp-dash"
+					hx-trigger="click" hx-swap="beforeend transition:true ">🗃️ Acc. Jobs 🗃️</button>
+				<button class="cmbr-button-chrispy " hx-get="../template/reeducation.html" hx-target="#wksp-dash"
+					hx-trigger="click" hx-swap="beforeend transition:true ">📚 Reeducation 📚</button>
+				<button class="cmbr-button-chrispy" hx-get="../template/depository.html" hx-target="#wksp-center"
+					hx-trigger="click" hx-swap="innerHTML settle:250ms transition:true">📝 New Note 📝</button>
+				<button class="cmbr-button-chrispy" hx-get="../template/heic-convert.html" hx-target="#wksp-center"
+					hx-trigger="click" hx-swap="innerHTML settle:250ms transition:true">📸 Heic to Jpeg 📸</button>
+				<button class="cmbr-button-chrispy" hx-get="../template/mdeditor.html" hx-target="#wksp-center"
+					hx-trigger="click" hx-swap="innerHTML settle:250ms transition:true">✅ Markdown
+					Editor ✅</button>
+				<button class="cmbr-button-chrispy" hx-get="../blog/new-blog-post.html" hx-target="#wksp-center"
+					hx-trigger="click" hx-swap="innerHTML settle:250ms transition:true">🖋️ Netjournals 🖋️</button>
+				<button class="cmbr-button-chrispy" hx-get="../template/travel-photos.html" hx-target="#wksp-center"
+					hx-trigger="click" hx-swap="innerHTML settle:250ms transition:true">🌎 Travel Photos 🌎</button>
+				<button class="cmbr-button-chrispy" hx-get="../template/uploads.html" hx-target="#wksp-center"
+					hx-trigger="click" hx-swap="innerHTML settle:250ms transition:true">🌐 Uploads 🌐</button>
+				<button class="cmbr-button-chrispy" hx-get="../template/scuffle.html" hx-target="#wksp-center"
+					hx-trigger="click" hx-swap="innerHTML settle:250ms transition:true">✨ Scuffle ✨</button>
+				<button class="cmbr-button-chrispy" hx-get="../template/seg.html" hx-target="#wksp-center"
+					hx-trigger="click" hx-swap="innerHTML settle:250ms transition:true">🔐 Seg 🔐</button>
+				<button class="cmbr-button-chrispy" hx-get="../template/greatregions.html" hx-target="#wksp-center"
+					hx-trigger="click" hx-swap="innerHTML settle:250ms transition:true">🏰 Great Regions 🏰</button>
+				<button class="cmbr-button-chrispy" hx-get="../template/mediatool.html" hx-target="#wksp-dash"
+					hx-trigger="click" hx-swap="innerHTML settle:250ms transition:true">🎵 Mediatool 🎵</button>
+				<button class="cmbr-button-chrispy" hx-get="../template/audiobasic.html" hx-target="#wksp-dash"
+					hx-trigger="click" hx-swap="innerHTML settle:250ms transition:true">🔉 Audiobasic 🔉</button>
+			</div>
+			<!-- <div class="signature-div" hx-get="../signature" hx-trigger="load" hx-target="this" hx-swap="innerHTML"
+				style="position: fixed; top: 0; right: 50%; z-index: 100;">
+			</div> -->
+			<div
+				style="box-sizing: border-box; border: 0.3rem solid transparent; border-right-width: 5rem; width: 100%; background-color: var(--cmbr-grid-box);">
+				<!--^^-->
+				<div class="miniship" style="animation: toAndFro infinite 12s ease-in-out">
+					<!--^^-->
+					<img src="../assets/artifacts/usico.png" width="20" height="20" />
+					<!--^^-->
+					<span id="workship">14</span>
+					<!--^^-->
+				</div>
+				<!--^^-->
 			</div>
 		</div>
 	</main>
-
 	<section>
-
 		<div class="flex-grid-cmbr" style="background-color: var(--cmbr-grid-box)" x-data>
-			<!--^^-->
-			<hr class="hr-push-down">
 			<!--^^-->
 			<div id="wksp-center"
 				style="background: var(--cmbr-blass); padding: 0.8rem; border-left:1rem ridge cadetblue">
 			</div>
-			<hr class="hr-trans">
 			<div id="wksp-dash" class="dashboard-grid"
 				style="background: var(--cmbr-blass); padding: 0.8rem; border-left:1rem ridge cornflowerblue">
 			</div>
 			<!--^^-->
-			<hr class="hr-push-down">
-			<!--^^-->
-
-
-
-			<hr class="hr-push-down">
 		</div> <!-- ^ end cmbr grid -->
 		<!--^^-->
-		<hr class="hr-push-down">
-		<!--^^-->
-
 	</section>
 	<!-- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --  -->
 

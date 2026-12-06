@@ -155,7 +155,7 @@
 		<slot hx-get="newercloud" hx-trigger="htmx:after-swap from:(#notifier)" hx-target="#cloudDataList"
 			hx-swap="innerHTML transition:true" x-show="$store.notifier.open === true;">
 		</slot>
-
+		<!-- ^ Shows when notifier on. ^ -->
 		<slot hx-get="cloudReloaded" hx-trigger="htmx:after-swap from:(#notifier)" hx-target="#cloud-zone"
 			hx-swap="innerHTML transition:delay.500ms" x-show="$store.notifier.open === true;">
 		</slot>
