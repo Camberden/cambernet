@@ -106,9 +106,6 @@
 				<button class="cmbr-button-chrispy" hx-get="../template/audiobasic.html" hx-target="#wksp-dash"
 					hx-trigger="click" hx-swap="innerHTML settle:250ms transition:true">🔉 Audiobasic 🔉</button>
 			</div>
-			<!-- <div class="signature-div" hx-get="../signature" hx-trigger="load" hx-target="this" hx-swap="innerHTML"
-				style="position: fixed; top: 0; right: 50%; z-index: 100;">
-			</div> -->
 			<div
 				style="box-sizing: border-box; border: 0.3rem solid transparent; border-right-width: 5rem; width: 100%; background-color: var(--cmbr-grid-box);">
 				<!--^^-->
@@ -124,13 +121,11 @@
 		</div>
 	</main>
 	<section>
-		<div class="flex-grid-cmbr" style="background-color: var(--cmbr-grid-box)" x-data>
+		<div class="flex-grid-cmbr" style="background-color: var(--cmbr-blass)" x-data>
 			<!--^^-->
-			<div id="wksp-center"
-				style="background: var(--cmbr-blass); padding: 0.8rem; border-left:1rem ridge cadetblue">
+			<div id="wksp-center" padding: 0.8rem; border-left:1rem ridge cadetblue">
 			</div>
-			<div id="wksp-dash" class="dashboard-grid"
-				style="background: var(--cmbr-blass); padding: 0.8rem; border-left:1rem ridge cornflowerblue">
+			<div id="wksp-dash" class="dashboard-grid" padding: 0.8rem; border-left:1rem ridge cornflowerblue">
 			</div>
 			<!--^^-->
 		</div> <!-- ^ end cmbr grid -->
@@ -139,7 +134,10 @@
 	<!-- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --  -->
 
 	<footer id="workspace-footer">
-		<p class="eremoran-kiptascript">dir nao sudoz kaldoz ne</p>
+		<div" hx-get="../notifications.html" hx-target="#wksp-center" hx-trigger="load"
+			hx-swap="beforeend transition:true ">
+			</div>
+			<p class="eremoran-kiptascript">dir nao sudoz kaldoz ne</p>
 	</footer>
 
 </body>

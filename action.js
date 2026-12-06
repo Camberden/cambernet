@@ -8,7 +8,7 @@
  * - øH/«![/H)'/]^)H'¬L/¬]'/H[*'v'{';{[\\
  * @author Camberden (Chrispy | Kippi)
  */
-const latestUpdate = "Thursday, December 3rd, 2026";
+const latestUpdate = "Sunday, December 6th, 2026";
 document.querySelector("#latest-update").innerText = latestUpdate;
 /**
  * 
