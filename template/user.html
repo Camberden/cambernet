@@ -4,9 +4,7 @@
 		<samp class="rarr">Checking session...</samp>
 	</template>
 	<template x-if="!loading && user">
-		<div style="color: burlywood;">
-			<div class="rarr">Welcome, <u x-text="user.name"></u><span x-text="'!'"></span></div>
-			<i class="nusr" x-text="'Account'"></i><span class="nmro" x-text="user.id"></span>
-		</div>
+		<div class="rarr">Welcome, <u x-text="user.name"></u><span x-text="'!'"></span></div>
+		<i class="nusr" x-text="'Account'"></i><span class="nmro" x-text="user.id"></span>
 	</template>
 </div>

@@ -3,10 +3,11 @@
 
 <head>
 	<meta charset="UTF-8" name="viewport" content="width=device-width, initial-scale=1.0">
-	<!-- <meta name="referrer" content="no-referrer" /> -->
+	<meta name="referrer" content="no-referrer" />
 	<link rel="shortcut icon" href="../images/cmbr-sig.svg">
 	<link rel="stylesheet" type="text/css" href="../styles.css" media="screen" />
 	<link rel="stylesheet" type="text/css" href="../mediaquery.css" media="screen" />
+	<link rel="stylesheet" type="text/css" href="../overwrites.css" media="screen" />
 
 	<!-- <link rel="stylesheet" type="text/css" href="../blog/blog.css" media="screen" /> -->
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/simplemde/1.11/simplemde.min.css">
@@ -44,7 +45,45 @@
 		studyFrames: {},
 		}" x-effect="studyFrames = await CMBRutil.connectCMBRjson(['studyDocs']);">
 
-		<div class="cmbr-item">
+		<!-- % CENTER -->
+		<article class="cmbr-item cmbr-item-upper">
+			<div x-show="studyView === 'poems'" x-cloak>
+				<div>
+					<button id="previous-poem" class="cmbr-button" @click="previousPoem();">Previous</button>
+					<button id="next-poem" class="cmbr-button" @click="nextPoem();">Next</button>
+				</div>
+				<hr class="hr-cmbr-dark-gradient">
+
+				<div class="poem" style="user-select: none;">
+					<div class="writing" id="fortyping">
+					</div>
+				</div>
+			</div>
+			<select id="frame-select" @change="$refs.studyFrameSource.src = $el.value" x-show="studyView === 'frames'">
+				<template x-for="(item, index) in studyFrames" :key="index">
+					<option x-text="item">
+					</option>
+				</template>
+			</select>
+			<div x-show="studyView === 'frames'" x-cloak>
+				<iframe x-ref="studyFrameSource" src="../assets/reference-docs/refdoc-mat171-transformations.pdf"
+					width="600" height="600"></iframe>
+			</div>
+
+
+			<div x-show="studyView === 'quizzes'" x-cloak>
+				<div class="cmbr-item">
+					<hr class="hr-trans">
+					<div vid-paused cmbr-loading></div>
+					<hr class="hr-trans">
+				</div>
+			</div>
+
+			<hr class="hr-push-down">
+
+		</article>
+
+		<div class="cmbr-item cmbr-item-lower">
 			<button class="cmbr-button" @click="studyView = 'poems'" x-show="studyView !== 'poems'"
 				x-text="'Poem View'"></button>
 			<button class="cmbr-button" @click="studyView = 'frames'" x-show="studyView !== 'frames'"
@@ -72,48 +111,12 @@
 		</div>
 
 
-		<!-- % CENTER -->
-		<article class="cmbr-item cmbr-item-left">
-			<div x-show="studyView === 'poems'">
-				<div>
-					<button id="previous-poem" class="cmbr-button" @click="previousPoem();">Previous</button>
-					<button id="next-poem" class="cmbr-button" @click="nextPoem();">Next</button>
-				</div>
-				<hr class="hr-cmbr-dark-gradient">
 
-				<div class="poem" style="user-select: none;">
-					<div class="writing" id="fortyping">
-					</div>
-				</div>
-			</div>
-			<select id="frame-select" @change="$refs.studyFrameSource.src = $el.value" x-show="studyView === 'frames'">
-				<template x-for="(item, index) in studyFrames" :key="index">
-					<option x-text="item">
-					</option>
-				</template>
-			</select>
-			<div x-show="studyView === 'frames'" x-cloak>
-				<iframe x-ref="studyFrameSource" src="../assets/reference-docs/refdoc-mat171-transformations.pdf"
-					width="600" height="600"></iframe>
-			</div>
-
-
-			<div x-show="studyView === 'quizzes'">
-				<div class="cmbr-item">
-					<hr class="hr-trans">
-					<div vid-paused cmbr-loading></div>
-					<hr class="hr-trans">
-				</div>
-			</div>
-
-			<hr class="hr-push-down">
-
-		</article>
 
 	</main>
 
 	<!-- <script src="blog-data.js"></script> -->
-	<script src="../studies/studies.js"></script>
+	<script src="studies.js"></script>
 
 </body>
 

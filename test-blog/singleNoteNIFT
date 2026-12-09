@@ -1,0 +1,39 @@
+<ol style="background-color: lightgrey;">
+	<template x-for="(item, index) in Object.entries(allNotes[0])" :key="index">
+		<div style="display:contents">
+			<li x-text="'item: ' + item"></li>
+			<li x-html="'item.title: ' + item.title"></li>
+			<li x-html="'item[0].title: ' + item[0].title"></li>
+			<li x-html="'item[0][0].title: ' + item[0][0].title"></li>
+		</div>
+	</template>
+	<!-- <slot>
+		<template x-for="item in singleNote">
+			<li x-text="'singleNote: ' + singleNote"></li>
+			<li x-text="'singleNote[0]: ' + singleNote[0]"></li>
+			<li x-text="'singleNote[0][0]: ' + singleNote[0][0]"></li>
+			<li x-text="'singleNote[0].title: ' + singleNote[0].title"></li>
+			<li x-text="'singleNote[0][0].title: ' + singleNote[0][0].title"></li>
+		</template>
+	</slot> -->
+	<!-- <slot>
+		<template x-for="item in allNotes">
+			<li x-text="'allNotes: ' + allNotes"></li>
+			<li x-text="'allNotes[0]: ' + allNotes[0]"></li>
+			<li x-text="'allNotes[0][0]: ' + allNotes[0][0]"></li>
+			<li x-text="'allNotes[0].title: ' + allNotes[0].title"></li>
+			<li x-text="'allNotes[0][0].title: ' + allNotes[0][0].title"></li>
+		</template>
+	</slot> -->
+</ol>
+
+// routeCMBRnotes: function(elt) {
+// this.singleNote.id = elt[0];
+// this.singleNote.title = elt[1];
+// this.singleNote.location = elt[2];
+// this.singleNote.time = elt[3],
+// this.singleNote.audio = elt[4],
+// this.singleNote.photos: = elt[5],
+// this.singleNote.tags = elt[6],
+// this.singleNote.content = elt[7],
+// },

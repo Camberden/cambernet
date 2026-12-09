@@ -44,11 +44,12 @@ const nonStaticDev = "http://localhost:3020";
 				setTimeout(() => instance.destroy(), 150);
 			}, 1000);
 		});
-		Alpine.magic('meander', el => message => {
+		Alpine.magic('meander', elt => message => {
 			setTimeout(() => {
-				alert("Meandered: " + el.innerText);
+				alert("Meandered: " + elt.innerText);
 			}, 2000);
-		}); // *=> end of Alpine Magics
+		});
+		// *=> end of Alpine Magics
 		// !==========| Alpine Directives |==========!
 		Alpine.directive('tooltip', (el, { expression }) => {
 			tippy(el, { content: expression });
@@ -468,8 +469,8 @@ const CMBRutil = {
 	},
 	framefile: '',
 	md: function () {
-		var testMd = new SimpleMDE(cmbrMdPlain);
-		// var testMd = new SimpleMDE(cmbrMdConfig);
+		// var testMd = new SimpleMDE(cmbrMdPlain);
+		var testMd = new SimpleMDE(cmbrMdConfig);
 		return testMd;
 	},
 

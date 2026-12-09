@@ -90,6 +90,39 @@ router.get('/all/:username', cookieJwtAuth, async (req, res) => {
         res.status(500).json({ error: 'Failed to fetch all notes of user.' });
     }
 });
+
+router.get('/:id', cookieJwtAuth, async (req, res) => {
+    console.log('NOTESAPI: router.get(`/:id`) [const id = req.params.id]');
+    try {
+        const { id } = parseInt(req.params.id).toFixed(0);
+        console.log("Fetching NOTE with ID:", id);
+        console.log("Id type:", typeof id);
+
+        await pool.getConnection();
+        console.log("Getting connection; checking type:")
+        const [notes] = await pool.execute(
+            `SELECT n.id, n.title, n.location, n.audio, n.photos, n.tags, n.content, n.created_at FROM notes n WHERE n.id = ?`
+            , [id]
+        );
+
+        pool.releaseConnection();
+        console.log("Connection released; checking posts length:", notes.length);
+        if (notes.length === 0) {
+            return res.status(404).json({ error: 'NOTE not found for user' });
+        }
+
+        const parsedNote = posts.map(note => ({
+            ...note,
+        }));
+        console.log(parsedNote);
+
+        res.json(parsedNote);
+    } catch (error) {
+        console.error('NOTES fetch error:', error);
+        res.status(500).json({ error: 'Failed to fetch NOTE AT ID' });
+    }
+});
+
 // Create a new note
 router.post('/', cookieJwtAuth, async (req, res) => {
     console.log('Notes API: router.post(`/`)');

@@ -1,6 +1,6 @@
 <div id="all-bp-disp">
 	<div class="flex-table">
-		<template x-for="(blogpost, index) in $get('/api/blog/all/' + CMBRutil.iden)" :key="index">
+		<template x-for="(blogpost, index) in $get('/api/blog/all/' + CMBRutil.autograph())" :key="index">
 			<div :class="' flex-table-row grid-col-1-1-1'"
 				style='border: 0.1rem solid rgba(222, 184, 135, 0.156); color:aquamarine;'>
 				<span x-html="blogpost.id"></span>

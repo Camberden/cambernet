@@ -40,6 +40,7 @@ main {
 	/* border-width: 0.3rem; */
 	background: #0f0b07de;
 	height: max-content;
+	max-width: 50%;
 }
 
 #blog-post-body>ul {
@@ -139,8 +140,8 @@ main {
 }
 
 #blog-photos {
-	box-sizing: border-box;
-	outline: 0.2rem dotted salmon;
+	box-sizing: content-box;
+	contain: content;
 	background-image: url('../images/wallpapers/wallpaper-cereal-mountain-1.jpg');
 	background-size: cover;
 	background-position: 100%;

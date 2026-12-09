@@ -1,0 +1,5 @@
+<div x-data="{ documentWidth: 0, documentHeight: 0 }"
+	x-resize.document="documentWidth = $width; documentHeight = $height">
+	<p x-text="'Width: ' + documentWidth + 'px'"></p>
+	<p x-text="'Height: ' + documentHeight + 'px'"></p>
+</div>

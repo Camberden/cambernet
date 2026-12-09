@@ -55,7 +55,7 @@ router.post('/threads', async (req, res) => {
 	resultRows = rows[0];
 
 	pool.releaseConnection();
-	res.write("Threads active: " + result + " / 100, technically...");
+	res.write("Threads active: " + result + " / 100");
 	res.end();
 });
 router.post('/processes', notifyUser, async (req, res) => {
@@ -180,6 +180,7 @@ router.post('/login', async (req, res) => {
 });
 // ! REACTIVATE ! //
 router.get('/reactivate', cookieJwtAuth, (req, res) => {
+	console.log('[=== | BEGIN REACTIVATION |===>');
 	if (!req.user?.payload) {
 		return res.status(404).json({
 			error: 'User Not Found on Reactivation',
@@ -192,6 +193,7 @@ router.get('/reactivate', cookieJwtAuth, (req, res) => {
 	};
 
 	console.log(`User reactivated: ${user.name} (${user.id})`);
+	console.log('|===> | END REACTIVATION |===]');
 	// % IDENTITY VARIABLE IS RETURNED TO CLIENT % //
 	return res.json({
 		user

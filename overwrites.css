@@ -33,25 +33,31 @@ MODULE: MARKDOWN
 /* *  |=====|  SIMPLEMDE Custom CSS Render |====================> */
 
 div.editor-toolbar {
-	background-image: var(--cmbr-dark-gradient);
+	background-color: var(--cmbr-curtain-plum);
 	border: 0.3rem groove black;
 }
 
 div.editor-toolbar>a {
 	color: burlywood !important;
-	border: 0.3rem groove cadetblue;
-	background-color: black;
+	border: 0.3rem groove cornflowerblue;
+	background-color: darkblue;
 }
 
 div.editor-toolbar>a:hover {
-	color: sienna !important;
+	color: goldenrod !important;
 	background-color: black;
 }
 
+div.editor-toolbar.disabled-for-preview>a {
+	color: grey !important;
+	border: 0.3rem groove grey;
+	background-color: indianred;
+}
+
 div.editor-toolbar.disabled-for-preview {
-	color: transparent !important;
-	border: 0.3rem groove transparent;
-	background-color: transparent;
+	color: indianred !important;
+	border: 0.3rem groove indianred;
+	background-color: black;
 }
 
 div.CodeMirror {
@@ -73,11 +79,11 @@ div.CodeMirror-dragcursors {
 } */
 
 span.CodeMirror-selectedtext {
-	background-color: red;
+	background-color: indianred;
 }
 
 div.CodeMirror-cursor {
-	border-left: 1px solid orangered !important;
+	border-left: 1px solid cornflowerblue !important;
 	z-index: 100;
 }
 

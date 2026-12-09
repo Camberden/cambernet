@@ -1281,6 +1281,10 @@ cash::before per::after
 	content: attr(item) " → ";
 }
 
+.hrs::after {
+	content: attr(item) " HRS ";
+}
+
 .mdcm::after {
 	content: attr(item) " 𝕄 ";
 }
