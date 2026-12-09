@@ -94,24 +94,24 @@ router.get('/all/:username', cookieJwtAuth, async (req, res) => {
 router.get('/:id', cookieJwtAuth, async (req, res) => {
     console.log('NOTESAPI: router.get(`/:id`) [const id = req.params.id]');
     try {
-        const { id } = parseInt(req.params.id).toFixed(0);
+        const id = parseInt(req.params.id).toFixed(0);
         console.log("Fetching NOTE with ID:", id);
         console.log("Id type:", typeof id);
 
         await pool.getConnection();
         console.log("Getting connection; checking type:")
         const [notes] = await pool.execute(
-            `SELECT n.id, n.title, n.location, n.audio, n.photos, n.tags, n.content, n.created_at FROM notes n WHERE n.id = ?`
+            `SELECT n.id, n.title, n.location, n.audio, n.photos, n.tags, n.content, n.created_at, n.updated_at FROM notes n WHERE n.id = ?`
             , [id]
         );
 
         pool.releaseConnection();
-        console.log("Connection released; checking posts length:", notes.length);
+        console.log("Connection released; checking NOTES length:", notes.length);
         if (notes.length === 0) {
             return res.status(404).json({ error: 'NOTE not found for user' });
         }
 
-        const parsedNote = posts.map(note => ({
+        const parsedNote = notes.map(note => ({
             ...note,
         }));
         console.log(parsedNote);

@@ -21,6 +21,7 @@
 	singleNoteAll: '',
 	singleNote: [],
 	jsonNote: {},
+	newSingleNote: {},
 	totalNotes: [],
 	singleNoteOpen: false,
 	markedLineParse: function (mdLine) {
@@ -42,7 +43,6 @@
 	routeTotalItems: function(elt) {
 		console.log('in total route')
 		console.log(elt.title);
-		// console.lot(elt[0]);
 		const selectionArray = Array.from(elt);
 		console.log(selectionArray);
 		const noteItem = {
@@ -93,7 +93,7 @@
 		// alert('SINGLE NOTE string ' + this.singleNote);
 	},
 
-}" x-init="allNotes = $get('/api/notes/all/' + 'admin')" @route="toggleSingleNoteOpen()"
+}" x-init="allNotes = $get('/api/notes/all/' + CMBRutil.autograph())" @route="toggleSingleNoteOpen()"
 	@submit="toggleSingleNoteOpen(); allNotes = $get('/api/notes/all/' + 'admin')">
 	<!-- ^ testing above ^ -->
 
@@ -113,19 +113,21 @@
 		<hr class="hr-groove-top">
 
 		<!-- ! CHANGE NOTE SELECTION ! -->
-		<div @notify="$refs.noteNotifier.innerText = $event.detail.message;">
+		<div @notify="$refs.noteNotifier.innerText = $event.detail.message;"
+			@route="newSingleNote = $get('/api/notes/' + noteSelection)">
 			<ul id="blog-post-list" @route="
 			routeNoteSelection($event.detail.content) ; 
 			$dispatch('notify', { message: 'Note Content Changed!' })">
 				<template x-for="(note, index) in allNotes" :key="index">
-					<li @click="changeNoteSelection($el); console.log('VALUE!!! ' + $el.firstElementChild.value);
-				$dispatch('route', { 
-					content: [note.title, note.location, note.created_at, note.audio, note.photos, note.tags, note.content],
+					<li @click="changeNoteSelection($el);
+					$dispatch('route', { 
+						content: [note.title, note.location, note.created_at, note.audio, note.photos, note.tags, note.content],
 				 })" :style="note.id == noteSelection ? 'color: var(--cmbr-gold)' : 'inherit'">
 						<data :value="note.id" x-effect="routeTotalItems(note)"></data>
 						<span class="nmro" x-text="note.id + '&emsp14;' + note.title"></span>
 					</li>
 				</template>
+
 			</ul>
 		</div>
 	</div>
@@ -192,7 +194,7 @@
 			</form>
 		</div>
 		<div x-show="showNIFT" class="flex-table-row grid-col-6x-1"
-			style="color: indianred; border-bottom-color: indianred;">
+			style="color: indianred; border-bottom-color: cadetblue;">
 			<span class="flex-table-col-body nmro"
 				x-text="'&emsp14;' + '⛿_' + '&emsp14;&rArr;&emsp;' + modNoteTitle"></span>
 			<span class="flex-table-col-body" x-text="modNoteLocation"></span>
@@ -258,6 +260,11 @@
 			<div id="blog-post-body">
 				<p class="cmbr-pen" x-html="singleNoteContent"></p>
 			</div>
+			<slot x-show="singleNoteOpen">
+				<template x-for="(index, item) in newSingleNote" :key="index">
+					<samp x-html="item"></samp>
+				</template>
+			</slot>
 		</div>
 
 
