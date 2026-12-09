@@ -182,7 +182,7 @@ router.post('/login', async (req, res) => {
 router.get('/reactivate', cookieJwtAuth, (req, res) => {
 	if (!req.user?.payload) {
 		return res.status(404).json({
-			error: 'User Not Found',
+			error: 'User Not Found on Reactivation',
 			user: null
 		});
 	}
@@ -194,9 +194,9 @@ router.get('/reactivate', cookieJwtAuth, (req, res) => {
 	console.log(`User reactivated: ${user.name} (${user.id})`);
 	// % IDENTITY VARIABLE IS RETURNED TO CLIENT % //
 	return res.json({
-		user,
-		identity: user.name,
-		identityNumber: user.id
+		user
+		// identity: user.name,
+		// identityNumber: user.id
 	});
 }); // ! [=== | END REACTIVATE |===> ! //
 

@@ -1,0 +1,216 @@
+<main class="blog-grid" x-data="{
+	active: 0,
+	allNotes: {},
+	modNoteId: '',
+	modNoteTitle: '',
+	modNoteLocation: '',
+	modNoteAudio: '',
+	modNotePhotos: '',
+	modNoteTags: '',
+	modNoteContent: '',
+	noteSelection: 0,
+	changeNoteSelection: function(elt){
+		const dataTagValue = elt.firstElementChild.value;
+		alert(dataTagValue);
+		if (dataTagValue !== this.noteSelection) {
+			this.noteSelection = dataTagValue;
+		}
+	},
+	
+}" x-init="allNotes = $get('/api/notes/all/' + 'admin');">
+	<!-- ^ testing above ^ -->
+	<!-- % LEFT -->
+	<div id="blog-post-listings" class="blog-item">
+		<div class="flexfixed-row">
+			<select id="blog-post-year-select">
+				<option value="all-years">All Years</option>
+			</select>
+			<div x-text="noteSelection"></div>
+		</div>
+
+		<hr class="hr-cmbr-dark-gradient">
+		<hr class="hr-groove-top">
+
+		<!-- ! CHANGE NOTE SELECTION ! -->
+		<ul id="blog-post-list">
+			<!-- <template x-for="note in allNotes" :key="index"> -->
+			<template x-for="(note, index) in allNotes" :key="index">
+				<li @click="$el.firstElementChild.value !== noteSelection ? changeNoteSelection($el) : ''">
+					<data :value="note.id"></data>
+					<span class="nmro" x-text="'&emsp14;' + note.id + '&emsp14;' + note.title"></span>
+					<!-- <span class="nmro" x-text="'&emsp14;' + note + '&emsp14;'"></span> -->
+				</li>
+				<!-- <li x-text="note.title"></li> -->
+				<!-- <li x-text="note.created_at"></li> -->
+				<!-- <div class="flex-table-col-body"> -->
+				<!-- <template x-teleport="#blog-post-target"> -->
+				<!-- <samp x-text="note.location"></samp> -->
+				<!-- </template> -->
+				<!-- </div>  -->
+				<!-- <span class="flex-table-col-body" x-text="note.audio"></span> -->
+				<!-- <span class="flex-table-col-body" x-text="note.photos"></span> -->
+				<!-- <span class="flex-table-col-body" x-text="note.tags"></span> -->
+				<!-- <span class="flex-table-col-body" x-text="note.content"></span> -->
+			</template>
+		</ul>
+		<div x-show="false" x-cloak>
+			<!-- <script>
+				for (let i = 0; i < listedYears.length; i++) {
+					let option = document.createElement("option");
+					option.setAttribute("value", listedYears[i]);
+					let text = document.createTextNode(listedYears[i]);
+					option.appendChild(text);
+					blogPostYearSelect.prepend(option);
+				}
+			</script> -->
+		</div>
+	</div>
+
+
+	<!-- % CENTER -->
+	<article class="blog-post-articles" class="blog-item" x-data="{
+		showNIFT: false,
+		toggleNIFT: function(){
+			this.showNIFT = !this.showNIFT;
+		}
+			}">
+		<div class="blog-post-header">
+			<div>
+				<h2 :id="$id('modal-title')" class="lora-bold">Create Post</h2>
+				<hr cmbrhr>
+				<button class="cmbr-button-chrispy" @click="toggleNIFT()">SHOW ENTRY CREATION OPTIONS</button>
+			</div>
+		</div>
+
+		<div x-show="showNIFT">
+			<form id="notes-form" class="flex-table-header button-grid-row" :hx-post="'/api/notes/'"
+				hx-target="#modal-splash" hx-trigger="submit" hx-swap="innerHTML" x-effect="htmx.process($el);">
+
+				<div>
+					<label for="newNoteTitle" x-text="'Title'"></label><br>
+					<input x-model="modNoteTitle" type="text" id="newNoteTitle" class="flexfixed-input-text"
+						name="newNoteTitle" required>
+				</div>
+
+				<div>
+					<label for="newNoteLocation" x-text="'Location'"></label><br>
+					<input x-model="modNoteLocation" type="text" id="newNoteLocation" class="flexfixed-input-text"
+						name="newNoteLocation">
+				</div>
+
+				<div>
+					<label for="newNoteAudio" x-text="'Audio'"></label><br>
+					<input x-model="modNoteAudio" type="text" id="newNoteAudio" class="flexfixed-input-text"
+						name="newNoteAudio">
+				</div>
+
+				<div>
+					<label for="newNotePhotos" x-text="'Photos'"></label><br>
+					<input x-model="modNotePhotos" type="text" id="newNotePhotos" class="flexfixed-input-text"
+						name="newNotePhotos">
+				</div>
+
+				<div>
+					<label for="newNoteTags" x-text="'Tags'"></label><br>
+					<input x-model="modNoteTags" type="text" id="newNoteTags" class="flexfixed-input-text"
+						name="newNoteTags">
+				</div>
+
+				<div>
+					<label for="newNoteContent" x-text="'Content'"></label><br>
+					<textarea x-model="modNoteContent" id="newNoteContent" name="newNoteContent"
+						dirname="newNoteContent.dir" required></textarea>
+				</div>
+				<div>
+					<strong x-text="'Submit'"></strong><br>
+					<button class="cmbr-button-chrispy" type="submit" x-text="'Create Note'"
+						@click="$store.site.reroute()" cmbr-i>
+					</button>
+				</div>
+			</form>
+		</div>
+		<div class="flex-table-row grid-col-6x-1" style="color: indianred; border-bottom-color: indianred;">
+			<span class="flex-table-col-body nmro"
+				x-text="'&emsp14;' + '⛿_' + '&emsp14;&rArr;&emsp;' + modNoteTitle"></span>
+			<span class="flex-table-col-body" x-text="modNoteLocation"></span>
+			<span class="flex-table-col-body" x-text="modNoteAudio"></span>
+			<span class="flex-table-col-body" x-text="modNotePhotos"></span>
+			<span class="flex-table-col-body" x-text="modNoteTags"></span>
+			<span class="flex-table-col-body" x-text="modNoteContent"></span>
+		</div>
+
+		<div class="flexfixed-row" style="background-color: var(--cmbr-blass-frame);">
+
+			<button class="cmbr-button-chrispy" hx-get="./newestblog.html" hx-trigger="click"
+				hx-target="#blog-post-target" hx-swap="innerHTML transition:true" x-text="'USER LATEST!!! newestblog'">
+			</button>
+
+			<button class="cmbr-button-chrispy" hx-target="#blog-post-target" hx-get="./target-blog-post.html"
+				hx-trigger="click" hx-swap="innerHTML">TARGET BLOG POST</button>
+
+			<button class="cmbr-button-chrispy" hx-get="./new-test-blog-all.html" hx-target="#blog-post-target"
+				hx-trigger="click" hx-swap="innerHTML">NEW TEST BLOG ALL</button>
+
+			<button class="cmbr-button-chrispy" hx-get="./genblog.html" hx-target="#blog-post-target" hx-trigger="click"
+				hx-swap="innerHTML">CREATE/GENERATE NEW POST</button>
+
+			<button class="cmbr-button-chrispy" hx-get="../blog/new-blog-post.html" hx-target="#blog-post-target"
+				hx-trigger="click" hx-swap="innerHTML">NEW BLOG POST</button>
+
+			<button id="previous-bp" class="cmbr-button-chrispy"
+				@click="selectedBlogPost = await $get('/api/blog/' + (CMBRutil.blogSelection -= 1))">Previous</button>
+
+			<button id=" next-bp" class="cmbr-button-chrispy"
+				@click="selectedBlogPost = await $get('/api/blog/' + (CMBRutil.blogSelection += 1))">Next</button>
+		</div> <!-- * END HEADER BAR * -->
+
+		<!--! ! !-->
+		<div id="blog-post-target" style="max-width: 60rem; overflow-y: scroll;" @htmx.process($el);>
+		</div>
+
+		<!-- ? SINGLE NOTE SELECTOR ? -->
+		<div x-data="{
+			singleNote: {},
+			singleNoteOpen: false,
+			toggleSingleNoteOpen: function(){
+				this.singleNoteOpen = !this.singleNoteOpen;
+			}
+		}">
+			<!-- }" x-effect="singleNote = CMBRutil.retrieveParcel('/api/notes/listed/', [noteSelection])"> -->
+			<input x-ref="noteSelectionChanged" type="hidden" />
+			<!-- <slot>
+				<template x-for="item in singleNote">
+					<p x-text="item"></p>
+				</template>
+			</slot> -->
+		</div>
+	</article>
+
+	<!-- % RIGHT -->
+	<div id="blog-post-media" class="blog-item">
+		<div>
+			<div x-model="$refs.noteSelectionChanged" x-text="noteSelection"></div>
+			<strong id="blog-post-title" x-ref="bp_title">
+			</strong>
+			<hr class="hr-cmbr-dark-gradient">
+			<hr class="hr-groove-top">
+		</div>
+
+		<div id="blog-tags">
+			<div id="blog-post-tags" x-ref="bp_tags"></div>
+		</div>
+
+		<div id="blog-map"></div>
+
+		<div id="blog-post-photos">
+		</div>
+
+		<div id="blog-post-audio">
+			<div id="player"></div>
+		</div>
+
+		<hr class="hr-groove-bottom">
+		<hr class="hr-cmbr-dark-gradient">
+	</div>
+
+</main>

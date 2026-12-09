@@ -3,7 +3,7 @@
 
 <head>
 	<meta charset="UTF-8" name="viewport" content="width=device-width, initial-scale=1.0">
-	<meta name="referrer" content="no-referrer" />
+	<!-- <meta name="referrer" content="no-referrer" /> -->
 	<link rel="shortcut icon" href="../images/cmbr-sig.svg">
 	<link rel="stylesheet" type="text/css" href="../styles.css" media="screen" />
 	<link rel="stylesheet" type="text/css" href="test-blog.css" media="screen" />
@@ -32,113 +32,22 @@
 	<title>Chrispy's test-blog</title>
 </head>
 
-<body data-theme="dark" x-data="{
+<body data-theme="legacy"
+	style="max-height: 150vh; background-image: url('../images/wallpapers/wallpaper-cereal-mountain-1.jpg')" x-data="{
 	}" hx-get="../compon/tube.html" hx-target="this" hx-trigger="load" hx-swap="beforeend"></body>
 
 <nav id="nav" hx-get="/nav.html" hx-target="this" hx-trigger="load" hx-swap="innerHTML" x-bg></nav>
 
 <hr class="hr-push-down">
-<main class="cmbr-grid" style="max-height: 100vh;" x-data="{
-		blogData: {},
-		blogTEST: false,
-		selectedBlogPost: {
-			id: null,
-			title: null,
-			location: null,
-			created_at: null,
-			audio: null,
-			photos: null,
-			tags: [],
-			content: '<hr>',
-			},
-		}">
 
-	<!-- % LEFT -->
-	<div class="cmbr-item cmbr-item-left" id="blog-post-listings">
-		<button class="cmbr-button-chrispy" @click="blogTEST = true" x-text="'BlogTEST'"></button>
-
-
-		<button class="cmbr-button-chrispy" hx-get="./new-test-blog-user-all.html" hx-trigger="click" hx-target="this"
-			hx-swap="outerHTML" x-text="'NEW TEST BLOG USER ALL'"></button>
-		<div id="blog-post-list-target"></div>
-	</div>
-
-
-	<!-- % CENTER -->
-	<article class="cmbr-item cmbr-item-center cmbr-pen" x-data>
-		<div class="blog-post-header"></div>
-
-		<div class="button-grid-row">
-
-			<ins x-text="'႔ ႔ ᠸ^ ^  <'"></ins>
-
-			<button class="cmbr-button-chrispy" hx-get="./newestblog.html" hx-trigger="click"
-				hx-target="#blog-post-target" hx-swap="innerHTML transition:true" x-text="'USER LATEST!!! newestblog'">
-			</button>
-
-			<button class="cmbr-button-chrispy" @click="selectedBlogPost = await $get('/api/blog/33') 
-						$nextTick(() => { selectedBlogPost.forEach(item => (console.log(item))) });">OPEN BLOG POST 33</button>
-
-
-			<button class="cmbr-button-chrispy" hx-target="#blog-post-target" hx-get="./target-blog-post.html"
-				hx-trigger="click" hx-swap="innerHTML">TARGET BLOG POST</button>
-
-			<button class="cmbr-button-chrispy" hx-get="./new-test-blog-all.html" hx-target="#blog-post-target"
-				hx-trigger="click" hx-swap="innerHTML">NEW TEST BLOG ALL</button>
-
-			<button class="cmbr-button-chrispy" hx-get="./genblog.html" hx-target="#blog-post-target" hx-trigger="click"
-				hx-swap="innerHTML">CREATE/GENERATE NEW POST</button>
-
-			<button class="cmbr-button-chrispy" hx-get="../blog/new-blog-post.html" hx-target="#blog-post-target"
-				hx-trigger="click" hx-swap="innerHTML">NEW BLOG POST</button>
-
-			<button id="previous-bp" class="cmbr-button-chrispy"
-				@click="selectedBlogPost = await $get('/api/blog/' + (CMBRutil.blogSelection -= 1))">Previous</button>
-
-
-			<button id=" next-bp" class="cmbr-button-chrispy"
-				@click="selectedBlogPost = await $get('/api/blog/' + (CMBRutil.blogSelection += 1))">Next</button>
-		</div>
-
-		<!--! ! !-->
-		<div id="blog-post-target" style="max-width: 40rem; overflow-y: scroll;" @htmx.process($el);>
-		</div>
-
-	</article>
-
-	<!-- % RIGHT -->
-	<div class="cmbr-item cmbr-item-right" id="blog-post-media">
-		<div x-show="blogTEST">
-			<span id="blog-post-id" x-ref="bp_id" x-html="selectedBlogPost.id"></span>
-			<h4>
-				<span id="blog-post-title" x-ref="bp_title">
-				</span>
-			</h4>
-		</div>
-		<hr class="hr-cmbr-dark-gradient">
-		<hr class="hr-groove-top">
-
-		<div id="blog-tags">
-			<div id="blog-post-tags" x-ref="bp_tags"></div>
-		</div>
-
-		<div id="blog-map"></div>
-
-		<div id="blog-post-photos">
-		</div>
-
-		<div id="blog-post-audio">
-			<div id="player"></div>
-		</div>
-
-		<hr class="hr-groove-bottom">
-		<hr class="hr-cmbr-dark-gradient">
-	</div>
+<!-- ? DEPO NIFTY TEST ? -->
+<main hx-get="depositoryNIFT" hx-trigger="load delay:2s" hx-target="this" hx-swap="outerHTML settle:2000ms">
 
 </main>
 
-<script src="test-blog.js"></script>
 
+
+<script src="test-blog.js"></script>
 </body>
 
 </html>

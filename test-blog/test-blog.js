@@ -33,16 +33,16 @@ function initBlogMap(latLng) {
 	}).addTo(blogMap);
 	blogMapMarker = L.marker(latLng).addTo(blogMap);
 
-	// const leafletBottom = document.querySelectorAll(".leaflet-bottom");
-	// leafletBottom.forEach(bottom => { bottom.setAttribute("z-index", "0"); bottom.removeAttribute("bottom");});
-	// const fixAttrControl = document.querySelector(".leaflet-control-attribution");
-	// fixAttrControl.setAttribute("height", "4");
-	// fixAttrControl.setAttribute("line-height", "0.5");
-	// const fixControl = document.querySelector(".leaflet-control");
-	// fixControl.setAttribute("height", "4");
-	// const fixAttrFlag = document.querySelector(".leaflet-attribution-flag");
-	// fixAttrFlag.setAttribute("height", "4");
-	// fixAttrFlag.setAttribute("viewBox", "0 0 12 2");
+	const leafletBottom = document.querySelectorAll(".leaflet-bottom");
+	leafletBottom.forEach(bottom => { bottom.setAttribute("z-index", "0"); bottom.removeAttribute("bottom"); });
+	const fixAttrControl = document.querySelector(".leaflet-control-attribution");
+	fixAttrControl.setAttribute("height", "4");
+	fixAttrControl.setAttribute("line-height", "0.5");
+	const fixControl = document.querySelector(".leaflet-control");
+	fixControl.setAttribute("height", "4");
+	const fixAttrFlag = document.querySelector(".leaflet-attribution-flag");
+	fixAttrFlag.setAttribute("height", "4");
+	fixAttrFlag.setAttribute("viewBox", "0 0 12 2");
 };
 /**
  * 

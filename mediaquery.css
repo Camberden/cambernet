@@ -1,28 +1,27 @@
-/* !  §INDEX.HTML SPECIFIC |=====|>
-INDEX
-/* !  STYLES THAT MOSTLY BEFIT THE SPLASH PAGE |====================> */
+/* !  MEDIA QUERIES media screen |====================>
+@media
+/* !  FOR RESPONSIVE DESIGN FOR ANY SCREEN; MUST INCLUDE ALL SITE-WIDE |====================> */
 
 .cmbr-grid {
-	border: 0.3rem dotted transparent;
-	/* border: 0.3rem dotted greenyellow; */
+	/* border: 0.3rem dotted transparent; */
+	border: 0.3rem dotted mediumseagreen;
+
+	/* % 1 1 1 % */
+	@media screen and (max-width: 1200px) {
+		border: 0.3rem dotted greenyellow;
+	}
+
+	@media screen and (max-width: 900px) {
+		border: 0.3rem dotted orangered;
+	}
+
+	/* % 1 % */
+	@media screen and (max-width: 700px) {
+		border: 0.3rem dotted darkred;
+	}
 }
 
 @media screen and (max-width: 1200px) {
-
-	#current-section {
-		display: none;
-	}
-
-	.cmbr-speech-box {
-		width: 80%;
-	}
-
-	/* % 1 1 1 % */
-	.cmbr-grid {
-		border: 0.3rem dotted transparent;
-		/* border: 0.3rem dotted orange; */
-	}
-
 
 	.cmbr-item-left {
 		/* flex: 20%; */
@@ -47,14 +46,17 @@ INDEX
 		z-index: 10;
 	}
 
+	#current-section {
+		display: none;
+	}
+
+	.cmbr-speech-box {
+		width: 80%;
+	}
+
 }
 
 @media screen and (max-width: 900px) {
-
-	.cmbr-grid {
-		border: 0.3rem dotted transparent;
-		/* border: 0.3rem dotted orangered; */
-	}
 
 	.cmbr-speech-box {
 		width: 90%;
@@ -87,11 +89,6 @@ INDEX
 @media screen and (max-width: 700px) {
 
 	/* % 1 % */
-	.cmbr-grid {
-		border: 0.3rem dotted transparent;
-		/* border: 0.3rem dotted darkred; */
-	}
-
 	.cmbr-speech-box {
 		width: 100%;
 	}
@@ -121,4 +118,144 @@ INDEX
 	.cmbr-item-lower {
 		order: 2;
 	}
+}
+
+/* $ Historical MEDIA QUERIES |====================>
+@media
+/* $ Continue to be in use. |====================> */
+
+.index-grid {
+	@media screen and (max-width: 1200px) {
+		outline: 0.3rem dotted greenyellow;
+		min-width: 80%;
+	}
+
+	@media screen and (max-width: 900px) {
+		outline: 0.3rem dotted orangered;
+		min-width: 80%;
+	}
+
+	/* % 1 % */
+	@media screen and (max-width: 700px) {
+		outline: 0.3rem dotted darkred;
+		min-width: 80%;
+	}
+}
+
+
+
+@media screen and (max-width: 1200px) {
+
+	.index-grid-reduced {
+		background-image: none;
+	}
+
+	#camberden {
+		font-size: 4rem;
+	}
+
+	#signature {
+		width: 6rem;
+		min-height: 4rem;
+	}
+
+	#info-div-background {
+		content: normal;
+	}
+
+
+
+	/* #blog-main {
+		display: flex;
+		flex-direction: row nowrap;
+	}
+
+	#blog-post-body {
+		font-size: 1rem;
+	} */
+
+	.study-list {
+		display: none;
+	}
+
+
+}
+
+@media screen and (max-width: 900px) {
+
+	#camberden {
+		font-size: 3rem;
+	}
+
+	#signature {
+		width: 4rem;
+		min-height: 2rem;
+	}
+
+	#current-section {
+		font-size: 1.5rem;
+	}
+
+	#info-div-background {
+		background-image: none;
+	}
+
+	.flex-table {
+		font-size: 0.8rem;
+		overflow-x: auto;
+
+	}
+}
+
+@media screen and (max-width: 700px) {
+
+	#camberden {
+		font-size: 2rem;
+	}
+
+	#signature {
+		width: 2rem;
+		min-height: 1rem;
+	}
+
+	#info-div {
+		display: flex;
+		flex-flow: row wrap;
+		width: min(100%);
+		padding-bottom: 10rem;
+	}
+
+	#info-div-frame {
+		flex: 1;
+		height: 100%;
+		width: 100%;
+		border-right: 0.5rem solid var(--cmbr-grid-box);
+	}
+
+	/* #index-shelf>button,
+	#index-shelf>div {
+		display: flex;
+		flex-flow: row-reverse;
+		justify-content: center;
+		align-items: center;
+	} */
+	#index-shelf {
+		display: flex;
+		flex-flow: column-reverse nowrap;
+	}
+
+	/* #info-div-background {
+		background-image: none;
+	} */
+
+	.flex-table {
+		font-size: 0.7rem;
+		overflow-x: auto;
+	}
+
+	#current-section {
+		font-size: 1.2rem;
+		margin-inline: 0.5rem;
+	}
+
 }

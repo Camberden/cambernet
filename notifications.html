@@ -1,4 +1,4 @@
-<div x-data="{
+<div class="dashboard-grid" x-data="{
         notifications: [],
         add(e) {
             this.notifications.push({
@@ -81,17 +81,18 @@
 		<h2 class="affection">Notification Dispatcher</h2>
 		<hr class="hr-groove-top">
 	</div>
+	<!-- % DISPATCHER MAIN % !-->
 	<form class="flex-table-body" x-data="{
         content: 'Something happened!',
         type: 'info',
     }" x-on:submit.prevent="$dispatch('notify', { content, type })">
+
 		<div class="flex-table-row grid-col-1-1">
 			<label for="message" class="lora-bold flex-table-col-body">Message</label>
-			<input type="text" id="message" class="flex-table-col-body input-legacy" x-model="content" placeholder="">
+			<input type="text" id="message" class="flex-table-col-body" x-model="content" placeholder="">
 		</div>
 		<div class="flex-table-row grid-col-1-1">
-			<label for="type" class="lora-bold flex-table-col-body">
-				Type
+			<label for="type" class="lora-bold flex-table-col-body" x-text="'Type'">
 			</label>
 			<select id="type" x-model="type" type="text" class="lora-bold flex-table-col-body">
 				<option value="info">Info</option>

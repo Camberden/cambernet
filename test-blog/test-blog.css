@@ -1,6 +1,6 @@
 /* |==========| THREE-COLUMN GRID |====================> */
 main {
-	height: 1000vh;
+	height: 100vh;
 }
 
 /* |==========| HEADER, GRID, AND EACH COLUMN |====================> */
@@ -135,13 +135,13 @@ main {
 #blog-map {
 	height: 10rem;
 	width: 100%;
-	/* outline: 0.1rem dotted magenta; */
+	outline: 0.2rem dotted magenta;
 }
 
 #blog-photos {
 	box-sizing: border-box;
-	/* outline: 0.1rem dotted salmon; */
-	background-image: transparent;
+	outline: 0.2rem dotted salmon;
+	background-image: url('../images/wallpapers/wallpaper-cereal-mountain-1.jpg');
 	background-size: cover;
 	background-position: 100%;
 	height: 10rem;
@@ -149,9 +149,8 @@ main {
 }
 
 
-
 #blog-music {
 	height: 10rem;
 	width: 100%;
-	/* outline: 0.1rem dotted cyan; */
+	outline: 0.2rem dotted cyan;
 }

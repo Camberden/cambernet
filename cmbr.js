@@ -24,167 +24,169 @@ const baseHyperlinks = [
 ];
 const nonStaticSite = "https://camberden.net";
 const nonStaticDev = "http://localhost:3020";
-/**
- * @function
- * @global
- * @event alpine:init
- * @description Intializes ALPine DAta, MAgics, DIrectives, and STores
- */
-document.addEventListener("alpine:init", () => {
 
-	// !==========| Alpine Magics |==========!
-	Alpine.magic('tooltip', el => message => {
-		let instance = tippy(el, { content: message, trigger: 'manual' });
-		instance.show();
-		setTimeout(() => {
-			instance.hide();
-			setTimeout(() => instance.destroy(), 150);
-		}, 1000);
-	});
-	Alpine.magic('meander', el => message => {
-		setTimeout(() => {
-			alert("Meandered: " + el.innerText);
-		}, 2000);
-	}); // *=> end of Alpine Magics
-	// !==========| Alpine Directives |==========!
-	Alpine.directive('tooltip', (el, { expression }) => {
-		tippy(el, { content: expression });
-	});
-	Alpine.directive('autograph', function (el, { autographTimeout }) {
-		setTimeout(function () {
-			let validity = CMBRutil.getUser() ? true : false;
-			console.table({ 'X-Autograph: Authenticated BEFORE 2000ms??': validity });
-			if (validity) {
-				el.setAttribute('style', 'opacity: 1; transition: opacity 0.5s ease-out;');
-				el.setAttribute('x-show', validity);
-				el.setAttribute('x-transition.duration.500ms', '');
-				el.setAttribute('x-cloak', validity);
-			}
-			validity = CMBRutil.getUser() ? true : false;
-			console.table({ 'X-Autograph: Authenticated AFTER 2500ms?': validity });
-			console.table({ 'X-Autograph User': CMBRutil.autograph() });
-			el.innerHTML = CMBRutil.getUser() ? CMBRutil.autograph()[0].toUpperCase() + CMBRutil.autograph().substring(1, CMBRutil.autograph().length) : "Anonymous";
-			clearTimeout(autographTimeout);
-		}, 2000);
-		el.setAttribute('style', 'opacity: 0.5');
-	});
-	Alpine.directive('clock', function (el, { clockTimeout }) {
-		el.setAttribute('x-transition.duration.500ms', '');
-		setInterval(() => {
-			const now = new Date();
-			const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long', hour: '2-digit', minute: '2-digit', second: '2-digit' };
-			const formattedDateAndTime = now.toLocaleDateString('en-US', options);
-			el.textContent = formattedDateAndTime;
-			clearTimeout(clockTimeout);
-		}, 1000);
 
-	});
-	Alpine.directive('retrieval', function (el, { expression }) {
-		console.log(expression);
-		const ex = JSON.parse(expression);
-		const t = document.createElement('ul');
-		console.log(ex);
-		for (item in ex.entries()) {
-			const d = document.createElement('li');
-			const text = document.createTextNode(item);
-			console.log(text);
-			d.appendChild(text);
-			t.appendChild(d);
-		};
-		el.appendChild(t);
-	});
-
+(() => {
 	/**
-	 * 
-	 * @param {HTMLElement} el 
-	 * @param {String} act 
-	 * @yields {CSSAnimation} CSS Animation
-	 * @description Applies a CSS Animation to an element
-	 * @example <div x-data x-vivacious:action="fade-in"></div>
+	 * @function
+	 * @global
+	 * @event alpine:init
+	 * @description Intializes ALPine DAta, MAgics, DIrectives, and STores
 	 */
-	Alpine.directive('vivacious', function (el, { expression }) {
-		el.setAttribute(expression, '');
-		setTimeout(() => {
-			el.removeAttribute(expression);
-			// clearInterval();
-		}, 5000);
-	}) // *=> end of Alpine Directives
+	document.addEventListener("alpine:init", () => {
 
-	// !==========| Alpine Store |==========!
-	// TODO Get the Persist Plugin //
+		// !==========| Alpine Magics |==========!
+		Alpine.magic('tooltip', el => message => {
+			let instance = tippy(el, { content: message, trigger: 'manual' });
+			instance.show();
+			setTimeout(() => {
+				instance.hide();
+				setTimeout(() => instance.destroy(), 150);
+			}, 1000);
+		});
+		Alpine.magic('meander', el => message => {
+			setTimeout(() => {
+				alert("Meandered: " + el.innerText);
+			}, 2000);
+		}); // *=> end of Alpine Magics
+		// !==========| Alpine Directives |==========!
+		Alpine.directive('tooltip', (el, { expression }) => {
+			tippy(el, { content: expression });
+		});
+		Alpine.directive('autograph', function (el, { autographTimeout }) {
+			setTimeout(function () {
+				let validity = CMBRutil.getUser() ? true : false;
+				console.table({ 'X-Autograph: Authenticated BEFORE 2000ms??': validity });
+				if (validity) {
+					el.setAttribute('style', 'opacity: 1; transition: opacity 0.5s ease-out;');
+					el.setAttribute('x-show', validity);
+					el.setAttribute('x-transition.duration.500ms', '');
+					el.setAttribute('x-cloak', validity);
+				}
+				validity = CMBRutil.getUser() ? true : false;
+				console.table({ 'X-Autograph: Authenticated AFTER 2500ms?': validity });
+				console.table({ 'X-Autograph User': CMBRutil.autograph() });
+				el.innerHTML = CMBRutil.getUser() ? CMBRutil.autograph()[0].toUpperCase() + CMBRutil.autograph().substring(1, CMBRutil.autograph().length) : "Anonymous";
+				clearTimeout(autographTimeout);
+			}, 2000);
+			el.setAttribute('style', 'opacity: 0.5');
+		});
+		Alpine.directive('clock', function (el, { xClockTickTimeout }) {
+			setInterval(() => {
+				const now = new Date();
+				const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long', hour: '2-digit', minute: '2-digit', second: '2-digit' };
+				el.textContent = now.toLocaleDateString('en-US', options);
+				clearInterval(xClockTickTimeout);
+			}, 1000);
+
+		});
+		Alpine.directive('retrieval', function (el, { expression }) {
+			console.log(expression);
+			const ex = JSON.parse(expression);
+			const t = document.createElement('ul');
+			console.log(ex);
+			for (item in ex.entries()) {
+				const d = document.createElement('li');
+				const text = document.createTextNode(item);
+				console.log(text);
+				d.appendChild(text);
+				t.appendChild(d);
+			};
+			el.appendChild(t);
+		});
+
+		/**
+		 * 
+		 * @param {HTMLElement} el 
+		 * @param {String} act 
+		 * @yields {CSSAnimation} CSS Animation
+		 * @description Applies a CSS Animation to an element
+		 * @example <div x-data x-vivacious:action="fade-in"></div>
+		 */
+		Alpine.directive('vivacious', function (el, { expression }) {
+			el.setAttribute(expression, '');
+			setTimeout(() => {
+				el.removeAttribute(expression);
+				// clearInterval();
+			}, 5000);
+		}) // *=> end of Alpine Directives
+
+		// !==========| Alpine Store |==========!
+		// TODO Get the Persist Plugin //
 
 
-	Alpine.store('site', {
-		origin: document.location.origin,
-		page: document.location.href,
-		reroute: function () {
-			console.table({ 'Going to Page: ': this.page });
-			setInterval(() => { document.location = this.page }, 1000);
-		}
-	});
-	Alpine.store('cmbr', {
-		siteUser: {},
-		activeSection: 'Home',
-		setSiteUser: function (iden) {
-			this.siteUser = iden;
-			console.log("Site User Set: " + this.siteUser);
-		},
-		getSiteUser: function () {
-			return this.siteUser;
-		},
-		purgeInterval: function () {
-			CMBRutil.killInterval(CMBRutil.interval);
-		},
-		rainOn: false,
-		toggleRain: function () {
-			console.log("Rain Toggle: " + (this.rainOn ? 'TRUE' : 'FALSE'));
-			this.rainOn = !this.rainOn;
-		}
-	});
-	Alpine.store('modal', {
-		open: false,
-		toggle() {
-			this.open = !this.open;
-		}
-	});
-	Alpine.store('notifier', {
-		open: false,
-		toggle() {
-			this.open = true;
-			console.log('NOTIFIER OPEN at Toggle?: ' + (this.open ? 'TRUE' : 'FALSE'));
-		},
-		trigger() {
-			if (this.open === true) {
-				setTimeout(() => {
-					this.open = false;
-					console.log('NOTIFIER OPEN: ' + (this.open ? 'TRUE' : 'FALSE'));
-				}, 1500);
+		Alpine.store('site', {
+			origin: document.location.origin,
+			page: document.location.href,
+			reroute: function () {
+				console.table({ 'Going to Page: ': this.page });
+				setInterval(() => { document.location = this.page }, 1000);
 			}
-		}
+		});
+		Alpine.store('cmbr', {
+			siteUser: {},
+			activeSection: 'Home',
+			setSiteUser: function (iden) {
+				this.siteUser = iden;
+				console.log("Site User Set: " + this.siteUser);
+			},
+			getSiteUser: function () {
+				return this.siteUser;
+			},
+			purgeInterval: function () {
+				CMBRutil.killInterval(CMBRutil.interval);
+			},
+			rainOn: false,
+			toggleRain: function () {
+				console.log("Rain Toggle: " + (this.rainOn ? 'TRUE' : 'FALSE'));
+				this.rainOn = !this.rainOn;
+			}
+		});
+		Alpine.store('modal', {
+			open: false,
+			toggle() {
+				this.open = !this.open;
+			}
+		});
+		Alpine.store('notifier', {
+			open: false,
+			toggle() {
+				this.open = true;
+				console.log('NOTIFIER OPEN at Toggle?: ' + (this.open ? 'TRUE' : 'FALSE'));
+			},
+			trigger() {
+				if (this.open === true) {
+					setTimeout(() => {
+						this.open = false;
+						console.log('NOTIFIER OPEN: ' + (this.open ? 'TRUE' : 'FALSE'));
+					}, 1500);
+				}
+			}
+		});
+		Alpine.store('thematic', {
+			mode: null,
+			getMode() {
+				console.log('what the heck: ' + this.mode);
+				return this.mode;
+			},
+			setMode(val) {
+				val = val ?? 'dark';
+				this.mode = val;
+			},
+			modeToggle(val) {
+				this.mode = val;
+				this.setMode(val);
+			}
+		});
+		Alpine.store('navStore', {
+			on: false,
+			toggle() {
+				this.on = !this.on;
+			},
+		});
+		// *=> end of Alpine Store
 	});
-	Alpine.store('thematic', {
-		mode: null,
-		getMode() {
-			console.log('what the heck: ' + this.mode);
-			return this.mode;
-		},
-		setMode(val) {
-			val = val ?? 'dark';
-			this.mode = val;
-		},
-		modeToggle(val) {
-			this.mode = val;
-			this.setMode(val);
-		}
-	});
-	Alpine.store('navStore', {
-		on: false,
-		toggle() {
-			this.on = !this.on;
-		},
-	});
-	// *=> end of Alpine Store
-});
+})();
 
 
 /* |====================>
@@ -612,8 +614,8 @@ const CMBRutil = {
 
 
 	/* |====================>
-		! atSite fn
-		|====================> */
+	! atSite fn
+	|====================> */
 
 	/**
 	 * @param {string} site 
@@ -794,7 +796,7 @@ const CMBRutil = {
 
 	/** 
 	 * @description Reads a JSON file or URL
-	 * @param {string} JSONorSite
+	 * @param {string} JSONorSite read as string, converted to JSON object
 	 * @param {Array} query
 	 * @implements {Promise<Object>} 
 	 * 

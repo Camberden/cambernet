@@ -328,7 +328,6 @@ function blogFilter(selection) {
 			if (li.classList.contains("listing-none")) {
 				li.classList.remove("listing-none");
 			}
-
 		}
 
 		currentlyReading = blogPosts[blogPosts.length - 1];

@@ -441,11 +441,13 @@
 						<div x-clock></div>
 						<div x-text="baseHyperlinks[0] + ' | ' + baseHyperlinks[1]"></div>
 						<div x-text="document.location"></div>
+
 						<div hx-post="/api/auth/version" hx-trigger="load delay:500ms" hx-target="this"
 							hx-swap="outerHTML"></div>
 						<div hx-post="/api/auth/threads" hx-trigger="load delay:1000ms" hx-target="this"
 							hx-swap="outerHTML">
 						</div>
+
 					</div>
 					<div>
 						<button class="cmbr-button-chrispy" hx-get="../template/processes.html"

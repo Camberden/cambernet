@@ -1,38 +1,35 @@
 <!-- & Within 1fr 1fr Grid & -->
 <!-- * PAGE INFO INTRO *-->
 <div id="page-info">
-	<p>
-		Welcome to the <i>camberden</i> corner,
-		<ins x-autograph>
-			<img width="100%" height="100%" src="../images/squares-fade.svg" alt="loading..." cmbr-loading />
-		</ins>.<br>
-		I'm the author, <i>Chrispy,</i> and this site serves as my personal
-		spot on the internet where I post my music and musings and an assortment
-		of modest software projects. Whatever I create here is meaningful enough
-		to me to justify its existence. One must endeavor to create meaning and
-		substance in this reality.<br>
-		All the best,<br>
-		<span class="chrispy">🌾🌾🌾 Chrispy 🌾🌾🌾</span>
-	</p>
+	Welcome to the <b>camberden</b> corner,
+	<ins x-autograph>
+		<img width="100%" height="100%" src="../images/squares-fade.svg" alt="loading..." cmbr-loading />
+	</ins>.<br>
+	I'm the author, <u>Chrispy</u>, and this site serves as my personal
+	spot on the internet where I post my music and musings and an assortment
+	of modest software projects. Whatever I create here is meaningful enough
+	to me to justify its existence. One must endeavor to create meaning and
+	substance in this reality.<br>
+	All the best,<br>
+	<span class="chrispy">🌾🌾🌾 Chrispy 🌾🌾🌾</span>
 </div>
 
 <!-- * INDEX PHOTO SLIDESHOW *-->
 <div id="info-div-frame" x-data="{
 		photos: {},
 		randomizePhotos: function (album) {
-			const infoDivBackground = document.getElementById('info-div-background');
-			infoDivBackground.style.animationPlayState = 'paused';
-			infoDivBackground.parentElement.style.animationPlayState = 'paused';
+			$el.firstElementChild.style.animationPlayState = 'paused';
+			$el.style.animationPlayState = 'paused';
 			const m = Math.random();
-			infoDivBackground.style.animationPlayState = 'running';
-			infoDivBackground.parentElement.style.animationPlayState = 'running';
+			$el.firstElementChild.style.animationPlayState = 'running';
+			$el.style.animationPlayState = 'running';
 
 		let photoIndex = Math.round(m.toFixed(2) * album.length);
 		if (photoIndex < 1) {
 			++photoIndex;
 		}
-		infoDivBackground.style.backgroundImage = `url('${album[photoIndex]}')`;
-		infoDivBackground.parentElement.style.borderRight = `var(--cmbr-grid-box)`;
+		$el.firstElementChild.style.backgroundImage = `url('${album[photoIndex]}')`;
+		$el.style.borderRight = `var(--cmbr-grid-box)`;
 	},
 	
 	slideshow: function(){ 

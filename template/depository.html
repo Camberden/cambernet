@@ -1,64 +1,90 @@
-<div id="depository-handle" x-data="{
-}">
+<div id="depository-handle" class="dashboard-item" x-data="{
+	allNotes: {},
+	modNoteId: '',
+	modNoteTitle: '',
+	modNoteLocation: '',
+	modNoteAudio: '',
+	modNotePhotos: '',
+	modNoteTags: '',
+	modNoteContent: '',
+}" x-init="allNotes = $get('/api/notes/');">
 	<div>
-		<h2 :id="$id('modal-title')" class="marker-green">New Note</h2>
-		<div id="modal-splash">
+		<div>
+			<h2 :id="$id('modal-title')" class="lora-bold">New Note</h2>
+			<hr cmbrhr>
+			<div id="modal-splash">
+			</div>
+		</div>
+		<div>
+			<form id="notes-form" class="flex-table-header button-grid-row" :hx-post="'/api/notes/'"
+				hx-target="#modal-splash" hx-trigger="submit" hx-swap="innerHTML" x-effect="htmx.process($el);">
+
+				<div>
+					<label for="newNoteTitle" x-text="'Title'"></label><br>
+					<input x-model="modNoteTitle" type="text" id="newNoteTitle" class="flexfixed-input-text"
+						name="newNoteTitle" required>
+				</div>
+
+
+				<div>
+					<label for="newNoteLocation" x-text="'Location'"></label><br>
+					<input x-model="modNoteLocation" type="text" id="newNoteLocation" class="flexfixed-input-text"
+						name="newNoteLocation">
+				</div>
+
+				<div>
+					<label for="newNoteAudio" x-text="'Audio'"></label><br>
+					<input x-model="modNoteAudio" type="text" id="newNoteAudio" class="flexfixed-input-text"
+						name="newNoteAudio">
+				</div>
+
+				<div>
+					<label for="newNotePhotos" x-text="'Photos'"></label><br>
+					<input x-model="modNotePhotos" type="text" id="newNotePhotos" class="flexfixed-input-text"
+						name="newNotePhotos">
+				</div>
+
+				<div>
+					<label for="newNoteTags" x-text="'Tags'"></label><br>
+					<input x-model="modNoteTags" type="text" id="newNoteTags" class="flexfixed-input-text"
+						name="newNoteTags">
+				</div>
+
+				<div>
+					<label for="newNoteContent" x-text="'Content'"></label><br>
+					<textarea x-model="modNoteContent" id="newNoteContent" name="newNoteContent"
+						dirname="newNoteContent.dir" required></textarea>
+				</div>
+				<div>
+					<strong x-text="'Submit'"></strong><br>
+					<button class="cmbr-button-chrispy" type="submit" x-text="'Create Note'"
+						@click="$store.site.reroute(); alert(document.getElementById('modal-splash').innerHTML);"
+						cmbr-i></button>
+				</div>
+			</form>
 		</div>
 	</div>
-	<div>
-		<form id="notes-form" class="grid-col-7x-1" :hx-post="'/api/notes/'" hx-target="#modal-splash"
-			hx-trigger="submit" hx-swap="innerHTML" x-effect="htmx.process($el);">
-
-			<div class="grid-row-1-1">
-				<label for="newNoteTitle" x-text="'Title'"></label>
-				<input type="text" id="newNoteTitle" name="newNoteTitle" required>
-			</div>
-
-
-			<div class="grid-row-1-1">
-				<label for="newNoteLocation" x-text="'Location'"></label>
-				<input type="text" id="newNoteLocation" name="newNoteLocation">
-			</div>
-
-			<div class="grid-row-1-1">
-				<label for="newNoteAudio" x-text="'Audio'"></label>
-				<input type="text" id="newNoteAudio" name="newNoteAudio">
-			</div>
-
-			<div class="grid-row-1-1">
-				<label for="newNotePhotos" x-text="'Photos'"></label>
-				<input type="text" id="newNotePhotos" name="newNotePhotos">
-			</div>
-
-			<div class="grid-row-1-1">
-				<label for="newNoteTags" x-text="'Tags'"></label>
-				<input type="text" id="newNoteTags" name="newNoteTags">
-			</div>
-
-			<div class="grid-row-1-1">
-				<label for="newNoteContent" x-text="'Content'"></label>
-				<textarea id="newNoteContent" name="newNoteContent" required></textarea>
-			</div>
-			<div class="grid-row-1-1">
-				<strong x-text="'Submit'"></strong>
-				<button type="submit" x-text="'Create Note'"
-					@click="$store.site.reroute(); alert(document.getElementById('modal-splash').innerHTML);"
-					cmbr-i></button>
-			</div>
-		</form>
-	</div>
-</div>
-<div id="all-notes-display">
-	<template x-for="(note, index) in $get('/api/notes/')" :key="index">
-		<div :class="'flex-table-row grid-col-7x-1'">
-			<span x-html="note.id"></span>
-			<span x-html="note.title"></span>
-			<span x-html="note.location"></span>
-			<span x-html="note.audio"></span>
-			<span x-html="note.photos"></span>
-			<span x-html="note.tags"></span>
-			<span x-html="note.content"></span>
+	<div x-ref="modNotesDisplay" id="all-notes-display" class="flex-table-body">
+		<div class="flex-table-row grid-col-6x-1" style="color: indianred; border-bottom-color: indianred;">
+			<span class="flex-table-col-body nmro"
+				x-text="'&emsp14;' + '⛿_' + '&emsp14;&rArr;&emsp;' + modNoteTitle"></span>
+			<span class="flex-table-col-body" x-text="modNoteLocation"></span>
+			<span class="flex-table-col-body" x-text="modNoteAudio"></span>
+			<span class="flex-table-col-body" x-text="modNotePhotos"></span>
+			<span class="flex-table-col-body" x-text="modNoteTags"></span>
+			<span class="flex-table-col-body" x-text="modNoteContent"></span>
 		</div>
-	</template>
-</div>
+		<template x-for="(note, index) in allNotes" :key="index">
+			<div :class="'flex-table-row grid-col-1-1-1'">
+
+				<span class="flex-table-col-body nmro"
+					x-text="'&emsp14;' + note.id + '&emsp;&rArr;&emsp;' + note.title + ' ' + index"></span>
+				<span class="flex-table-col-body" x-text="note.location"></span>
+				<span class="flex-table-col-body" x-text="note.audio"></span>
+				<span class="flex-table-col-body" x-text="note.photos"></span>
+				<span class="flex-table-col-body" x-text="note.tags"></span>
+				<span class="flex-table-col-body" x-text="note.content"></span>
+			</div>
+		</template>
+	</div>
 </div>
