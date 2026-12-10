@@ -1,39 +1,41 @@
-<ol style="background-color: lightgrey;">
-	<template x-for="(item, index) in Object.entries(allNotes[0])" :key="index">
-		<div style="display:contents">
-			<li x-text="'item: ' + item"></li>
-			<li x-html="'item.title: ' + item.title"></li>
-			<li x-html="'item[0].title: ' + item[0].title"></li>
-			<li x-html="'item[0][0].title: ' + item[0][0].title"></li>
-		</div>
-	</template>
-	<!-- <slot>
-		<template x-for="item in singleNote">
-			<li x-text="'singleNote: ' + singleNote"></li>
-			<li x-text="'singleNote[0]: ' + singleNote[0]"></li>
-			<li x-text="'singleNote[0][0]: ' + singleNote[0][0]"></li>
-			<li x-text="'singleNote[0].title: ' + singleNote[0].title"></li>
-			<li x-text="'singleNote[0][0].title: ' + singleNote[0][0].title"></li>
-		</template>
-	</slot> -->
-	<!-- <slot>
-		<template x-for="item in allNotes">
-			<li x-text="'allNotes: ' + allNotes"></li>
-			<li x-text="'allNotes[0]: ' + allNotes[0]"></li>
-			<li x-text="'allNotes[0][0]: ' + allNotes[0][0]"></li>
-			<li x-text="'allNotes[0].title: ' + allNotes[0].title"></li>
-			<li x-text="'allNotes[0][0].title: ' + allNotes[0][0].title"></li>
-		</template>
-	</slot> -->
-</ol>
+<!-- <button class="cmbr-button-chrispy" hx-get="./newestblog.html" hx-trigger="click"
+				hx-target="#blog-post-target" hx-swap="innerHTML transition:true" x-text="'USER LATEST!!! newestblog'">
+			</button>
 
-// routeCMBRnotes: function(elt) {
-// this.singleNote.id = elt[0];
-// this.singleNote.title = elt[1];
-// this.singleNote.location = elt[2];
-// this.singleNote.time = elt[3],
-// this.singleNote.audio = elt[4],
-// this.singleNote.photos: = elt[5],
-// this.singleNote.tags = elt[6],
-// this.singleNote.content = elt[7],
-// },
+			<button class="cmbr-button-chrispy" hx-target="#blog-post-target" hx-get="./target-blog-post.html"
+				hx-trigger="click" hx-swap="innerHTML">TARGET BLOG POST</button>
+
+			<button class="cmbr-button-chrispy" hx-get="./new-test-blog-all.html" hx-target="#blog-post-target"
+				hx-trigger="click" hx-swap="innerHTML">NEW TEST BLOG ALL</button>
+
+			<button class="cmbr-button-chrispy" hx-get="./genblog.html" hx-target="#blog-post-target" hx-trigger="click"
+				hx-swap="innerHTML">CREATE/GENERATE NEW POST</button>
+
+			<button class="cmbr-button-chrispy" hx-get="../blog/new-blog-post.html" hx-target="#blog-post-target"
+				hx-trigger="click" hx-swap="innerHTML">NEW BLOG POST</button> -->
+
+<!-- <button class="cmbr-button-chrispy" @click="$el.nextElementSibling.innerHTML = totalNotes">
+				TOTAL
+				NOTES json</button>
+			<slot class="vt323"></slot> -->
+
+<!-- <button class="cmbr-button-chrispy"
+				@click="$el.nextElementSibling.innerHTML = JSON.stringify(totalNotes['0'])">
+				TOTAL
+				INDEX ZERO</button>
+			<slot class=" vt323"></slot> -->
+<!-- <button class="cmbr-button-chrispy"
+				@click="$el.nextElementSibling.innerHTML = JSON.stringify(totalNotes['0']['title'])">
+				TOTAL
+				TITLE</button>
+			<slot class=" vt323"></slot> -->
+<!-- <button class="cmbr-button-chrispy"
+				@click="jsonNote = JSON.stringify(totalNotes); $el.nextElementSibling.innerHTML = JSON.parse(jsonNote)">
+				FIND INDEXED ID</button>
+			<slot class=" vt323"></slot> -->
+
+<!-- <button id="previous-note" class="cmbr-button-chrispy"
+				@click="noteSelection = parseInt(noteSelection - 1).toFixed(0);">Previous</button> -->
+
+<!-- <button id="next-note" class="cmbr-button-chrispy"
+				@click="noteSelection = parseInt(noteSelection + 1).toFixed(0);">Next</button> -->

@@ -1,6 +1,7 @@
 <main class="blog-grid" x-data="{
 	active: 0,
 	noteSelection: 0,
+	noteListCount: 0,
 	allNotes: {},
 	modNoteId: '',
 	modNoteTitle: '',
@@ -19,20 +20,31 @@
 	singleNoteTags: '',
 	singleNoteContent: '',
 	singleNoteAll: '',
+	// noteModel: {
+	// 	id: elt.id,
+	// 	title: elt.title,
+	// 	location: elt.location,
+	// 	createdAt: elt.created_at,
+	// 	updatedAt: elt.updated_at,
+	// 	audio: elt.audio || null,
+	// 	photos: elt.photos || null,
+	// 	tags: elt.tags || null,
+	// 	content: elt.content
+	// },
 	singleNote: [],
-	jsonNote: {},
 	newSingleNote: {},
+	jsonNote: {},
 	totalNotes: [],
 	singleNoteOpen: false,
 	markedLineParse: function (mdLine) {
 		return marked.parse(mdLine);
 	},
 	toggleSingleNoteOpen: function(){
-		this.singleNoteOpen = !this.singleNoteOpen;
+		this.singleNoteOpen = ! this.singleNoteOpen;
 	},
 	loadingNotes: false,
 	toggleLoadingNotes: function(){
-		this.loadingNotes = !this.loadingNotes;
+		this.loadingNotes = ! this.loadingNotes;
 	},
 	changeNoteSelection: function(elt){
 		const dataTagValue = elt.firstElementChild.value;
@@ -40,68 +52,30 @@
 			this.noteSelection = dataTagValue;
 		} 
 	},
-	routeTotalItems: function(elt) {
-		console.log('in total route')
-		console.log(elt.title);
-		const selectionArray = Array.from(elt);
-		console.log(selectionArray);
-		const noteItem = {
-			id: elt.id,
-			title: elt.title,
-			location: elt.location,
-			createdAt: elt.created_at,
-			updatedAt: elt.createdAt,
-			audio: elt.audio || null,
-			photos: elt.photos || null,
-			tags: elt.tags || null,
-			content: elt.content
-			
-			// id: this.singleNoteId,
-			// title: this.singleNoteTitle,
-			// location: this.singleNoteLocation,
-			// createdAt: this.singleNoteCreatedAt || '',
-			// updatedAt: this.singleNoteUpdatedAt || '',
-			// audio: this.singleNoteAudio || null,
-			// photos: this.singleNotePhotos || null,
-			// tags: this.singleNoteTags || null,
-			// content: this.singleNoteContent,
-		};
-		this.totalNotes.push(noteItem);
-		console.log('Pushing Total Array: ' + this.totalNotes.length);
-		console.log('total notes index two: ' + (this.totalNotes, ['title']));
-	},
 	isSelectedNoteId: function(iden) {
 		return iden.id == this.noteSelection;
 	},
-	
-	routeNoteSelection: function(elt) {
-		// const selectionArray = elt;
- 		// [note.title, note.location, note.created_at, note.audio, note.photos, note.tags, note.content],
-
-		const selectionArray = Array.from(elt);
-		// alert('Selection Array: ' + selectionArray);
-		
-		for(let i = 0; i < selectionArray.length; i++) {
-			this.singleNoteTitle = selectionArray[0];
-			this.singleNoteLocation = selectionArray[1];
-			this.singleNoteCreatedAt = selectionArray[2];
-			this.singleNoteAudio = selectionArray[3];
-			this.singleNotePhotos = selectionArray[4];
-			this.singleNoteTags = selectionArray[5];
-			this.singleNoteContent = this.markedLineParse(selectionArray[6]);
-		}
-		// alert('SINGLE NOTE string ' + this.singleNote);
+	routeNoteSelection: function(note) {
+		this.singleNoteTitle = note.title || '';	
+		this.singleNoteLocation = note.location || null;
+		this.singleNoteCreatedAt = note.created_at || '';
+		this.singleNoteUpdatedAt = note.updated_at || '';
+		this.singleNoteAudio = note.audio || null;
+		this.singleNotePhotos = note.photos || null;
+		this.singleNoteTags = note.tags || null;
+		this.singleNoteContent = this.markedLineParse(note.content) || null;
 	},
 
-}" x-init="allNotes = $get('/api/notes/all/' + CMBRutil.autograph())" @route="toggleSingleNoteOpen()"
-	@submit="toggleSingleNoteOpen(); allNotes = $get('/api/notes/all/' + 'admin')">
-	<!-- ^ testing above ^ -->
+}" x-init="allNotes = $get('/api/notes/all/' + CMBRutil.autograph())"
+	@submit="allNotes = $get('/api/notes/all/' + CMBRutil.autograph())"
+	@notify="newSingleNote = $get('/api/notes/' + noteSelection);">
+	<!-- TODO: Don't forget to make the Database only pull id & title for initial all. -->
 
 	<!-- % LEFT -->
 	<div id="blog-post-listings" class="blog-item">
 		<div class="button-grid-row">
 			<samp class="nmro" x-text="noteSelection + '&emsp;Selected'"></samp>
-			<samp x-show="singleNoteOpen" x-ref="noteNotifier">____</samp>
+			<samp x-ref="noteNotifier">____</samp>
 			<samp x-text="CMBRutil.autograph()">___</samp>
 		</div>
 		<div>
@@ -113,17 +87,22 @@
 		<hr class="hr-groove-top">
 
 		<!-- ! CHANGE NOTE SELECTION ! -->
-		<div @notify="$refs.noteNotifier.innerText = $event.detail.message;"
-			@route="newSingleNote = $get('/api/notes/' + noteSelection)">
+		<div @notify="$refs.noteNotifier.innerText = $event.detail.message;">
+
+
 			<ul id="blog-post-list" @route="
-			routeNoteSelection($event.detail.content) ; 
 			$dispatch('notify', { message: 'Note Content Changed!' })">
+
+
 				<template x-for="(note, index) in allNotes" :key="index">
+
 					<li @click="changeNoteSelection($el);
 					$dispatch('route', { 
-						content: [note.title, note.location, note.created_at, note.audio, note.photos, note.tags, note.content],
+						content: [note.id, note.title, note.created_at],
 				 })" :style="note.id == noteSelection ? 'color: var(--cmbr-gold)' : 'inherit'">
-						<data :value="note.id" x-effect="routeTotalItems(note)"></data>
+						<!-- ? ROUTE TOTAL ITEMS IS FOR FUTURE INDEXING, PERHAPS ? -->
+						<data :value="note.id"></data>
+						<!-- ? ROUTE TOTAL ITEMS IS FOR FUTURE INDEXING, PERHAPS ? -->
 						<span class="nmro" x-text="note.id + '&emsp14;' + note.title"></span>
 					</li>
 				</template>
@@ -203,53 +182,13 @@
 			<span class="flex-table-col-body" x-text="modNoteTags"></span>
 			<span class="flex-table-col-body" x-text="modNoteContent"></span>
 		</div>
-		<div class="flexfixed-row" style="background-color: var(--cmbr-blass-frame);" x-data="{
-		}">
-			<!-- <button class="cmbr-button-chrispy" hx-get="./newestblog.html" hx-trigger="click"
-				hx-target="#blog-post-target" hx-swap="innerHTML transition:true" x-text="'USER LATEST!!! newestblog'">
-			</button>
-
-			<button class="cmbr-button-chrispy" hx-target="#blog-post-target" hx-get="./target-blog-post.html"
-				hx-trigger="click" hx-swap="innerHTML">TARGET BLOG POST</button>
-
-			<button class="cmbr-button-chrispy" hx-get="./new-test-blog-all.html" hx-target="#blog-post-target"
-				hx-trigger="click" hx-swap="innerHTML">NEW TEST BLOG ALL</button>
-
-			<button class="cmbr-button-chrispy" hx-get="./genblog.html" hx-target="#blog-post-target" hx-trigger="click"
-				hx-swap="innerHTML">CREATE/GENERATE NEW POST</button>
-
-			<button class="cmbr-button-chrispy" hx-get="../blog/new-blog-post.html" hx-target="#blog-post-target"
-				hx-trigger="click" hx-swap="innerHTML">NEW BLOG POST</button> -->
-
-			<button class="cmbr-button-chrispy" @click="$el.nextElementSibling.innerHTML = totalNotes">
-				TOTAL
-				NOTES json</button>
-			<slot class="vt323"></slot>
-
-			<button class="cmbr-button-chrispy"
-				@click="$el.nextElementSibling.innerHTML = JSON.stringify(totalNotes['0'])">
-				TOTAL
-				INDEX ZERO</button>
-			<slot class=" vt323"></slot>
-			<button class="cmbr-button-chrispy"
-				@click="$el.nextElementSibling.innerHTML = JSON.stringify(totalNotes['0']['title'])">
-				TOTAL
-				TITLE</button>
-			<slot class=" vt323"></slot>
-			<button class="cmbr-button-chrispy"
-				@click="jsonNote = JSON.stringify(totalNotes); $el.nextElementSibling.innerHTML = JSON.parse(jsonNote)">
-				FIND INDEXED ID</button>
-			<slot class=" vt323"></slot>
-
-			<button id="previous-note" class="cmbr-button-chrispy"
-				@click="noteSelection = parseInt(noteSelection - 1).toFixed(0);">Previous</button>
-
-			<button id="next-note" class="cmbr-button-chrispy"
-				@click="noteSelection = parseInt(noteSelection + 1).toFixed(0);">Next</button>
+		<div class="flexfixed-row" style="background-color: var(--cmbr-blass-frame);">
+			<button class="cmbr-button-chrispy" @click="routeNoteSelection(newSingleNote)"
+				x-text="'ROUTE SELECTION'"></button>
 		</div> <!-- * END HEADER BAR * -->
 
 		<!--! Target !-->
-		<div id="blog-post-target" class="cmbr-item" style="max-width: 60rem; overflow-y: scroll;" @htmx.process($el);>
+		<div id="blog-post-target" class="cmbr-item" style="max-width: 50rem; overflow-y: scroll;" @htmx.process($el);>
 			<div>
 				<p x-text="singleNoteCreatedAt.substring(0, singleNoteCreatedAt.indexOf('T'))">August 11th, 2024</p>
 				<p x-text="singleNoteLocation">Chapel Hill Suite</p>
@@ -258,13 +197,15 @@
 					2200HRS</p>
 			</div>
 			<div id="blog-post-body">
-				<p class="cmbr-pen" x-html="singleNoteContent"></p>
+				<p x-html="singleNoteContent" class="cmbr-pen"></p>
+				<slot x-show="singleNoteOpen">
+					<template x-for="(note, index) in newSingleNote" :key="index">
+						<div>
+							<p x-effect="routeNoteSelection(note)">
+						</div>
+					</template>
+				</slot>
 			</div>
-			<slot x-show="singleNoteOpen">
-				<template x-for="(index, item) in newSingleNote" :key="index">
-					<samp x-html="item"></samp>
-				</template>
-			</slot>
 		</div>
 
 

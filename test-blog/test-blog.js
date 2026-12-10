@@ -1,16 +1,6 @@
 // |==========| BLOG VARIABLES |====================> //
 /* |==========| VALUES BY SECTION |====================> */
 
-// ===> BLOG POSTS ===>
-/**
- * @type {Number}
- */
-let currentlyReadingNumber = 0;
-let currentYear;
-const listedYears = [];
-const titles = [];
-const tags = [];
-
 // ===> BLOG MAP ===>
 let activeBlogPostCoordinates = [35.71951016932923, -79.18136391788723];
 const blogPostTitle = document.getElementById("blog-post-title");

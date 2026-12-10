@@ -1,0 +1,53 @@
+<div x-data="{
+	
+	routeTotalItems: function(elt) {
+		console.log('in total route')
+		console.log(elt.title);
+		const selectionArray = Array.from(elt);
+		console.log(selectionArray);
+		const noteItem = {
+			id: elt.id,
+			title: elt.title,
+			location: elt.location,
+			createdAt: elt.created_at,
+			updatedAt: elt.updated_at,
+			audio: elt.audio || null,
+			photos: elt.photos || null,
+			tags: elt.tags || null,
+			content: elt.content
+			
+			// id: this.singleNoteId,
+			// title: this.singleNoteTitle,
+			// location: this.singleNoteLocation,
+			// createdAt: this.singleNoteCreatedAt || '',
+			// updatedAt: this.singleNoteUpdatedAt || '',
+			// audio: this.singleNoteAudio || null,
+			// photos: this.singleNotePhotos || null,
+			// tags: this.singleNoteTags || null,
+			// content: this.singleNoteContent,
+		};
+		this.totalNotes.push(noteItem);
+	},
+}">
+
+	<!-- ! CHANGE NOTE SELECTION ! -->
+	<div @notify="$refs.noteNotifier.innerText = $event.detail.message;"
+		@route="newSingleNote = $get('/api/notes/' + noteSelection)">
+		<ul id="blog-post-list" @route="
+			routeNoteSelection($event.detail.content) ; 
+			$dispatch('notify', { message: 'Note Content Changed!' })">
+			<template x-for="(note, index) in allNotes" :key="index">
+				<li @click="changeNoteSelection($el);
+					$dispatch('route', { 
+						content: [note.title, note.created_at, note.tags],
+				 })" :style="note.id == noteSelection ? 'color: var(--cmbr-gold)' : 'inherit'">
+					<!-- ? ROUTE TOTAL ITEMS IS FOR FUTURE INDEXING, PERHAPS ? -->
+					<data :value="note.id" x-effect="routeTotalItems(note)"></data>
+					<!-- ? ROUTE TOTAL ITEMS IS FOR FUTURE INDEXING, PERHAPS ? -->
+					<span class="nmro" x-text="note.id + '&emsp14;' + note.title"></span>
+				</li>
+			</template>
+
+		</ul>
+	</div>
+</div>

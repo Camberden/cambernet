@@ -74,11 +74,11 @@ router.get('/all/:username', cookieJwtAuth, async (req, res) => {
                 user: currentUser,
             });
         }
-
         // ! Parse JSON fields
         const parsedNotes = notes.map(note => ({
             ...note,
         }));
+
         pool.releaseConnection();
         res.json(parsedNotes);
         // ? BELOW IS TO SEND SINGLE NOTE ?

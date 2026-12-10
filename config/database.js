@@ -9,8 +9,10 @@ const pool = mysql.createPool({
   port: process.env.DB_PORT || 3306,
   waitForConnections: true,
   connectionLimit: 100,
-  queueLimit: 25,
-  resetOnRelease: true,
+  maxIdle: 10,
+  idleTimeout: 60000,
+  queueLimit: 10,
+  resetOnRelease: false,
 });
 
 module.exports = pool;
