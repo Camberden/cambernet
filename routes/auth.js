@@ -34,7 +34,7 @@ const getSafeReturnTo = (req) => {
 
 // & PROCESS AND THREAD HANDLERS % //
 router.post('/version', async (req, res) => {
-	await pool.getConnection();
+	pool.getConnection();
 	const [rows] = await pool.query('SELECT VERSION() AS version');
 	console.log('MySQL version:', rows[0].version);
 	result = (rows[0].version).toString();
@@ -59,17 +59,16 @@ router.post('/threads', async (req, res) => {
 	res.end();
 });
 router.post('/processes', notifyUser, async (req, res) => {
-	await pool.getConnection();
+	let connection;
+	connection = await pool.getConnection();
 	const [rows] = await pool.query("SHOW processlist;");
 	// const resultRows = (rows[0]).toString();
 	// resultRows = rows[0];
+	connection.release();
 	const resultRows = rows.map(row => ({
 		...row,
 	}));
-
 	res.json(resultRows);
-	pool.releaseConnection();
-	res.end();
 });
 router.get('/processes', notifyUser, async (req, res) => {
 	await pool.getConnection();
@@ -115,8 +114,12 @@ router.post('/register', async (req, res) => {
 		pool.releaseConnection();
 		console.log("User registered successfully");
 		// res.status(201).json({ message: 'User registered successfully' });
-		return res.redirect(returnTo);
-		// return res.json({ message: 'User Registered Successfully!', details: newUser });
+		// return res.redirect(returnTo);
+		return res.send({
+			message: 'User Registered Successfully!',
+			details: newUser,
+			location: '/'
+		});
 		// return res.send({
 		// 	message: 'User Registered Successfully!',
 		// 	details: newUser
@@ -189,7 +192,8 @@ router.get('/reactivate', cookieJwtAuth, (req, res) => {
 	}
 	const user = {
 		id: req.user.payload.id,
-		name: req.user.payload.username
+		name: req.user.payload.username,
+		isAuthenticated: true
 	};
 
 	console.log(`User reactivated: ${user.name} (${user.id})`);
@@ -197,11 +201,14 @@ router.get('/reactivate', cookieJwtAuth, (req, res) => {
 	// % IDENTITY VARIABLE IS RETURNED TO CLIENT % //
 	return res.json({
 		user
-		// identity: user.name,
-		// identityNumber: user.id
 	});
 }); // ! [=== | END REACTIVATE |===> ! //
 
+router.get('/logout', (req, res) => {
+	console.log("Logging out user...");
+	res.clearCookie('jwt_token', COOKIE_OPTIONS);
+	return res.clearCookie('jwt_token', COOKIE_OPTIONS);
+});
 
 router.post('/logout', (req, res) => {
 	console.log("Logging out user...");

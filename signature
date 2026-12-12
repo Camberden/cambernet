@@ -1,5 +1,6 @@
 <div id="signature" x-data="{
 	cmbrSigPathClasses: document.querySelectorAll('.cmbr-sig-path'),
+	cmbrSigPathFlash: null,
 	//60 50 90 60 100 120 = nice
 	cmbrSigPathClrs: [0, 78, 36, 47, 31, 63],
 	clickedForGradientSigPath: false,
@@ -16,18 +17,11 @@
 		const cmbrSigPaths = document.querySelectorAll('.cmbr-sig-path');
 		let sigClrs = [0, 78, 36, 47, 31, 63];
 		let sigMonochromeClrs = sigClrs;
-		// CMBR Gradient Values
 		let baseRGBs = [
 			[112, 12, 170], [0, 12, 170],
 			[161, 219, 248], [245, 155, 96],
 			[138, 203, 136], [255, 204, 0]
 		];
-		// TO CMBR Gradient Values FROM Monochrome
-		// let toBaseRGBs = [
-		// 	[112, 12, 170], [-78, -66, 92],
-		// 	[125, 187, 212], [198, 108, 49],
-		// 	[107, 172, 105], [192, 144, -63]
-		// ];
 		
 		for (let i = 0; i < this.cmbrSigPathClasses.length; i++) {
 			cmbrSigPaths[i].onmouseenter = function () {
@@ -40,7 +34,7 @@
 			};
 		};
 		<!-- ! INTERVAL ! -->
-		const cmbrSigPathFlash = setInterval(() => {
+		this.cmbrSigPathFlash = setInterval(() => {
 			// console.log(sigClrs);
 			if (this.clickedForGradientSigPath === true) {
 				sigClrs = this.refreshSigPathClrs(sigMonochromeClrs);
@@ -82,7 +76,11 @@
 	alterSigPathClrLimit: function(val) {
 		this.cmbrSigPathClrLimit = val;
 	},
-}" x-init="animateSignature()" @click="toggleClickedForGradientSigPath()">
+	init(){
+		this.animateSignature();
+	}
+	
+}" @click="toggleClickedForGradientSigPath()">
 
 
 

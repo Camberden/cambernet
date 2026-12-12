@@ -172,7 +172,7 @@ LIGHT & DARK MODES
 	--section-title: var(--cmbr-blue);
 	--section-title-line: var(--cmbr-indigo);
 	/* ? Backgrounds ? */
-	--bg-image: url("images/cmbr-curtain-dark.svg");
+	--bg-image: url("/images/cmbr-curtain-dark.svg");
 	--bg-color: #0f0b07;
 	--bg-color-svg: #120d08;
 	--cmbr-gradient-bg: var(--cmbr-gradient-alt-b);
@@ -198,7 +198,7 @@ LIGHT & DARK MODES
 	--section-title: var(--cmbr-blue);
 	--section-title-line: var(--cmbr-green);
 	/* ? Backgrounds ? */
-	--bg-image: url("images/cmbr-curtain.svg");
+	--bg-image: url("/images/cmbr-curtain.svg");
 	--bg-color: var(--clr-quinary-body);
 	--bg-color-svg: var(--cmbr-curtain-plum);
 	--cmbr-gradient-bg: var(--cmbr-gradient-alt-a);
@@ -218,21 +218,20 @@ LIGHT & DARK MODES
 }
 
 .data-theme-button {
+	cursor: pointer;
+	user-select: none;
 	font-size: 2rem;
 	height: 3rem;
 	width: 3rem;
-	/* border: 0.3rem solid var(--cmbr-blass); */
 	box-sizing: border-box;
 	background: var(--cmbr-legacy-gradient);
 	background-clip: border-box;
+	border: 0.3rem ridge transparent;
 	-webkit-background-clip: text;
 	background-repeat: no-repeat;
-	color: transparent;
-	/* user-select: none; */
+	color: var(--cmbr-grid-box);
 	width: fit-content;
-	/* padding: 0; */
 	padding: 0.5rem;
-	/* height: 5rem; */
 	max-height: 5rem;
 	max-width: 5rem;
 }
@@ -1480,9 +1479,6 @@ button:disabled:hover {
 	align-content: center;
 }
 
-
-
-
 .cmbr-button-grid {
 	display: flex;
 	flex-flow: row nowrap;
@@ -1493,7 +1489,6 @@ button:disabled:hover {
 	border: 0.3rem ridge black;
 	overflow: none;
 }
-
 
 /* |=====|  
 TRIGGER BOXES <class="trigger-box">
@@ -1521,7 +1516,7 @@ TRIGGER BOXES <class="trigger-box">
 	/* height: fit-content; */
 	color: burlywood;
 	background: #182124;
-	border: 0.3rem groove cornflowerblue;
+	border: 0.3rem groove var(--cmbr-input-border-color);
 }
 
 .cmbr-tr {

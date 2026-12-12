@@ -151,6 +151,8 @@ main {
 
 
 #blog-music {
+	box-sizing: content-box;
+	contain: content;
 	height: 10rem;
 	width: 100%;
 	outline: 0.2rem dotted cyan;

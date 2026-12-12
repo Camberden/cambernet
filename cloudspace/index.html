@@ -186,12 +186,12 @@
 			<div id="cloudDataList">
 				<!-- ! TEMPLATE ! -->
 				<div class="grid-col-5x-1 flex-table-header lora-bold" style="color: indianred;">
-					<div x-text="'ID'"></div>
-					<div x-text="'User'"></div>
+					<div x-text="'Identity'"></div>
+					<!-- <div x-text="'User'"></div> -->
 					<div x-text="'Cloud Title'"></div>
 					<div x-text="'Thought'"></div>
-					<!-- <div x-text="'Weight'"></div> -->
-					<div x-text="'Delete?'"></div>
+					<div x-text="'Weight'"></div>
+					<div x-text="'Actions'"></div>
 					<!-- <div x-text="'Update?'"></div> -->
 				</div>
 				<hr class="hr-groove-top">
@@ -201,9 +201,7 @@
 						style="width:30rem; height:fit-content; text-align: left; border: 0.1rem solid cornflowerblue;">
 						<div class="flex-table-row">
 							<b x-html="cloud.id"></b>
-						</div>
-						<div class="flex-table-row">
-							<u class="rarr" x-html="cloud.username"></u>
+							<sub class="rarr" x-html="cloud.username"></sub>
 						</div>
 						<div class="flex-table-row">
 							<b x-html="cloud.title"></b>
@@ -212,6 +210,13 @@
 							<i class="cmbr-pen" x-html="cloud.thought"></i>
 						</div>
 						<div class="flex-table-row">
+							<b x-html="cloud.weight"></b>
+						</div>
+						<div class="flex-table-row">
+							<button class="cmbr-button" style="border: 0.3rem solid goldenrod;"
+								:hx-put="'/api/media/clouds/' + cloud.id" hx-trigger="click" hx-target="#alter"
+								hx-swap="none settle:1s transition:true" @click="htmx.process($el)" x-text="'Update'"
+								cmbr-i></button>
 							<button class="cmbr-button" style="border: 0.3rem solid darkred;"
 								:hx-delete="'/api/media/clouds/' + cloud.id" hx-trigger="click" hx-target="#alter"
 								hx-swap="none settle:1s transition:true" @click="htmx.process($el)" x-text="'Delete'"

@@ -41,6 +41,7 @@ router.get('/', async (req, res) => {
 router.get('/all/:username', cookieJwtAuth, async (req, res) => {
     console.log('NOTES API: router.get(`/all/:username`) [const parsedPosts = posts.map(post => ({...post, }));]');
 
+    let connection;
     try {
         // const { id } = req.params;
         const { username } = req.params;
@@ -54,14 +55,14 @@ router.get('/all/:username', cookieJwtAuth, async (req, res) => {
         const currentUser = req.user.payload.username;
         console.log('NOTES API User [=====> ' + currentUser);
 
-        await pool.getConnection();
+        connection = await pool.getConnection();
 
         // 'SELECT bp.id, bp.title, bp.location, bp.tags, bp.photos, bp.audio, bp.content, bp.created_at, u.username FROM blog_posts bp JOIN users u ON bp.user_id = u.id ORDER BY bp.created_at DESC'
-        const [notes] = await pool.execute(
+        const [notes] = await connection.execute(
             'SELECT n.*, u.username FROM notes n JOIN users u ON n.user_id = u.id WHERE u.username = ? ORDER BY n.id DESC',
             [currentUser]
         );
-        const [totalNotes] = await pool.execute(
+        const [totalNotes] = await connection.execute(
             'SELECT COUNT(*) AS notesCount FROM notes n JOIN users u ON n.user_id = u.id WHERE u.username = ?',
             [currentUser]
         );
@@ -69,6 +70,7 @@ router.get('/all/:username', cookieJwtAuth, async (req, res) => {
         console.log("Total Notes Count for User: " + totalNotes[0].notesCount);
 
         if (notes.length === 0) {
+            connection.release();
             res.send({
                 message: 'No notes found for this user.',
                 user: currentUser,
@@ -79,7 +81,7 @@ router.get('/all/:username', cookieJwtAuth, async (req, res) => {
             ...note,
         }));
 
-        pool.releaseConnection();
+        connection.release();
         res.json(parsedNotes);
         // ? BELOW IS TO SEND SINGLE NOTE ?
         // ? This is why I would get the wrong one onClick! ?
@@ -93,19 +95,20 @@ router.get('/all/:username', cookieJwtAuth, async (req, res) => {
 
 router.get('/:id', cookieJwtAuth, async (req, res) => {
     console.log('NOTESAPI: router.get(`/:id`) [const id = req.params.id]');
+    let connection;
     try {
         const id = parseInt(req.params.id).toFixed(0);
         console.log("Fetching NOTE with ID:", id);
         console.log("Id type:", typeof id);
 
-        await pool.getConnection();
+        connection = await pool.getConnection();
         console.log("Getting connection; checking type:")
-        const [notes] = await pool.execute(
+        const [notes] = await connection.execute(
             `SELECT n.id, n.title, n.location, n.audio, n.photos, n.tags, n.content, n.created_at, n.updated_at FROM notes n WHERE n.id = ?`
             , [id]
         );
 
-        pool.releaseConnection();
+        connection.release();
         console.log("Connection released; checking NOTES length:", notes.length);
         if (notes.length === 0) {
             return res.status(404).json({ error: 'NOTE not found for user' });
@@ -159,42 +162,66 @@ router.post('/', cookieJwtAuth, async (req, res) => {
 });
 
 // Update a note (owner only)
-router.put('/:id', cookieJwtAuth, async (req, res) => {
-    try {
-        const { id } = req.params;
-        // TODO updateNoteTitle, updateNoteLocation, updateNoteAudio, updateNotePhotos, updateNoteTags, updateNoteContent
-        const { title, location, audio, photos, tags, content } = req.body;
-        const user_id = req.user.id;
+router.put('/update/:id', cookieJwtAuth, async (req, res) => {
+    console.log('Notes API: router.PUT(`/update/:id`)');
+    console.log('|========================> PUTTING PUDDING!');
+    const id = Number.parseInt(req.params.id);
+    const user_id = req.user?.payload?.id;
+    if (!Number.isInteger(id) || id < 1) {
+        return res.status(400).json({ error: 'Invalid Note ID' });
+    }
+    console.log('|========================> PUTTING PUDDING!');
 
-        await pool.getConnection();
+    if (!user_id) {
+        return res.status(401).json({ error: 'Unauthorized' });
+    }
+    console.log('|========================> PUTTING PUDDING!');
+
+    try {
+        let connection;
+        connection = await pool.getConnection();
+        console.log("Putting NOTE with ID:", id);
+        console.log("Id type:", typeof id);
+        // TODO updateNoteTitle, updateNoteLocation, updateNoteCreatedAt, updateNoteAudio, updateNotePhotos, updateNoteTags, updateNoteContent
+        const {
+            updateNoteTitle: title,
+            updateNoteLocation: location,
+            updateNoteCreatedAt: created_at,
+            updateNoteAudio: audio,
+            updateNotePhotos: photos,
+            updateNoteTags: tags,
+            updateNoteContent: content
+        } = req.body;
+        console.log('|========================> TRYING PUTTING PUDDING!!!!!!!1');
 
         // Check ownership
-        const [notes] = await pool.execute(
+        const [notes] = await connection.execute(
             'SELECT user_id FROM notes WHERE id = ?',
             [id]
         );
 
         if (notes.length === 0) {
-            pool.releaseConnection();
+            connection.release();
             return res.status(404).json({ error: 'Note not found' });
         }
 
-        if (notes[0].user_id !== user_id) {
-            pool.releaseConnection();
+        if (Number(notes[0].user_id) !== userId) {
+            connection.release();
             return res.status(403).json({ error: 'Unauthorized' });
         }
 
         await pool.execute(
-            'UPDATE notes SET title = ?, location = ?, audio = ?, photos = ?, tags = ?, content = ? WHERE id = ?',
-            [title, location, audio, photos, tags, content, id]
+            `UPDATE notes SET title = ?, location = ?, created_at = ?, audio = ?, photos = ?, tags = ?, content = ? WHERE id = ?`,
+            [title, location, created_at, audio, photos, tags, content, id]
         );
 
-        pool.releaseConnection();
-
         res.json({ message: 'Note updated successfully' });
+
     } catch (error) {
         console.error('Note update error:', error);
         res.status(500).json({ error: 'Failed to update note' });
+    } finally {
+        connection?.release();
     }
 });
 

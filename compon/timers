@@ -1,0 +1,26 @@
+<div x-data="{ showTimer: true }">
+	<button @click="showTimer = !showTimer">Toggle Timer Component</button>
+
+	<template x-if="showTimer">
+		<div x-data="{
+            seconds: 0,
+            timer: null,
+
+            init() {
+                // Start background interval
+                this.timer = setInterval(() => {
+                    this.seconds++;
+                    console.log('Tick:', this.seconds);
+                }, 1000);
+
+                // Register automatic cleanup
+                this.$cleanup(() => {
+                    clearInterval(this.timer);
+                    console.log('Interval successfully cleared! No memory leak.');
+                });
+            }
+        }">
+			<p>Elapsed Time: <span x-text="seconds"></span>s</p>
+		</div>
+	</template>
+</div>

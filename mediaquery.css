@@ -126,18 +126,18 @@
 
 .index-grid {
 	@media screen and (max-width: 1200px) {
-		outline: 0.3rem dotted greenyellow;
+		/* outline: 0.3rem dotted greenyellow; */
 		min-width: 80%;
 	}
 
 	@media screen and (max-width: 900px) {
-		outline: 0.3rem dotted orangered;
+		/* outline: 0.3rem dotted orangered; */
 		min-width: 80%;
 	}
 
 	/* % 1 % */
 	@media screen and (max-width: 700px) {
-		outline: 0.3rem dotted darkred;
+		/* outline: 0.3rem dotted darkred; */
 		min-width: 80%;
 	}
 }

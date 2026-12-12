@@ -1,15 +1,21 @@
-<main class="blog-grid" x-data="{
-	active: 0,
+<main id="blog-main" class="cmbr-grid grid-col-1-3-1" x-data="{
+	/** 
+	 * @var tubeVideoIdentity 
+	 * @borrows tubeVideoIdentity /compon/tube.html 
+	*/
 	noteSelection: 0,
 	noteListCount: 0,
 	allNotes: {},
+	/* // MODIFIED OR NEW NOTE VARIABLES // */
 	modNoteId: '',
 	modNoteTitle: '',
 	modNoteLocation: '',
+	modNoteCreatedAt: '',
 	modNoteAudio: '',
 	modNotePhotos: '',
 	modNoteTags: '',
 	modNoteContent: '',
+	/* // SINGLE NOTE VARIABLES // */
 	singleNoteId: '',
 	singleNoteTitle: '',
 	singleNoteLocation: '',
@@ -35,6 +41,9 @@
 	newSingleNote: {},
 	jsonNote: {},
 	totalNotes: [],
+	notesUniqueYears: ['2024', '2025', '2026'],
+	notesUniqueTags: ['blogging', 'cmbr', 'philosophy', 'venting'],
+	tagValue: '',
 	singleNoteOpen: false,
 	markedLineParse: function (mdLine) {
 		return marked.parse(mdLine);
@@ -46,49 +55,85 @@
 	toggleLoadingNotes: function(){
 		this.loadingNotes = ! this.loadingNotes;
 	},
-	changeNoteSelection: function(elt){
-		const dataTagValue = elt.firstElementChild.value;
-		if (dataTagValue !== this.noteSelection) {
-			this.noteSelection = dataTagValue;
-		} 
-	},
-	isSelectedNoteId: function(iden) {
-		return iden.id == this.noteSelection;
-	},
 	routeNoteSelection: function(note) {
-		this.singleNoteTitle = note.title || '';	
-		this.singleNoteLocation = note.location || null;
-		this.singleNoteCreatedAt = note.created_at || '';
-		this.singleNoteUpdatedAt = note.updated_at || '';
-		this.singleNoteAudio = note.audio || null;
-		this.singleNotePhotos = note.photos || null;
-		this.singleNoteTags = note.tags || null;
-		this.singleNoteContent = this.markedLineParse(note.content) || null;
-	},
+		let routed = false;
+		try {
+			this.singleNoteId = note.id || '';
+			this.singleNoteTitle = note.title || '';	
+			this.singleNoteLocation = note.location || null;
+			this.singleNoteAudio = note.audio || null;
+			this.singleNotePhotos = note.photos || null;
+			this.singleNoteTags = note.tags || null;
+			this.singleNoteContent = note.content || 'empty';
+			this.singleNoteCreatedAt = note.created_at || '';
+			this.singleNoteUpdatedAt = note.updated_at || '';
+			let tubeIdStart = this.singleNoteAudio.split('v=')[1];
 
-}" x-init="allNotes = $get('/api/notes/all/' + CMBRutil.autograph())"
-	@submit="allNotes = $get('/api/notes/all/' + CMBRutil.autograph())"
-	@notify="newSingleNote = $get('/api/notes/' + noteSelection);">
-	<!-- TODO: Don't forget to make the Database only pull id & title for initial all. -->
+			tubeVideoIdentity = tubeIdStart;
+			loadTubeVideo(tubeVideoIdentity);
+			routed = true;
+		} catch (error) {
+			if (typeof note !== Object) {
+				console.warn('Parameter is non-object: ' + note);
+			} else {
+				console.error(error);
+			}
+		} finally {
+			return routed;
+		}
+	},
+	allNotesREFRESH: function() {
+		const allNotesLoad = setTimeout(() => {
+			return $get('/api/notes/all/' + CMBRutil.autograph());
+			clearTimeout(allNotesLoad);
+		}, 10000);
+	},
+	routeFlagged: false,
+	toggleRouteFlagged: function() {
+		this.routeFlagged = ! this.routeFlagged;
+	}
+	
+
+
+	}" x-init="allNotes = await $get('/api/notes/all/' + CMBRutil.autograph())">
 
 	<!-- % LEFT -->
-	<div id="blog-post-listings" class="blog-item">
-		<div class="button-grid-row">
-			<samp class="nmro" x-text="noteSelection + '&emsp;Selected'"></samp>
-			<samp x-ref="noteNotifier">____</samp>
-			<samp x-text="CMBRutil.autograph()">___</samp>
-		</div>
+	<div id=" blog-post-listings" class="blog-item" @notify="routeNoteSelection(newSingleNote);">
+		<heading>
+			<div x-show="routeFlagged" class="grid-row-1-1-1" x-transition:enter.duration.1000ms
+				x-transition:leave.duration.400ms x-transition:enter.scale.80 x-transition:leave.scale.90
+				x-transition.scale.origin.top @visible.delay.1400ms="toggleRouteFlagged()">
+				<h1 class="lora-bold flexfixed-row" x-text="'CMBR Note Loaded'"></h1>
+				<samp class="flexfixed-row" x-ref="noteNotifier"></samp>
+				<i class="nmro flex-table-col-body" x-text="noteSelection + '&emsp14;Selected'"></i>
+			</div>
+			<div x-show=" !routeFlagged" class="grid-row-1-1-1" x-transition:enter.duration.1000ms
+				x-transition:leave.duration.400ms x-transition:enter.scale.80 x-transition:leave.scale.90
+				x-transition.scale.origin.top>
+				<h1 class="lora-bold flexfixed-row" x-text="'CMBR Notes Despository'"></h1>
+				<samp class="flexfixed-row" x-text="'Welcome, ' + CMBRutil.autograph()"></samp>
+				<i class="flexfixed-row" x-text="'Browse below &downarrow;'"></i>
+			</div>
+		</heading>
 		<div>
-			<select id="blog-post-year-select">
+			<select id=" blog-post-year-select">
 				<option value="all-years">All Years</option>
+				<template x-for="item in notesUniqueYears">
+					<option x-text="item"></option>
+				</template>
+			</select>
+			<select id="blog-post-tags-select">
+				<option value="all-tags">All Tags</option>
+				<template x-for="item in notesUniqueTags">
+					<option x-text="item"></option>
+				</template>
 			</select>
 		</div>
 		<hr class="hr-cmbr-dark-gradient">
 		<hr class="hr-groove-top">
 
 		<!-- ! CHANGE NOTE SELECTION ! -->
-		<div @notify="$refs.noteNotifier.innerText = $event.detail.message;">
-
+		<div @notify="toggleRouteFlagged(); $nextTick(() => $refs.noteNotifier.innerText = $event.detail.message);">
 
 			<ul id="blog-post-list" @route="
 			$dispatch('notify', { message: 'Note Content Changed!' })">
@@ -96,39 +141,72 @@
 
 				<template x-for="(note, index) in allNotes" :key="index">
 
-					<li @click="changeNoteSelection($el);
+					<li @click="noteSelection = Number(note.id);
 					$dispatch('route', { 
 						content: [note.id, note.title, note.created_at],
 				 })" :style="note.id == noteSelection ? 'color: var(--cmbr-gold)' : 'inherit'">
-						<!-- ? ROUTE TOTAL ITEMS IS FOR FUTURE INDEXING, PERHAPS ? -->
-						<data :value="note.id"></data>
-						<!-- ? ROUTE TOTAL ITEMS IS FOR FUTURE INDEXING, PERHAPS ? -->
 						<span class="nmro" x-text="note.id + '&emsp14;' + note.title"></span>
+						<!-- ? ROUTE TOTAL ITEMS IS FOR FUTURE INDEXING, PERHAPS ? -->
 					</li>
 				</template>
 
 			</ul>
+		</div>
+		<div style="display:contents;">
+			<template x-for="note in $get('/api/notes/' + noteSelection);">
+				<output x-ref="noteLoadOutput" x-html="routeNoteSelection(note)"></output>
+			</template>
 		</div>
 	</div>
 
 
 	<!-- % CENTER -->
 	<article class="blog-post-articles" class="blog-item" x-data="{
-		showNIFT: false,
-		toggleNIFT: function(){
-			this.showNIFT = !this.showNIFT;
-		}
+		active: 0,
+		showCREATE: false,
+		showUPDATE: false,
+		toggleCREATE: function(){
+			this.showCREATE = !this.showCREATE;
+		},
+		toggleUPDATE: function(){
+			this.showUPDATE = !this.showUPDATE;
+		},
 			}">
-		<div class="blog-post-header">
-			<div>
+		<hr class="hr-push-up">
+		<div class="flex-grid-cmbr">
+			<div x-data="{
+				id: 1,
+				get modifying() {
+					return this.active === this.id
+				},
+				set modifying(value) {
+						this.active = value ? this.id : null
+				},
+			}">
 				<h2 :id="$id('modal-title')" class="lora-bold">Create Post</h2>
 				<hr cmbrhr>
-				<button class="cmbr-button-chrispy" @click="toggleNIFT()">SHOW ENTRY CREATION OPTIONS</button>
+				<button class="cmbr-button-chrispy" :disabled="active === 2" @click="modifying = ! modifying">ENTRY
+					CREATION</button>
+			</div>
+			<div x-data="{
+				id: 2,
+				get modifying() {
+					return this.active === this.id
+				},
+				set modifying(value) {
+						this.active = value ? this.id : null
+				},
+			}">
+				<h2 :id="$id('modal-title')" class="lora-bold">Update Post</h2>
+				<hr cmbrhr>
+				<button class="cmbr-button-chrispy" :disabled="active === 1" @click="modifying = ! modifying">ENTRY
+					EDITOR</button>
 			</div>
 		</div>
-		<div x-show="showNIFT">
+		<div x-show="active===1" x-collapse x-cloak>
 			<form id="notes-form" class="flex-table-header button-grid-row" :hx-post="'/api/notes/'"
-				hx-target="#blog-post-body" hx-trigger="submit" hx-swap="innerHTML" x-effect="htmx.process($el);">
+				hx-target="#blog-post-body" hx-trigger="submit" hx-swap="innerHTML"
+				@submit.delay.2000ms="allNotes = await $get('/api/notes/all/' + CMBRutil.autograph())">
 
 				<div>
 					<label for="newNoteTitle" x-text="'Title'"></label><br>
@@ -154,11 +232,26 @@
 						name="newNotePhotos">
 				</div>
 
-				<div>
-					<label for="newNoteTags" x-text="'Tags'"></label><br>
-					<input x-model="modNoteTags" type="text" id="newNoteTags" class="flexfixed-input-text"
-						name="newNoteTags">
+				<div x-data="{
+					allTags: [],
+					tagListOpen: false,
+					toggleTagListOpen: function(){
+						this.tagListOpen = ! this.tagListOpen;
+					},
+
+				}">
+
+					<label for="newNoteTags"></label><br>
+					<input id="newNoteTags" x-model="modNoteTags" type="text" name="newNoteTags"
+						class="flexfixed-input-text">
+					<div class="click-bar" x-text="'Available'" @click="toggleTagListOpen()"></div>
+					<ul x-show="tagListOpen" style="border: 0.2rem ridge goldenrod; cursor: pointer;">
+						<template x-for="(tag, index) in notesUniqueTags" :key="index">
+							<li x-html="tag" @click="tagValue += tag + ', '"></li>
+						</template>
+					</ul>
 				</div>
+
 
 				<div>
 					<label for="newNoteContent" x-text="'Content'"></label><br>
@@ -171,24 +264,100 @@
 					</button>
 				</div>
 			</form>
+			<div x-show="active===1" class="flex-table-row grid-col-6x-1"
+				style="color: indianred; border-bottom-color: cadetblue;">
+				<span class="flex-table-col-body nmro"
+					x-text="'&emsp14;' + '⛿_' + '&emsp14;&rArr;&emsp;' + modNoteTitle"></span>
+				<span class="flex-table-col-body" x-text="modNoteLocation"></span>
+				<span class="flex-table-col-body" x-text="modNoteAudio"></span>
+				<span class="flex-table-col-body" x-text="modNotePhotos"></span>
+				<span class="flex-table-col-body" x-text="modNoteTags + tagValue"></span>
+				<span class="flex-table-col-body" x-text="modNoteContent"></span>
+			</div>
 		</div>
-		<div x-show="showNIFT" class="flex-table-row grid-col-6x-1"
-			style="color: indianred; border-bottom-color: cadetblue;">
-			<span class="flex-table-col-body nmro"
-				x-text="'&emsp14;' + '⛿_' + '&emsp14;&rArr;&emsp;' + modNoteTitle"></span>
-			<span class="flex-table-col-body" x-text="modNoteLocation"></span>
-			<span class="flex-table-col-body" x-text="modNoteAudio"></span>
-			<span class="flex-table-col-body" x-text="modNotePhotos"></span>
-			<span class="flex-table-col-body" x-text="modNoteTags"></span>
-			<span class="flex-table-col-body" x-text="modNoteContent"></span>
+		<div x-show="active===2" x-collapse x-cloak>
+			<!-- TODO updateNoteTitle, updateNoteLocation, updateNoteAudio, updateNotePhotos, updateNoteTags, updateNoteContent -->
+			<div class="flex-table-row grid-col-6x-1" style="color: goldenrod; border-bottom-color: cadetblue;">
+				<span class="flex-table-col-body nmro" x-ref="modUpdateNoteTitle"></span>
+				<span class="flex-table-col-body" x-ref="modUpdateNoteLocation"></span>
+				<span class="flex-table-col-body" x-ref="modUpdateNoteCreatedAt"></span>
+				<span class="flex-table-col-body" x-ref="modUpdateNoteAudio"></span>
+				<span class="flex-table-col-body" x-ref="modUpdateNotePhotos"></span>
+				<span class="flex-table-col-body" x-ref="modUpdateNoteTags"></span>
+				<span class="flex-table-col-body" x-ref="modUpdateNoteContents"></span>
+			</div>
+			<!-- % PUTTING % PUDDING % |==========|-->
+			<form id="update-notes-form" class="flex-table-header button-grid-row" :hx-put="noteSelection > 0
+				? `/api/notes/update/${singleNoteId}`
+				: null" hx-trigger="submit" hx-target="#blog-post-body" hx-swap="innerHTML">
+				<!-- $ x-init="$nextTick(() => htmx.process($el), alert('alert from HX-PUT'))" -->
+				<div>
+					<label for="updateNoteTitle" x-text="'Title'"></label><br>
+					<input type="text" id="updateNoteTitle" class="flexfixed-input-text" :value="singleNoteTitle"
+						name="updateNoteTitle" required>
+				</div>
+
+				<div>
+					<label for="updateNoteLocation" x-text="'Location'"></label><br>
+					<input type="text" id="updateNoteLocation" class="flexfixed-input-text" :value="singleNoteLocation"
+						name="updateNoteLocation">
+				</div>
+
+
+				<div>
+					<label for="updateNoteAudio" x-text="'Audio'"></label><br>
+					<input type="text" id="updateNoteAudio" class="flexfixed-input-text" :value="singleNoteAudio"
+						name="updateNoteAudio">
+				</div>
+
+				<div>
+					<label for="updateNotePhotos" x-text="'Photos'"></label><br>
+					<input type="text" id="updateNotePhotos" class="flexfixed-input-text" :value="singleNotePhotos"
+						name="updateNotePhotos">
+				</div>
+
+				<div x-data="{
+					updateNoteTagsPresets: false,
+				}">
+
+					<label for="updateNoteTags" x-text="'Tags'"></label><br>
+					<input id="updateNoteTags" type="text" name="updateNoteTags" class="flexfixed-input-text"
+						:value="singleNoteTags">
+					<div class="click-bar" x-text="'Available'"
+						@click="updateNoteTagsPresets = ! updateNotTagsPresents">
+					</div>
+					<ul style="border: 0.2rem ridge goldenrod; cursor: pointer;">
+						<template x-for="(tag, index) in notesUniqueTags" :key="index">
+							<li x-html="tag" @click="tagValue += tag + ', '"></li>
+						</template>
+					</ul>
+				</div>
+
+				<!-- value: '---\n\ntitle: '+ modNoteTitle + '\nlocation: '+ modNoteLocation +'\ntime: '+ modNoteCreatedAt +'\nauthor:'+ CMBRutil.autograph() +'\ntags: \['+ modNoteTags +'\] \naudio: \['+ modNoteAudio +'\] \nphotos: \['+ modNotePhotos +'\] \n\n---\n\n' + modNoteContent, -->
+				<label for="updateNoteContent" x-text="'Content'"></label><br>
+				<textarea id="updateNoteContent" name="updateNoteContent" :value="singleNoteContent"
+					required></textarea>
+
+				<div>
+					<label for="updateNoteCreatedAt" x-text="'Created At'"></label><br>
+					<input type="text" id="updateNoteCreatedAt" class="flexfixed-input-text"
+						:value="singleNoteCreatedAt" name="updateNoteCreatedAt">
+				</div>
+
+				<div class="flexfixed-row" style="background-color: var(--cmbr-blass-frame);">
+					<button class="cmbr-button-chrispy" type="submit" x-text="'UPDATE NOTE ENTRY'" cmbr-i>
+					</button>
+
+				</div>
+			</form>
+
 		</div>
-		<div class="flexfixed-row" style="background-color: var(--cmbr-blass-frame);">
-			<button class="cmbr-button-chrispy" @click="routeNoteSelection(newSingleNote)"
-				x-text="'ROUTE SELECTION'"></button>
-		</div> <!-- * END HEADER BAR * -->
+
+
 
 		<!--! Target !-->
-		<div id="blog-post-target" class="cmbr-item" style="max-width: 50rem; overflow-y: scroll;" @htmx.process($el);>
+		<div id="blog-post-target" class="blogging-font" style="max-width: 40rem; background-color: var(--cmbr-blass);"
+			@htmx.process($el);>
 			<div>
 				<p x-text="singleNoteCreatedAt.substring(0, singleNoteCreatedAt.indexOf('T'))">August 11th, 2024</p>
 				<p x-text="singleNoteLocation">Chapel Hill Suite</p>
@@ -196,20 +365,13 @@
 					x-text="singleNoteCreatedAt.substring(singleNoteCreatedAt.indexOf('T') + 1, singleNoteCreatedAt.lastIndexOf(':'))">
 					2200HRS</p>
 			</div>
-			<div id="blog-post-body">
-				<p x-html="singleNoteContent" class="cmbr-pen"></p>
-				<slot x-show="singleNoteOpen">
-					<template x-for="(note, index) in newSingleNote" :key="index">
-						<div>
-							<p x-effect="routeNoteSelection(note)">
-						</div>
-					</template>
-				</slot>
+			<div id="blog-post-body" @htmx.process($el);>
+				<p x-html="singleNoteContent"></p>
+
+				<slot id="mdslot"></slot>
+
 			</div>
 		</div>
-
-
-
 
 
 	</article>
@@ -217,7 +379,7 @@
 	<!-- % RIGHT -->
 	<div id="blog-post-media" class="blog-item">
 		<div>
-			<div x-text="noteSelection"></div>
+			<!-- <div x-text="noteSelection"></div> -->
 			<strong id="blog-post-title" x-text="singleNoteTitle">
 			</strong>
 			<hr class="hr-cmbr-dark-gradient">
@@ -225,27 +387,32 @@
 		</div>
 
 		<div id="blog-tags">
-			<div id="blog-post-tags" x-text="singleNoteTags"></div>
+			<template x-for="tag in singleNoteTags">
+				<option class="click-bar chrispy" x-text="tag"></option>
+			</template>
 		</div>
 
-		<div id="blog-map">
+		<div x-ref="blogMap" id="blog-map">
 			<samp x-text="singleNoteLocation"></samp>
 		</div>
 
-		<div id="blog-post-photos"
+		<figure id="blog-photos" @mouseenter="$tooltip(singleNotePhotos)" style="width:300px; height: 100px;"
 			:style="'outline: 0.2rem dotted burlywood; background-image: url(' + singleNotePhotos + ');'">
-			<!-- <img :src="singleNotePhotos" width="100" height="100" /> -->
-			<p x-text="singleNotePhotos"></p>
-		</div>
+			<figcaption x-text="singleNotePhotos">
+			</figcaption>
+		</figure>
 
-		<div id="blog-post-audio" style="outline: 0.2rem dotted mediumslateblue;">
-			<div id="player"></div>
-			<a :href="singleNoteAudio"></a>
-			<h3 x-text="singleNoteAudio"></h3>
+		<div id="blog-music" style="outline: 0.2rem dotted mediumslateblue;">
+			<!-- <div id="player"></div> -->
+			<div hx-get="../compon/tubeSlot" hx-target="this" hx-swap="outerHTML" hx-trigger="load">
+				<img width="100" height="100" src="../images/squares-fade.svg" alt="loading..." cmbr-loading />
+			</div>
 		</div>
-
 		<hr class="hr-groove-bottom">
 		<hr class="hr-cmbr-dark-gradient">
 	</div>
 
+
 </main>
+
+<script src="test-blog.js"></script>

@@ -3,7 +3,7 @@
 
 <head>
 	<meta charset="UTF-8" name="viewport" content="width=device-width, initial-scale=1.0">
-	<meta name="referrer" content="no-referrer" />
+	<!-- <meta name="referrer" content="no-referrer" /> -->
 	<link rel="shortcut icon" href="../images/cmbr-sig.svg">
 	<link rel="stylesheet" type="text/css" href="../styles.css" media="screen" />
 	<link rel="stylesheet" type="text/css" href="../blog/blog.css" media="screen" />
@@ -12,6 +12,8 @@
 	<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
 		integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/simplemde/1.11/simplemde.min.css">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+	<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 	<script src="https://cdn.jsdelivr.net/simplemde/1.11/simplemde.min.js"></script>
 	<script src="https://unpkg.com/@popperjs/core@2"></script>
 	<script src="https://unpkg.com/tippy.js@6"></script>
@@ -19,6 +21,7 @@
 
 	<script defer src="https://unpkg.com/alpinejs-fetch@latest/dist/api.min.js"></script>
 	<script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/resize@3.x.x/dist/cdn.min.js"></script>
+	<script defer src="https://unpkg.com/@alpinejs/ui@3.x.x/dist/cdn.min.js"></script>
 	<script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/focus@3.x.x/dist/cdn.min.js"></script>
 	<script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.x.x/dist/cdn.min.js"></script>
 	<script defer src="https://cdn.jsdelivr.net/npm/@imacrayon/alpine-ajax@0.12.6/dist/cdn.min.js"></script>
@@ -33,22 +36,15 @@
 </head>
 
 <body data-theme="legacy"
-	style="max-height: 150vh; background-image: url('../images/wallpapers/wallpaper-cereal-mountain-1.jpg')"
-	hx-get="../compon/tube.html" hx-target="this" hx-trigger="load" hx-swap="beforeend">
+	style="max-height: 150vh; background-image: url('../images/wallpapers/wallpaper-cereal-mountain-1.jpg')">
 
 	<nav id="nav" hx-get="/nav.html" hx-target="this" hx-trigger="load" hx-swap="innerHTML" x-bg></nav>
 
-	<hr class="hr-push-down">
-
 	<!-- ? DEPO NIFTY TEST ? -->
-	<main hx-get="depositoryNIFT" hx-trigger="load delay:2s" hx-target="this"
-		hx-swap="outerHTML settle:1000ms transition:true">
+	<main hx-get="depositoryNIFT" hx-trigger="load delay:2s" hx-target="this" hx-swap="outerHTML">
 
 	</main>
 
-
-
-	<!-- <script src="test-blog.js"></script> -->
 </body>
 
 </html>

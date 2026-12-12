@@ -49,10 +49,5 @@ function changeCoordinates(latLng) {
 (console.log("|=====| START |=====|=====>"), async () => {
 
 	initBlogMap(activeBlogPostCoordinates);
-	// initBlogData(blogData);
-	// enableBlogButtons();
-	// enableBlogSelect();
-	// console.log("https://www.youtube.com/watch?v=6uNkTqNSulY".split("v=")[1]);
-	// collectJSconfigs(canSupportIndexedDB());
 
 })(console.log("|=====| END |=====|"));

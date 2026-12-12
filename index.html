@@ -12,18 +12,20 @@
 	<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
 		integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script> -->
 	<script src="https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js"></script>
+
+	<script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/persist@3.14.8/dist/cdn.min.js"></script>
 	<script defer src="https://unpkg.com/alpinejs-fetch@latest/dist/api.min.js"></script>
 	<script defer src="https://cdn.jsdelivr.net/npm/@imacrayon/alpine-ajax@0.12.6/dist/cdn.min.js"></script>
 	<script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/focus@3.x.x/dist/cdn.min.js"></script>
 	<script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.x.x/dist/cdn.min.js"></script>
-	<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
-
-	<script src="htmx.js"></script>
 	<script src="cmbr.js"></script>
+	<script defer src="alpine.js"></script>
+	<script src="htmx.js"></script>
+
 	<title>Chrispy's Site</title>
 </head>
 
-<body data-theme="legacy" x-data>
+<body data-theme="dark" x-data="{  }">
 
 	<main class="index-grid">
 
@@ -42,14 +44,15 @@
 			<div id="index-shelf" style="background-color: var(--cmbr-blass-frame)" x-data="{
 					earth: ['🌎', '🌍', '🌏'],
 					inMyPaws: '',
-					rotateEarth: function(){
-						let spins = 0; 
-						setInterval(()=> {
-							spins >= 2 ? spins = 0 : ++spins;
-							this.inMyPaws = ('႔' + this.earth[spins] + '႔ ᠸ^ ^  <')
-						}, 1000);
-						}
-					}" x-effect="rotateEarth()">
+					rotateEarth: null,
+					spins: 0, 
+					init() {
+						this.rotateEarth = setInterval(()=> {
+							this.spins >= 2 ? this.spins = 0 : ++this.spins;
+							this.inMyPaws = ('႔' + this.earth[this.spins] + '႔ ᠸ^ ^  <');
+							}, 1000);
+					}
+				}">
 
 				<!--! AuthAccess !-->
 				<div value="loginlogout" hx-get="../template/exmodal.html" hx-target="#loginlogout"
@@ -70,26 +73,18 @@
 					</div>
 				</div>
 				<!--! DataTheme @ Index !-->
-				<div x-vivacious:action="camberfade" cmbr-right x-data="{
-						setting: document.body.dataset.theme,
-						getSetting: function(value) {
-								return this.setting === value;
-						},
-						toggleMode: function (value){
-								this.setting = value;
-								Alpine.store('thematic').setMode(value);
-								document.body.dataset.theme = this.setting;
-							},
-						}">
+				<div cmbr-right x-data="{
+
+						}" x-init="$watch('theme', val => localStorage.setItem('theme', JSON.stringify(val)))">
 					<span id="dark" class="data-theme-button"
-						:style="getSetting($el.id) ? 'color:initial' : 'color:transparent'"
-						@click="toggleMode($el.id)">🌙</span>
+						:style="document.body.dataset.theme === 'dark' ? 'color:initial' : 'color:transparent'"
+						@click="Alpine.store('settings').setTheme('dark')">🌙</span>
 					<span id="light" class="data-theme-button"
-						:style="getSetting($el.id) ? 'color:initial' : 'color:transparent'"
-						@click="toggleMode($el.id)">☀️</span>
+						:style="document.body.dataset.theme === 'light' ? 'color:initial' : 'color:transparent'"
+						@click="Alpine.store('settings').setTheme('light')">☀️</span>
 					<span id="legacy" class="data-theme-button"
-						:style="getSetting($el.id) ? 'color:initial' : 'color:transparent'"
-						@click="toggleMode($el.id)">🪻</span>
+						:style="document.body.dataset.theme === 'light' ? 'color:initial' : 'color:transparent'"
+						@click="Alpine.store('settings').setTheme('legacy')">🪻</span>
 				</div>
 			</div>
 

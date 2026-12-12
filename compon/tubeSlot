@@ -1,0 +1,19 @@
+<div x-data="{
+	tubeVids: '',
+	tubeVideoInput: '',
+	getTubeVidId: function(str) {
+			let tubeIdStart = str.split('v=')[1];
+			if (tubeIdStart.includes('&')) {
+					let tubeIdDoubleSplit = tubeIdStart.substring(0, tubeIdStart.indexOf('&'));
+					return tubeIdDoubleSplit;
+			} else {
+					return tubeIdStart;
+				}
+			},
+}" x-init="" hx-get="../compon/tube.html" hx-target="body" hx-trigger="load" hx-swap="beforeend">
+	<hr class="hr-cmbr-dark-gradient">
+	<div id="player">
+	</div>
+	<hr class="hr-cmbr-dark-gradient">
+</div>
+<!-- |=====| ♪ |=====| -->
