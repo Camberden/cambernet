@@ -42,7 +42,7 @@
 
 				<button class="trigger-access vt323" type="button" @click="expanded = !expanded"
 					:style="expanded ? 'border-bottom: 0.5rem ridge forestgreen;' : 'border-bottom: 0.5rem groove black;'"
-					x-bind:hx-get="sectionsHandle" hx-target="next slot" hx-trigger="load" hx-swap="innerHTML">
+					hx-get="../sections.html" hx-target=" next slot" hx-trigger="load" hx-swap="innerHTML">
 					<div class="trigger-dropdown "
 						:style="expanded ? ' background-color: transparent' : 'background-color: inherit;'">
 						<div style="box-sizing: border-box;">
@@ -254,14 +254,14 @@
 					</div>
 					<slot style="padding:0.3rem;" x-ref="navSlot4">
 						<span id="dark" class="data-theme-button"
-							:style="$store.settings.theme !== ($el.id) ? 'color:initial' : 'color:transparent'"
-							@click="$store.settings.setTheme($el.id)">🌙</span>
+							:style="Alpine.store('settings').theme === 'dark' ? 'color:initial' : 'color:transparent'"
+							@click="Alpine.store('settings').setTheme('dark')">🌙</span>
 						<span id="light" class="data-theme-button"
-							:style="$store.settings.theme !== ($el.id) ? 'color:initial' : 'color:transparent'"
-							@click="$store.settings.setTheme($el.id)">☀️</span>
+							:style="Alpine.store('settings').theme === 'light' ? 'color:initial' : 'color:transparent'"
+							@click="Alpine.store('settings').setTheme('light')">☀️</span>
 						<span id="legacy" class="data-theme-button"
-							:style="$store.settings.theme !== ($el.id) ? 'color:initial' : 'color:transparent'"
-							@click="$store.settings.setTheme($el.id)">🪻</span>
+							:style="Alpine.store('settings').theme === 'legacy' ? 'color:initial' : 'color:transparent'"
+							@click="Alpine.store('settings').setTheme('legacy')">🪻</span>
 					</slot>
 					<div>
 						<b class="chrispy" style="background-image: var(--cmbr-legacy-gradient); font-size: 1.3rem;"
@@ -411,10 +411,12 @@
 					</div>
 
 					<!-- % AuthAccess % -->
-					<div style="box-sizing:border-box; border: 0.7rem solid transparent; max-height: min-content; width:12rem;"
-						value="navLoginlogout" hx-get="../template/exmodal.html" hx-target="#navLoginlogout"
-						hx-trigger="load delay:2000ms" hx-swap="outerHTML transition:true" x-data>
-						<button id="navLoginlogout" class="cmbr-button-chrispy">
+					<div
+						style="box-sizing:border-box; border: 0.7rem solid transparent; max-height: min-content; width:12rem;">
+						<button type=" button" class="cmbr-button-chrispy"
+							x-text="Alpine.store('settings').userAuthenticated ? 'Logout' : 'Login'"
+							hx-get="../template/logout.html" hx-target="this" hx-trigger="@click"
+							hx-swap="outerHTML transition:true">
 							<img width="100%" height="100%" src="../images/squares-fade.svg" alt="loading..."
 								cmbr-loading />
 						</button>
@@ -449,9 +451,8 @@
 
 					</div>
 					<div>
-						<button class="cmbr-button-chrispy" hx-get="../template/processes.html"
-							hx-trigger="click delay:1s" hx-target="#site-monitor" hx-swap="beforeend"
-							x-text="'Processes'">
+						<button class="cmbr-lock" hx-get="../template/processes.html" hx-trigger="click delay:1s"
+							hx-target="#site-monitor" hx-swap="beforeend" x-text="'Processes'">
 						</button>
 					</div>
 

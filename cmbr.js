@@ -24,20 +24,36 @@ const baseHyperlinks = [
 const nonStaticSite = "https://camberden.net";
 const nonStaticDev = "http://localhost:3020";
 
-(( // * // ! |=====| * |=====| * |=====| * |=====| * |=====| * |=====| * |===|>
-	// & // & // & // & // & // &// & ALPINE JS & // & // & // & // & // & // & //
-) => {
-	/** // ! |=====| * |=====| * |=====| * |=====| * |=====| * |=====| * |===|>
-	 * @function
-	 * @global
-	 * @event alpine:init
-	 * @description Intializes ALPine DAta, MAgics, DIrectives, and STores
-	 */
-	document.addEventListener("alpine:init", () => {
 
-		Alpine.data('notetaken', () => ({
+// * // ! |=====| * |=====| * |=====| * |=====| * |=====| * |=====| * |===|>
+// & // & // & // & // & // &// & ALPINE JS & // & // & // & // & // & // & //
+/** // ! |=====| * |=====| * |=====| * |=====| * |=====| * |=====| * |===|>
+ * @function
+ * @global
+ * @event alpine:init
+ * @description Intializes ALPine DAta, MAgics, DIrectives, and STores
+ */
+document.addEventListener("alpine:init", () => {
 
-			draft: Alpine.$persist({
+	Alpine.data('notetaken', () => ({
+
+		draft: Alpine.$persist({
+			title: '',
+			location: '',
+			audio: '',
+			photos: '',
+			tags: '',
+			content: '',
+			savedAt: null,
+		}).as('cmbr_notes_draft'),
+		// Clear draft data after a successful submit
+		async submit() {
+			await fetch('/api/notes', {
+				method: 'POST',
+				body: JSON.stringify(this.draft)
+			});
+			// Clear the draft
+			this.draft = {
 				title: '',
 				location: '',
 				audio: '',
@@ -45,100 +61,85 @@ const nonStaticDev = "http://localhost:3020";
 				tags: '',
 				content: '',
 				savedAt: null,
-			}).as('cmbr_notes_draft'),
-			// Clear draft data after a successful submit
-			async submit() {
-				await fetch('/api/notes', {
-					method: 'POST',
-					body: JSON.stringify(this.draft)
-				});
-				// Clear the draft
-				this.draft = {
-					title: '',
-					location: '',
-					audio: '',
-					photos: '',
-					tags: '',
-					content: '',
-					savedAt: null,
-				};
-			},
-			get hasDraft() {
-				return this.draft.title || this.draft.location ||
-					this.draft.audio || this.draft.photos || this.draft.tags ||
-					this.draft.content;
-			}
-		}));
+			};
+		},
+		get hasDraft() {
+			return this.draft.title || this.draft.location ||
+				this.draft.audio || this.draft.photos || this.draft.tags ||
+				this.draft.content;
+		}
+	}));
 
-		Alpine.data('timer', (initialSeconds = 60) => ({
-			secondsRemaining: initialSeconds,
-			intervalId: null,
+	Alpine.data('timer', (initialSeconds = 60) => ({
+		secondsRemaining: initialSeconds,
+		intervalId: null,
 
-			init() {
-				// * Automatically invoked on component boot!
-				this.start();
+		init() {
+			// * Automatically invoked on component boot!
+			this.start();
 
-				// * Teardown hook when element is removed from DOM
-				this.$cleanup(() => {
+			// * Teardown hook when element is removed from DOM
+			this.$cleanup(() => {
+				this.stop();
+			});
+		},
+
+		start() {
+			this.intervalId = setInterval(() => {
+				if (this.secondsRemaining > 0) {
+					this.secondsRemaining--;
+				} else {
 					this.stop();
-				});
-			},
-
-			start() {
-				this.intervalId = setInterval(() => {
-					if (this.secondsRemaining > 0) {
-						this.secondsRemaining--;
-					} else {
-						this.stop();
-					}
-				}, 1000);
-			},
-
-			stop() {
-				if (this.intervalId) {
-					clearInterval(this.intervalId);
-					this.intervalId = null;
 				}
-			}
-		}));
-
-		// !==========| Alpine Magics |==========!
-		Alpine.magic('tooltip', el => message => {
-			let instance = tippy(el, { content: message, trigger: 'manual' });
-			instance.show();
-			setTimeout(() => {
-				instance.hide();
-				setTimeout(() => instance.destroy(), 150);
 			}, 1000);
-		});
-		Alpine.magic('meander', elt => message => {
-			let meanderer = setTimeout(() => {
-				alert(elt.innerText);
-				clearTimeout(meanderer);
-			}, 2000);
-		});
-		// *=> end of Alpine Magics
+		},
 
-		// !==========| Alpine Directives |==========!
-		// ? Alpine.directive('[name]', (el, { value, modifiers, expression }, { Alpine, effect, cleanup }) => {})
+		stop() {
+			if (this.intervalId) {
+				clearInterval(this.intervalId);
+				this.intervalId = null;
+			}
+		}
+	}));
 
-
-		Alpine.directive('destroy', (el, { expression }, { evaluateLater, cleanup }) => {
-			const clean = evaluateLater(expression)
-			cleanup(() => clean());
-		});
+	// !==========| Alpine Magics |==========!
+	Alpine.magic('tooltip', el => message => {
+		let instance = tippy(el, { content: message, trigger: 'manual' });
+		instance.show();
+		setTimeout(() => {
+			instance.hide();
+			setTimeout(() => instance.destroy(), 150);
+		}, 1000);
 	});
+	Alpine.magic('meander', elt => message => {
+		let meanderer = setTimeout(() => {
+			alert(elt.innerText);
+			clearTimeout(meanderer);
+		}, 2000);
+	});
+	// *=> end of Alpine Magics
+
+	// !==========| Alpine Directives |==========!
+	// ? Alpine.directive('[name]', (el, { value, modifiers, expression }, { Alpine, effect, cleanup }) => {})
+
+	Alpine.directive('destroy', (el, { expression }, { evaluateLater, cleanup }) => {
+		const clean = evaluateLater(expression)
+		cleanup(() => clean());
+	});
+
 
 	Alpine.directive('tooltip', (el, { expression }) => {
 		tippy(el, { content: expression });
 	});
+
+
 	Alpine.directive('autograph', function (el, { autographTimeout }) {
 		setTimeout(() => {
 			console.groupCollapsed('|=====| CMBR X-Autograph |=====[ START ]=========]>');
 			console.time('X-Autograph Directive');
 			// TODO REPLACE WITH $STORE WHEN WORKABLE
-			let validity = CMBRutil.autograph() ? true : false;
-			validity ? console.info('Confirmed Authenticated at Outset') : console.warn({ 'Not Authenticated at Directive Load?': validity });
+			let validity = Alpine.store('settings').userAuthenticated ? true : false;
+			validity ? console.info('Confirmed Authenticated at Outset') : console.warn({ 'Not Authenticated at Directive Load.': validity });
 			console.log({ 'X-Autograph: Authenticated BEFORE 2000ms?': validity });
 			if (validity) {
 				el.setAttribute('style', 'opacity: 1; transition: opacity 0.5s ease-out;');
@@ -146,15 +147,17 @@ const nonStaticDev = "http://localhost:3020";
 				el.setAttribute('x-transition.duration.500ms', '');
 				el.setAttribute('x-cloak', validity);
 			}
-			validity = CMBRutil.getUser() ? true : false;
+			validity = Alpine.store('settings').userName ? true : false;
 			console.log({ 'X-Autograph: Authenticated AFTER 2500ms?': validity });
-			console.info({ 'X-Autograph User': CMBRutil.autograph() });
+			console.info({ 'X-Autograph User': Alpine.store('settings').userName });
 			console.groupEnd(']=====[ END ]=====| CMBR X-Autograph <[=====|');
-			el.innerHTML = CMBRutil.getUser() ? CMBRutil.autograph()[0].toUpperCase() + CMBRutil.autograph().substring(1, CMBRutil.autograph().length) : "Anonymous";
+			el.innerHTML = Alpine.store('settings').userAuthenticated ? Alpine.store('settings').userName : "Anonymous";
 			clearTimeout(autographTimeout);
-		}, 2000);
+		}, 3000);
 		el.setAttribute('style', 'opacity: 0.5');
 	});
+
+
 	Alpine.directive('clock', function (el, { xClockTickInterval }) {
 
 		setInterval(() => {
@@ -162,7 +165,7 @@ const nonStaticDev = "http://localhost:3020";
 			const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long', hour: '2-digit', minute: '2-digit', second: '2-digit' };
 			el.textContent = now.toLocaleDateString('en-US', options);
 			clearInterval(xClockTickInterval);
-		}, 1000)();
+		}, 1000);
 	});
 	Alpine.directive('retrieval', function (el, { expression }) {
 		console.log(expression);
@@ -188,17 +191,21 @@ const nonStaticDev = "http://localhost:3020";
 	 * @example <div x-data x-vivacious:action="fade-in"></div>
 	 */
 	Alpine.directive('vivacious', function (el, { expression }) {
+
 		el.setAttribute(expression, 'action');
 		setTimeout(() => {
 			el.removeAttribute(expression);
 			// clearInterval();
-		}, 5000)(); // *=> end of Alpine Directives
-	});
-	// !==========| Alpine Store |==========!// !==========| Alpine Store |==========!// !==========| Alpine Store |==========!
-	// !==========| Alpine Store |==========!// !==========| Alpine Store |==========!// !==========| Alpine Store |==========!
-	// !==========| Alpine Store |==========!// !==========| Alpine Store |==========!// !==========| Alpine Store |==========!
-});
+		}, 5000);
 
+	});// *=> end of Alpine Directives
+});
+// !==========| Alpine Store |==========!// !==========| Alpine Store |==========!// !==========| Alpine Store |==========!
+// !==========| Alpine Store |==========!// !==========| Alpine Store |==========!// !==========| Alpine Store |==========!
+// !==========| Alpine Store |==========!// !==========| Alpine Store |==========!// !==========| Alpine Store |==========!
+
+
+// $ SITE
 document.addEventListener('alpine:init', () => {
 
 	Alpine.store('site', {
@@ -210,31 +217,21 @@ document.addEventListener('alpine:init', () => {
 		}
 	});
 });
+
+// $ CMBR
 document.addEventListener('alpine:init', () => {
 
 
 	Alpine.store('cmbr', {
-		siteUser: {},
-		function(iden) {
-			this.siteUser = iden;
-			console.log("Site User Set: " + this.siteUser);
-		},
-		getSiteUser: function () {
-			return this.siteUser;
-		},
-
-		purgeInterval: function () {
-			CMBRutil.killInterval(CMBRutil.interval);
-		},
-
 		rainOn: false,
-
 		toggleRain() {
 			this.rainOn = !this.rainOn;
 		},
 	});
 });
+// $ MODAL
 document.addEventListener('alpine:init', () => {
+
 	Alpine.store('modal', {
 		open: false,
 		toggle() {
@@ -242,6 +239,7 @@ document.addEventListener('alpine:init', () => {
 		}
 	});
 });
+// $ NOTIFIER
 document.addEventListener('alpine:init', () => {
 
 	Alpine.store('notifier', {
@@ -261,126 +259,156 @@ document.addEventListener('alpine:init', () => {
 	});
 });
 
-
-// * Chrispy's Primary * //
-// 	Alpine.store('darkMode', {
-//     on: Alpine.$persist(true).as('darkMode_on')
-// });
-// init() {
-// 	this.$persist('currentUser');
-// 	this.$persist('theme');
-// 	this.$persist('language');
-// 	this.$persist('cmbr_recent_tube_video')
-// 	this.$persist('currentUser', {
-// 		name: 'admin',
-// 		id: 1,
-// 		isAuthenticated: false,
-// 	});
-// 	this.$persist('cmbr_notes_draft', {
-// 		title: '',
-// 		location: 'NC',
-// 		audio: 'https://www.youtube.com/watch?v=0UvA7zvwsmg',
-// 		photos: '',
-// 		tags: '',
-// 		content: '',
-// 		savedAt: null
-// 	});
-// },
-
-
+// $ cart
 document.addEventListener('alpine:init', () => {
-	Alpine.store('currentUser', {
-		name: 'admin',
-		id: 1,
-		isAuthenticated: false,
-		login(userData) {
-			this.id = userData.id;
-			this.name = userData.name;
-			this.isAuthenticated = true;
+
+	Alpine.store('cart', {
+		increment: Alpine.$persist(0).as('cart'),
+		init() {
+			document.addEventListener('addedtocart', (event) => {
+				console.log(event.detail);
+			});
+		},
+	});
+});
+// * Chrispy's Primary * //
+// |==========| CMBR SETTINGS |==========| //
+document.addEventListener('alpine:init', () => {
+
+	Alpine.store('settings', {
+		userName: Alpine.$persist(null).as('CMBRnetUserName'),
+		userId: Alpine.$persist(0).as('CMBRnetUserId'),
+		userAuthenticated: Alpine.$persist(false).as('CMBRnetUserAuthenticated'),
+		theme: Alpine.$persist('legacy').as('CMBRnetTheme'),
+		language: Alpine.$persist('en').as('CMBRnetLanguage'),
+		lastPlayingVideo: Alpine.$persist('https://www.youtube.com/watch?v=3kBvuZwM8rA').as('CMBRnetLastPlayingVideo'),
+		lastPlayingVideoTimestamp: Alpine.$persist(0).as('CMBRnetLastPlayingVideoTimestamp'),
+		lastPlayingTune: Alpine.$persist('Meaning').as('CMBRnetLastPlayingTune'),
+		lastViewedNetjournal: Alpine.$persist(50).as('CMBRnetLastViewedNetjournal'),
+		lastViewedNetnote: Alpine.$persist(50).as('CMBRnetLastViewedNetnote'),
+		lastViewedTypesheet: Alpine.$persist(0).as('CMBRnetLastViewTypesheet'),
+		lastViewedOverworld: Alpine.$persist('Outset Overlook').as('CMBRnetLastViewedOverworld'),
+		lastViewedCoordinates: Alpine.$persist([35.789656, -79.005929]).as('CMBRnetLastViewedCoordinates'),
+		lastViewedUSstate: Alpine.$persist('US-NC').as('CMBRnetLastViewedUSstate'),
+		lastViewedWorldCountry: Alpine.$persist('US').as('CMBRnetLastViewedWorldCountry'),
+		draftNetjournalContent: Alpine.$persist('# Entry').as('CMBRnetDraftNetjournalContent'),
+		draftNetnoteContent: Alpine.$persist('# Entry').as('CMBRnetDraftNetnoteContent'),
+
+		init() {
+			document.body.dataset.theme = this.theme;
+			document.body.lang = this.language;
+			console.groupCollapsed('|=====| CMBR SETTINGS |=====[ INIT ]=========]>');
+			console.log('Loaded Theme: ' + this.theme);
+			console.log('Loaded Language: ' + this.language);
+			console.log('Loaded User: ' + this.userName);
+			console.log('Loaded User ID: ' + this.userId);
+			console.log('Authentication Status: ' + this.userAuthenticated);
+			console.groupEnd(']=====[ INIT ]=====| CMBR SETTINGS <[=====|');
+		},
+		setUserName(choice) {
+			this.userName = choice;
+			Alpine.$persist(choice).as('CMBRnetUserName');
+		},
+		setUserId(choice) {
+			this.userId = choice;
+			Alpine.$persist(choice).as('CMBRnetUserId');
+		},
+		setUserAuthenticated(choice) {
+			this.userAuthenticated = choice;
+			Alpine.$persist(choice).as('CMBRnetUserAuthenticated');
 		},
 		logout() {
-			this.id = null;
-			this.name = null;
-			this.isAuthenticated = false;
+			this.userName = null;
+			Alpine.$persist(null).as('CMBRnetUserName');
+			this.userId = 0;
+			Alpine.$persist(0).as('CMBRnetUserId');
+			this.userAuthenticated = false;
+			Alpine.$persist(false).as('CMBRnetUserAuthenticated');
+			this.draftNetjournalContent = '# Entry';
+			Alpine.$persist('# Entry').as('CMBRnetDraftNetjournalContent');
+			this.draftNetnoteContent = '# Entry';
+			Alpine.$persist('# Entry').as('CMBRnetDraftNetnoteContent');
 		},
+		setTheme(choice) {
+			console.log('Changing theme: ' + this.theme + ' → ' + choice);
+			Alpine.$persist(choice).as('CMBRnetTheme');
+			this.theme = choice;
+			document.body.dataset.theme = this.theme;
+		},
+		setLanguage(choice) {
+			console.log('Changing language: ' + this.language + ' → ' + choice);
+			Alpine.$persist(choice).as('CMBRnetLanguage');
+			this.language = choice;
+			document.body.lang = this.language;
+		},
+		setLastPlayingVideo(choice) {
+			console.log('Last Played Video Saved');
+			Alpine.$persist(choice).as('CMBRnetLastPlayingVideo');
+			this.lastPlayingVideo = choice;
+		},
+		setLastPlayingVideoTimestamp(choice) {
+			Alpine.$persist(choice).as('CMBRnetLastPlayingVideoTimestamp');
+			this.lastPlayingVideoTimestamp = choice;
+		},
+		setLastPlayingTune(choice) {
+			console.log('Last Played Tune Saved');
+			Alpine.$persist(choice).as('CMBRnetLastPlayingTune');
+			this.lastPlayingTune = choice;
+		},
+		setLastViewedNetjournal(choice) {
+			console.log('Last Viewed Netjournal saved');
+			Alpine.$persist(choice).as('CMBRnetLastViewedNetjournal');
+			this.lastViewedNetjournal = choice;
+		},
+		setLastViewedNetnote(choice) {
+			console.log('Last Viewed Netjournal saved');
+			Alpine.$persist(choice).as('CMBRnetLastViewedNetnote');
+			this.lastViewedNetnote = choice;
+		},
+		setLastViewedTypesheet(choice) {
+			console.log('Last Viewed Typesheet saved');
+			Alpine.$persist(choice).as('CMBRnetLastViewedTypesheet');
+			this.lastViewNetTypesheet = choice;
+		},
+		setLastViewedOverworld(choice) {
+			Alpine.$persist(choice).as('CMBRnetLastViewedOverworld');
+			this.lastViewedOverworld = choice;
+		},
+		setLastViewedCoordinates([coords]) {
+			Alpine.$persist(coords).as('CMBRnetLastViewedCoordinates');
+			this.lastViewedCoordinates = coords;
+		},
+		setLastViewedUSstate(choice) {
+			Alpine.$persist(choice).as('CMBRnetLastViewedUSstate'),
+				this.lastViewedUSstate = choice;
+		},
+		setLastViewedWorldCountry(choice) {
+			Alpine.$persist(choice).as('CMBRnetLastViewedWorldCountry');
+			this.lastViewedWorldCountry = choice;
+		},
+		setDraftNetjournalContent(choice) {
+			console.log('Netjournal Content Body Saved.');
+			Alpine.$persist(choice).as('CMBRnetDraftNetjournalContent');
+			this.draftNetjournalContent = choice;
+		},
+		setDraftNetnoteContent(choice) {
+			console.log('Netjournal Content Body Saved.');
+			Alpine.$persist(choice).as('CMBRnetDraftNetnoteContent');
+			this.draftNetnoteContent = choice;
+		}
 	});
 });
 
+
 document.addEventListener('alpine:init', () => {
-	Alpine.store('theme', {
-		init() {
-			document.body.dataset.theme;
+
+	Alpine.store('navStore', {
+		on: false,
+		toggle() {
+			this.on = !this.on;
 		},
-		theme: 'legacy',
-		setTheme(theme) {
-			on: false,
-				this.theme = theme;
-		},
-	})
-});
-document.addEventListener('alpine:init', () => {
-	Alpine.store('language', 'en');
-});
-document.addEventListener('alpine:init', () => {
-	Alpine.store('cmbr_recent_tube_video', 'https://www.youtube.com/watch?v=0UvA7zvwsmg');
-});
-document.addEventListener('alpine:init', () => {
-	Alpine.store('cmbr_notes_draft', {
-		title: '',
-		location: 'NC',
-		audio: 'https://www.youtube.com/watch?v=0UvA7zvwsmg',
-		photos: '',
-		tags: '',
-		content: '',
-		savedAt: null
-	})
-}),
-
-	// 	Alpine.store('settings', {
-	// 		currentUser:
-	// 			Alpine.$persist({
-	// 				name: 'admin',
-	// 				id: 1,
-	// 				isAuthenticated: false,
-	// 			}).as('CMBRnetSiteUser'),
-	// 		theme: Alpine.$persist('legacy').as('CMBRnetSiteTheme'),
-	// 		language: Alpine.$persist('en').as('CMBRnetSiteLanguage'),
-	// 		cmbr_recent_tube_video: Alpine.$persist('https://www.youtube.com/watch?v=0UvA7zvwsmg').as('CMBRnetTubeVideo'),
-	// 		cmbr_notes_draft:
-	// 			Alpine.$persist({
-	// 				title: '',
-	// 				location: 'NC',
-	// 				audio: 'https://www.youtube.com/watch?v=0UvA7zvwsmg',
-	// 				photos: '',
-	// 				tags: '',
-	// 				content: '',
-	// 				savedAt: null
-	// 			}).as('CMBRnetNotesDraft'),
-	// 		login(userData) {
-	// 			this.id = userData.id;
-	// 			this.name = userData.name;
-	// 			this.isAuthenticated = true;
-	// 		},
-	// 		logout() {
-	// 			this.id = null;
-	// 			this.name = null;
-	// 			this.isAuthenticated = false;
-	// 		},
-	// 		setTheme(theme) {
-	// 			this.theme = theme;
-	// 		},
-	// 	});
-	// });
-
-	document.addEventListener('alpine:init', () => {
-
-		Alpine.store('navStore', {
-			on: false,
-			toggle() {
-				this.on = !this.on;
-			},
-		});
 	});
+});
 // * |==========|==========|==========|> end of Alpine Store
 
 
@@ -624,49 +652,6 @@ marked.use({ extensions: [cmbrThematicBreak, descriptionList, description], walk
  */
 const CMBRutil = {
 
-	resetUserState: function () {
-		Alpine.store('settings').user = null;
-		Alpine.store('settings').theme = 'legacy';
-		Alpine.store('settings').language = 'en';
-	},
-	mainView: 'Home',
-	user: null,
-	identified: false,
-
-	/**
-	 * 
-	 * @description Checks if a user is currently identified and returns a boolean
-	 * @returns 
-	 */
-	getUser: function () {
-		return this.user !== null;
-	},
-	setUser: function (user) {
-		this.user = user || null;
-		this.identified = this.user !== null;
-		return this.user;
-	},
-	autograph: function () {
-		return this.user ? this.user.name : null;
-	},
-	loadUser: async function () {
-		try {
-			const response = await fetch('/api/auth/reactivate', {
-				credentials: 'same-origin',
-				headers: { Accept: 'application/json' }
-			});
-
-			if (!response.ok) {
-				return this.setUser(null);
-			}
-
-			const data = await response.json();
-			return this.setUser(data.user);
-		} catch (error) {
-			console.error('Unable to load authenticated user:', error);
-			return this.setUser(null);
-		}
-	},
 	interval: null,
 	killInterval: function (timer) {
 		clearInterval(timer);

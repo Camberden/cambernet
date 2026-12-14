@@ -3,21 +3,47 @@
 
 <head>
 	<meta charset="UTF-8" name="viewport" content="width=device-width, initial-scale=1.0">
-	<link rel="shortcut icon" href="../images/cmbr-sig.svg">
+	<meta name="referrer" content="no-referrer" />
+	<link rel="shortcut icon" href="/images/cmbr-sig.svg">
 	<link rel="stylesheet" type="text/css" href="/styles.css" media="screen" />
-	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.0/main.min.css">
-	<link rel="stylesheet" href="https://cdn.jsdelivr.net/simplemde/1.11/simplemde.min.css">
+	<link rel="stylesheet" type="text/css" href="workspace.css" media="screen" />
+	<!-- $ Leaflet JS $ -->
+	<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+		integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+	<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+		integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+	<!-- $ Leaflet JS $ -->
+	<!-- ! HTMX & Miscellaneous: Popper JS, Tippy JS, Smoothscroll JS, Splide JS ! -->
+	<script src="https://cdn.jsdelivr.net/npm/htmx.org@4.0.2/dist/htmx.min.js"
+		integrity="sha384-6NzMyCdh08UZ4b4M17SJJKQLdDijx4z2IqqKLKD0Q/PzCFQLpFuk3konY0WgqbTy"
+		crossorigin="anonymous"></script>
 	<script src="https://unpkg.com/@popperjs/core@2"></script>
 	<script src="https://unpkg.com/tippy.js@6"></script>
+	<script src="https://unpkg.com/smoothscroll-polyfill@0.4.4/dist/smoothscroll.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.0.7/dist/js/splide.min.js"></script>
+	<!-- ! HTMX & Miscellaneous: Popper JS, Tippy JS, Smoothscroll JS, Splide JS ! -->
+	<!-- ^ Alpine JS ^ -->
+	<script src="https://unpkg.com/@alpinejs/ui@3.x.x/dist/cdn.min.js"></script>
+	<script src="https://unpkg.com/alpinejs-fetch@latest/dist/api.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/@alpinejs/persist@3.14.8/dist/cdn.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/@alpinejs/resize@3.x.x/dist/cdn.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/@imacrayon/alpine-ajax@0.12.6/dist/cdn.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/@alpinejs/focus@3.x.x/dist/cdn.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.x.x/dist/cdn.min.js"></script>
+	<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+	<!-- ^ Alpine JS ^ -->
+	<!-- % Markdown Related: FullCalendar JS, SimpleMDE JS, Marked JS, DOM Purify JS % -->
+	<link rel="stylesheet" href="/node_modules/fullcalendar/skeleton.css">
+	<link rel="stylesheet" href="/node_modules/fullcalendar/themes/monarch/theme.css">
+	<link rel="stylesheet" href="/node_modules/fullcalendar/themes/monarch/palettes/purple.css">
+	<script src="/node_modules/fullcalendar/all/global.js"></script>
+	<script src="/node_modules/fullcalendar/themes/monarch/global.js"></script>
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/simplemde/1.11/simplemde.min.css">
 	<script src="https://cdn.jsdelivr.net/simplemde/1.11/simplemde.min.js"></script>
-	<script defer src="https://cdn.jsdelivr.net/npm/@imacrayon/alpine-ajax@0.12.6/dist/cdn.min.js"></script>
-	<script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.x.x/dist/cdn.min.js"></script>
-	<script defer src="https://unpkg.com/alpinejs-fetch@latest/dist/api.min.js"></script>
-	<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
-	<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.20/index.global.min.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/dompurify@3.4/dist/purify.min.js"></script>
+	<!-- % Markdown Related: FullCalendar JS, SimpleMDE JS, Marked JS, DOM Purify JS % -->
 	<script src="/cmbr.js"></script>
-	<script src="/htmx.js"></script>
 	<title>Dusty Depot</title>
 </head>
 

@@ -3,7 +3,7 @@ const app = express();
 require('dotenv').config();
 const path = require('path');
 const url = require('url');
-app.use(express.urlencoded({ extended: true }));
+app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
 const cookieParser = require('cookie-parser');
 app.use(cookieParser(process.env.JWT_SECRET));
@@ -32,7 +32,7 @@ app.use('/api/blog', require('./routes/blog'));
 app.use('/api/notes', require('./routes/notes'));
 app.use('/api/todos', require('./routes/todos'));
 
-app.use(express.static(path.join(__dirname, '/'), { index: ['index.html'], extensions: ['html'] }));
+app.use(express.static(path.join(__dirname, '/'), { index: 'index.html', extensions: ['html', ''] }));
 app.get('*', (req, res) => {
 	res.sendFile(path.join(__dirname, '404.html'));
 });

@@ -115,6 +115,7 @@ router.post('/register', async (req, res) => {
 		console.log("User registered successfully");
 		// res.status(201).json({ message: 'User registered successfully' });
 		// return res.redirect(returnTo);
+		console.log('Log before Registration Response Header');
 		return res.send({
 			message: 'User Registered Successfully!',
 			details: newUser,
@@ -129,19 +130,22 @@ router.post('/register', async (req, res) => {
 		return res.status(500).json({ error: 'Registration failed', details: err.message });
 	}
 });
-router.post('/login', async (req, res) => {
+router.post('/login', async (req, res, next) => {
+	let connection;
 	try {
 		console.log("AT LOGIN TRY CATCH");
 		const { currentUsername, currentPassword } = req.body;
-		const returnTo = getSafeReturnTo(req);
+		// const returnTo = getSafeReturnTo(req);
+
 		console.log("Awaiting user query");
+		connection = await pool.getConnection();
 
 		if (!currentUsername || !currentPassword) {
 			return res.status(400).json({ error: 'Username and password are required' });
 		}
 		console.log("Users being queried...");
 		// Find user as users array
-		const [users] = await pool.execute(
+		const [users] = await connection.execute(
 			'SELECT id, username, password_hash FROM users WHERE username = ?',
 			[currentUsername]
 		);
@@ -163,17 +167,25 @@ router.post('/login', async (req, res) => {
 
 		const token = generateToken({ id: selectedUser.id, username: selectedUser.username });
 		console.log("TOKEN GENERATED");
-
+		connection.release();
 		if (!token) {
 			console.log('token: undefined');
 			return res.status(500).json({ error: 'Invalid token generated.' });
 		} else {
 			const user = verifyToken(token);
 			req.user = user;
+			console.log('Login Response Token Setting...');
 			res.cookie('jwt_token', token, {
 				...COOKIE_OPTIONS
 			});
-			return res.redirect(returnTo);
+			// return res.redirect(returnTo);
+			console.log('Log before Login Response Header');
+			// return res.send({
+			// 	message: 'User Logged in Successfully!',
+			// 	details: user,
+			// 	location: '/'
+			// });
+			next();
 		}
 	} catch (err) {
 		console.error('Login error:', err);
@@ -187,9 +199,9 @@ router.get('/reactivate', cookieJwtAuth, (req, res) => {
 	if (!req.user?.payload) {
 		return res.status(404).json({
 			error: 'User Not Found on Reactivation',
-			user: null
+			user: { id: 0, name: null, isAuthenticated: false }
 		});
-	}
+	};
 	const user = {
 		id: req.user.payload.id,
 		name: req.user.payload.username,

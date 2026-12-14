@@ -1,22 +1,21 @@
-<div style="border: 0.2rem ridge transparent; width: 12rem;" x-data="{ user: null, loading: true }"
-	x-init="user = await CMBRutil.loadUser(); loading = true">
-	<template x-if="loading">
-		<samp class="rarr" @load.delay.2000ms="CMBRutil.autograph() === null ? loading = true : user = null">Checking
-			session...</samp>
-	</template>
-	<template x-if="loading && Alpine.store('settings').currentUser.name === null">
-		<samp class="rarr"
-			@load.delay.2000ms="CMBRutil.autograph() === null ? loading = false; user = null : loading = false;"></samp>
-	</template>
-	<template x-if="!loading && user === null">
-		<div class="rarr">Hello, <u x-text="'Anonymous'"></u><span x-text="'!'"></span></div>
-	</template>
-	<template x-if="!loading && user">
-		<div class="rarr">Welcome, <u x-text="user.name; $nextTick(() => { Alpine.store('settings').login(user) });">
-			</u>
-			<span x-text="'!'">
-			</span>
-		</div>
-		<i class="nusr" x-text="'Account'"></i><span class="nmro" x-text="user.id"></span>
-	</template>
+<div style="border: 0.2rem ridge transparent; width: 12rem;" x-data="{ user: {} }"
+	x-init="user = await $get('/api/auth/reactivate')">
+
+	<!-- <div @load.delay.2500>
+		<template x-if="userData === null">
+			<div class="rarr">Hello, <u x-text="'Anonymous'"></u><span x-text="'!'"></span></div>
+		</template>
+	</div> -->
+	<div>
+		<template x-for="(item, index) in user" :key="index">
+			<div @load.delay.1000ms class="rarr">
+				<!-- <ins x-html="index.id"></ins> -->
+				<ins x-html="item.name, $nextTick(() => { Alpine.store('settings').setUserName($el.innerText) })"></ins>
+				<ins x-html="item.id, $nextTick(() => { Alpine.store('settings').setUserId($el.innerText) })"></ins>
+				<ins
+					x-html="item.isAuthenticated, $nextTick(() => { Alpine.store('settings').setUserAuthenticated($el.innerText) })"></ins>
+
+			</div>
+		</template>
+	</div>
 </div>

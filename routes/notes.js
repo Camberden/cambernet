@@ -166,13 +166,13 @@ router.put('/update/:id', cookieJwtAuth, async (req, res) => {
     console.log('Notes API: router.PUT(`/update/:id`)');
     console.log('|========================> PUTTING PUDDING!');
     const id = Number.parseInt(req.params.id);
-    const user_id = req.user?.payload?.id;
+    const userId = req.user?.payload?.id;
     if (!Number.isInteger(id) || id < 1) {
         return res.status(400).json({ error: 'Invalid Note ID' });
     }
     console.log('|========================> PUTTING PUDDING!');
 
-    if (!user_id) {
+    if (!userId) {
         return res.status(401).json({ error: 'Unauthorized' });
     }
     console.log('|========================> PUTTING PUDDING!');
