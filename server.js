@@ -3,7 +3,7 @@ const app = express();
 require('dotenv').config();
 const path = require('path');
 const url = require('url');
-app.use(express.urlencoded({ extended: false }));
+app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 const cookieParser = require('cookie-parser');
 app.use(cookieParser(process.env.JWT_SECRET));
@@ -12,9 +12,15 @@ app.get('/', (req, res, next) => {
 	next();
 });
 
+
 app.use('/', (req, res, next) => {
 	if (req.path.includes('/api')) {
 		console.log(`${new Date().toLocaleString()} - ${req.method} ${req.path}`);
+		if (req.user) {
+			console.log("Hello, " + req.user.name);
+		} else {
+			console.log("No User.")
+		}
 	}
 	res.setHeader(
 		'Content-Security-Policy',
@@ -33,6 +39,14 @@ app.use('/api/notes', require('./routes/notes'));
 app.use('/api/todos', require('./routes/todos'));
 
 app.use(express.static(path.join(__dirname, '/'), { index: 'index.html', extensions: ['html', ''] }));
+app.get('/cloudspace', (req, res) => {
+	console.log('Cloudspace!');
+	res.sendFile(path.join(__dirname, 'cloudspace', 'index.html'));
+});
+app.get('/blog', (req, res) => {
+	console.log('Netjournal!');
+	res.sendFile(path.join(__dirname, 'blog', 'index.html'));
+});
 app.get('*', (req, res) => {
 	res.sendFile(path.join(__dirname, '404.html'));
 });

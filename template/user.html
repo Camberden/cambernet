@@ -1,20 +1,14 @@
 <div style="border: 0.2rem ridge transparent; width: 12rem;" x-data="{ user: {} }"
-	x-init="user = await $get('/api/auth/reactivate')">
+	x-init="user = await $get('/api/auth/login')">
 
-	<!-- <div @load.delay.2500>
-		<template x-if="userData === null">
-			<div class="rarr">Hello, <u x-text="'Anonymous'"></u><span x-text="'!'"></span></div>
-		</template>
-	</div> -->
-	<div>
+	<div @load.delay.1000ms>
 		<template x-for="(item, index) in user" :key="index">
-			<div @load.delay.1000ms class="rarr">
+			<div class="rarr">
 				<!-- <ins x-html="index.id"></ins> -->
 				<ins x-html="item.name, $nextTick(() => { Alpine.store('settings').setUserName($el.innerText) })"></ins>
 				<ins x-html="item.id, $nextTick(() => { Alpine.store('settings').setUserId($el.innerText) })"></ins>
 				<ins
 					x-html="item.isAuthenticated, $nextTick(() => { Alpine.store('settings').setUserAuthenticated($el.innerText) })"></ins>
-
 			</div>
 		</template>
 	</div>

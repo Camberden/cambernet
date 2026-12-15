@@ -410,13 +410,12 @@
 						hx-swap="innerHTML">
 					</div>
 
-					<!-- % AuthAccess % -->
-					<div
-						style="box-sizing:border-box; border: 0.7rem solid transparent; max-height: min-content; width:12rem;">
-						<button type=" button" class="cmbr-button-chrispy"
-							x-text="Alpine.store('settings').userAuthenticated ? 'Logout' : 'Login'"
-							hx-get="../template/logout.html" hx-target="this" hx-trigger="@click"
-							hx-swap="outerHTML transition:true">
+					<!--! AuthAccess !-->
+					<div x-data="{authOpen: false}">
+						<button id="loginlogout" class="cmbr-button-chrispy"
+							style="width:150px; max-height: 80px; height: 40px;" cmbr-left @click="authOpen = true;"
+							hx-get="../template/exmodal.html" hx-trigger="load delay:2000ms" hx-target="this"
+							hx-swap="outerHTML">
 							<img width="100%" height="100%" src="../images/squares-fade.svg" alt="loading..."
 								cmbr-loading />
 						</button>
@@ -432,7 +431,7 @@
 					<div x-show="expanded" id="site-monitor" class="vt323 grid-col-1" style="box-sizing: border-box; border-right: 0.3rem ridge grey;
 						color: mediumturquoise;" x-cloak>
 						<div class="flex-table-r"><span x-text="'&hksearow;'"></div>
-						<div hx-post="/api/auth/version" hx-trigger="intersect delay:500ms" hx-target="this"
+						<!-- <div hx-post="/api/auth/version" hx-trigger="intersect delay:500ms" hx-target="this"
 							hx-swap="innerHTML">
 							<img width="100%" height="100%" src="../images/squares-fade.svg" alt="loading..."
 								cmbr-loading />
@@ -441,7 +440,7 @@
 							hx-swap="innerHTML">
 							<img width="100%" height="100%" src="../images/squares-fade.svg" alt="loading..."
 								cmbr-loading />
-						</div>
+						</div> -->
 
 						<div hx-get="../template/resizer" hx-trigger="intersect delay:1200ms" hx-target="this"
 							hx-swap="innerHTML">

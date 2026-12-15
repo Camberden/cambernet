@@ -132,8 +132,7 @@ document.addEventListener("alpine:init", () => {
 		tippy(el, { content: expression });
 	});
 
-
-	Alpine.directive('autograph', function (el, { autographTimeout }) {
+	Alpine.directive('autograph', async function (el, { autographTimeout }) {
 		setTimeout(() => {
 			console.groupCollapsed('|=====| CMBR X-Autograph |=====[ START ]=========]>');
 			console.time('X-Autograph Directive');
@@ -148,12 +147,12 @@ document.addEventListener("alpine:init", () => {
 				el.setAttribute('x-cloak', validity);
 			}
 			validity = Alpine.store('settings').userName ? true : false;
-			console.log({ 'X-Autograph: Authenticated AFTER 2500ms?': validity });
+			console.log({ 'X-Autograph: Authenticated AFTER 2000ms?': validity });
 			console.info({ 'X-Autograph User': Alpine.store('settings').userName });
 			console.groupEnd(']=====[ END ]=====| CMBR X-Autograph <[=====|');
 			el.innerHTML = Alpine.store('settings').userAuthenticated ? Alpine.store('settings').userName : "Anonymous";
 			clearTimeout(autographTimeout);
-		}, 3000);
+		}, 2000);
 		el.setAttribute('style', 'opacity: 0.5');
 	});
 

@@ -4,7 +4,8 @@
 	modalSubmit: false,
  }">
 	<span @click="openModal = true">
-		<button class="cmbr-button-chrispy" style="width:150px; max-height: 80px; height: 40px;" cmbr-left>
+		<button class="cmbr-button-chrispy" style="width:150px; max-height: 80px; height: 40px;" cmbr-left
+			x-text="Alpine.store('settings').userAuthenticated ? 'Logout' : 'Login'">
 			***</button></span>
 
 	<!-- $ Modal $ -->
@@ -19,38 +20,39 @@
 		<!-- $ Panel $ -->
 		<div x-show="openModal" x-transition @click="openModal = false"
 			style="position: relative; min-height: auto; max-width: fit-content; padding:4rem;">
-
 			<!-- $ Field $ -->
 			<div class="modal-field" @click.stop x-trap.noscroll.inert="openModal">
 				<!-- ! Auth True ! -->
-				<div x-data="{}">
-					<template x-if=" Alpine.store('settings').userAuthenticated===true">
-						<h2 :id="$id('modal-title')" class="marker-green">Confirm Logout?</h2>
-						<!-- <hr class=" hr-cmbr-dark-gradient">
-						<hr class="hr-groove-top"> -->
+				<div x-show="Alpine.store('settings').userAuthenticated">
+					<h2 :id="$id('modal-title')" class="marker-green">Confirm Logout?</h2>
+					<hr class=" hr-cmbr-dark-gradient">
+					<hr class="hr-groove-top">
 
-						<div hx-get="../template/logout.html" hx-target="this" hx-trigger="load" hx-swap="outerHTML"
-							x-text="'Logout'">
-						</div>
-					</template>
+					<div hx-get="../template/logout.html" hx-target="this" hx-trigger="load" hx-swap="outerHTML"
+						x-text="'Logout'">
+					</div>
 				</div>
 				<!-- ! Auth False ! -->
-				<div x-data="{}">
-					<template x-if="Alpine.store('settings').userAuthenticated === false">
-						<div>
-							<h2 :id="$id('modal-title')" class="marker-green">Login</h2>
-							<div hx-get="/template/login.html" hx-target="this" hx-trigger="load" hx-swap="outerHTML"
-								x-text="'Login'">
-							</div>
+				<div x-show="!Alpine.store('settings').userAuthenticated">
+					<div>
+						<h2 :id="$id('modal-title')" class="marker-green">Login</h2>
+						<hr class=" hr-cmbr-dark-gradient">
+						<hr class="hr-groove-top">
+
+						<div hx-get="/template/login.html" hx-target="this" hx-trigger="load" hx-swap="outerHTML"
+							x-text="'Login'">
 						</div>
-					</template>
+					</div>
 				</div>
-				<!-- <div x-show="modalSubmit" @keydown.escape="modalSubmit = false; openModal = false">
+				<div x-show="modalSubmit" @keydown.escape="modalSubmit = false; openModal = false">
+					<!-- ? Triggers the Login GET Request ?-->
+					<div hx-get="/template/user.html" hx-trigger="revealed" hx-target="this" hx-swap="afterbegin">
 						<button class="cmbr-button-chrispy" type="button"
 							@click="modalSubmit = false; openModal = false" x-text="'Exit'" cmbr-i></button>
-					</div> -->
+					</div>
+					<!-- ? Triggers the Login GET Request ?-->
+				</div>
 			</div>
 		</div>
 	</div>
-</div>
 </div>

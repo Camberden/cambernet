@@ -130,7 +130,8 @@ router.post('/register', async (req, res) => {
 		return res.status(500).json({ error: 'Registration failed', details: err.message });
 	}
 });
-router.post('/login', async (req, res, next) => {
+
+router.post('/login', async (req, res) => {
 	let connection;
 	try {
 		console.log("AT LOGIN TRY CATCH");
@@ -180,12 +181,12 @@ router.post('/login', async (req, res, next) => {
 			});
 			// return res.redirect(returnTo);
 			console.log('Log before Login Response Header');
-			// return res.send({
-			// 	message: 'User Logged in Successfully!',
-			// 	details: user,
-			// 	location: '/'
-			// });
-			next();
+			return res.send({
+				message: 'User Logged in Successfully!',
+				user: { id: user.payload.id, name: user.payload.username, isAuthenticated: true },
+				location: '/'
+			});
+
 		}
 	} catch (err) {
 		console.error('Login error:', err);
@@ -193,28 +194,58 @@ router.post('/login', async (req, res, next) => {
 		return res.status(500).json({ error: 'Login failed', details: err.message });
 	}
 });
-// ! REACTIVATE ! //
-router.get('/reactivate', cookieJwtAuth, (req, res) => {
-	console.log('[=== | BEGIN REACTIVATION |===>');
-	if (!req.user?.payload) {
-		return res.status(404).json({
-			error: 'User Not Found on Reactivation',
-			user: { id: 0, name: null, isAuthenticated: false }
-		});
-	};
-	const user = {
-		id: req.user.payload.id,
-		name: req.user.payload.username,
-		isAuthenticated: true
-	};
 
-	console.log(`User reactivated: ${user.name} (${user.id})`);
-	console.log('|===> | END REACTIVATION |===]');
-	// % IDENTITY VARIABLE IS RETURNED TO CLIENT % //
-	return res.json({
-		user
-	});
-}); // ! [=== | END REACTIVATE |===> ! //
+// router.get('/login', async (req, res) => {
+// 	console.log('[=== | BEGIN LOGIN GET |===>');
+// 	try {
+
+// 		if (!req.user) {
+// 			console.log('[=== | NO REQ dot USER |===>');
+// 			const user = { id: 0, name: null, isAuthenticated: false }
+// 			return res.status(204).json({
+// 				message: 'User Not Found on Login GET',
+// 				user
+// 			});
+// 		};
+// 		const user = { id: req.user?.payload?.id, name: req.user?.payload?.name, isAuthenticated: true }
+// 		console.log("User logged in.");
+// 		console.log('|===> | END LOGIN GET |===]');
+// 		return res.send({
+// 			user
+// 		});
+// 	} catch (error) {
+// 		console.error('ReferenceError:', error);
+// 	}
+// });
+
+router.get('/login', cookieJwtAuth, (req, res) => {
+	console.log('[=== | BEGIN GET LOGIN |===>');
+	try {
+		console.log('|===| Trying to GET... |===>');
+
+		if (!req.user) {
+			console.log('|===> | NO REQ dot USER |===]');
+			return res.status(204).json({
+				error: 'User Not Found on Reactivation',
+				user: { id: 0, name: null, isAuthenticated: false }
+			});
+		};
+		const user = {
+			id: req.user.id,
+			name: req.user.username,
+			isAuthenticated: true
+		};
+
+		console.log(`User reactivated: ${user.name} (${user.id})`);
+		console.log('|===> | REQ dot USER @ Login GET |===]');
+		return res.json({
+			user
+		});
+	} catch (error) {
+		console.error('ReferenceError:', error);
+	}
+});
+
 
 router.get('/logout', (req, res) => {
 	console.log("Logging out user...");

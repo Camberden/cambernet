@@ -287,9 +287,9 @@
 				<span class="flex-table-col-body" x-ref="modUpdateNoteContents"></span>
 			</div>
 			<!-- % PUTTING % PUDDING % |==========|-->
-			<form id="update-notes-form" class="flex-table-header button-grid-row" :hx-put="noteSelection > 0
-				? `/api/notes/update/${singleNoteId}`
-				: null" hx-trigger="submit" hx-target="#blog-post-body" hx-swap="innerHTML">
+			<form id="update-notes-form" class="flex-table-header button-grid-row"
+				:hx-put="'/api/notes/update/' + noteSelection" hx-trigger="submit" hx-target="#blog-post-body"
+				hx-swap="innerHTML" x-effect="htmx.process($el)">
 				<!-- $ x-init="$nextTick(() => htmx.process($el), alert('alert from HX-PUT'))" -->
 				<div>
 					<label for="updateNoteTitle" x-text="'Title'"></label><br>
@@ -350,6 +350,25 @@
 
 				</div>
 			</form>
+			<!-- <form id="update-td-form" class="cmbr-flexfixed" :hx-put="'/api/todos/' + selectedTodoId"
+				hx-trigger="submit" hx-target="#alter-todos" hx-swap="innerHTML" x-effect="htmx.process($el)">
+				<h2 class="marker-green">Update Todopost</h2>
+				<hr class=" hr-cmbr-dark-gradient">
+				<hr class="hr-groove-top">
+				<div class="grid-col-1-3-1">
+					<label for="updateTdInfo" x-text="'Update'"></label>
+					<input type="text" id="updateTdInfo" name="updateTdInfo" placeholder="" required
+						x-effect="$el.setAttribute('placeholder', selectedTodoInfo); htmx.process($el)">
+					<wbr>
+				</div>
+				<hr class="hr-groove-bottom">
+				<hr class="hr-cmbr-dark-gradient">
+				<div class="grid-col-1-3-1">
+					<wbr>
+					<button type="submit" x-text="'Update Td'" @click="$store.site.reroute();" cmbr-i></button>
+					<wbr>
+				</div>
+			</form> -->
 
 		</div>
 
