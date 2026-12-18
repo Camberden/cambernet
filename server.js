@@ -16,11 +16,6 @@ app.get('/', (req, res, next) => {
 app.use('/', (req, res, next) => {
 	if (req.path.includes('/api')) {
 		console.log(`${new Date().toLocaleString()} - ${req.method} ${req.path}`);
-		if (req.user) {
-			console.log("Hello, " + req.user.name);
-		} else {
-			console.log("No User.")
-		}
 	}
 	res.setHeader(
 		'Content-Security-Policy',

@@ -1,0 +1,138 @@
+<div id="authLoginLogout" x-data="{ 
+	openModal: false,
+ }">
+
+	<!-- $ Button / Access $ -->
+	<span @click="openModal = true" x-cloak>
+		<button class="cmbr-button-chrispy" style="width:150px; max-height: 80px; height: 40px;" cmbr-left
+			x-html="Alpine.store('settings').isAuthenticated ? 'Logout' : 'Login'">
+		</button></span>
+	<!-- $ Modal $ -->
+	<div x-show="openModal" @keydown.escape.prevent.stop="openModal = true" role="dialog" aria-modal="true"
+		x-id="['modal-title']" :aria-labelledby="$id('modal-title')" class="modal">
+		<!-- $ Overlay $ -->
+		<div x-show="openModal" x-transition.opacity
+			style="position:fixed; inset: 0; background-color: var(--cmbr-blass);">
+		</div>
+		<!-- $ Panel $ -->
+		<div x-show="openModal" x-transition @click="openModal = false"
+			style="position: relative; min-height: auto; max-width: fit-content; padding:4rem;" x-data>
+			<!-- $ Field $ -->
+			<div class="modal-field " @click.stop x-trap.noscroll.inert="openModal" x-transition>
+
+				<div id="login-handler" x-data="{
+					postedUser: {},
+					postValue: {},
+					postedUserShow: false,
+					posting: false,
+					togglePosting(){
+						this.posting = ! this.posting;
+					},
+					postedUserShowToggle(){
+						this.postedUserShow = ! this.postedUserShow;
+					},
+					postedUserGet: async function(){
+						return await $get('/api/auth/login');
+					},
+					postedUserGetOut: async function(){
+						return await $get('/api/auth/logout');
+					},
+					clearAuth: function() {
+						setTimeout(() => {
+							// alert('@POSTdisplayTimeout');
+							this.postedUserShowToggle();
+							this.togglePosting();
+							openModal = false;
+							clearTimeout();
+						}, 1500);
+					},
+					preClearAuth: function() {
+						this.togglePosting();
+						setTimeout(() => {
+							// alert('@PREdisplayTimeout');
+							this.postedUser = this.postedUserGet();
+							this.clearAuth();
+							clearTimeout();
+						}, 1500);
+					},
+					init() {
+						this.postedUser = this.postedUserGet();
+						this.postedUserShow = false;
+						this.posting = this.posting;
+					}
+					}" x-init="$watch('postedUserShow', value => console.log('Posted Shown: ' + value))"
+					@exiting.window="preClearAuth()">
+
+					<h3 id="exit-auth" class="lora-bold" x-show="postedUserShow"
+						@exiting.window="$el.innerHTML = $event.detail.message" x-transition></h3>
+					<hr x-show="postedUserShow" class="hr-groove-top">
+					<div x-show="postedUserShow === true" x-transition>
+						<template x-for="item in postedUser" :key="index">
+							<dl>
+								<dt x-text="'User'"></dt>
+								<dd class="rarr" x-html="item.name"
+									x-effect="Alpine.store('settings').name = item.name; console.log(item.name);">
+								</dd>
+								<dt x-text="'Account'"></dt>
+								<dd class="nmro" x-html="item.id"
+									x-effect="Alpine.store('settings').id = item.id; console.log(item.id);">
+								</dd>
+								<dt x-text="'Status'"
+									x-effect="Alpine.store('settings').isAuthenticated = item.isAuthenticated; console.log(item.isAuthenticated);">
+								</dt>
+								<dd class="rarr" x-text="item.isAuthenticated">
+								</dd>
+							</dl>
+						</template>
+					</div>
+					<!-- $nextTick(()=> { console.table({'POSTED USER': postedUser},{'Showing...': postedUserShow}) });"> -->
+
+					<div x-show="Alpine.store('settings').isAuthenticated === true && posting === false" x-transition
+						x-cloak>
+						<h2 class="lora-bold">Confirm Logout?</h2>
+						<hr class="hr-groove-top">
+						<form id="logoutForm" class="grid-col-1-1 modal-form">
+							<button hx-post="/api/auth/logout" hx-trigger="click" hx-target="#exit-auth" hx-swap="none"
+								class="cmbr-button-chrispy"
+								@click.prevent.stop=" $dispatch('exiting', { message: 'Logging out.' }); postedUserShowToggle();"
+								cmbr-i>Logout</button>
+							<button class="cmbr-button-chrispy" type="button" @click="openModal = false" cmbr-i>
+								Cancel
+							</button>
+						</form>
+
+					</div>
+					<div x-show="Alpine.store('settings').isAuthenticated === false && posting === false" x-transition
+						x-cloak>
+						<h2 id="modal-shelf-title" class="lora-bold">Confirm Login?</h2>
+						<hr class=" hr-groove-top">
+						<form id="loginForm" class="grid-col-1-1 modal-form">
+							<label for="currentUsername" x-text="'Username'"></label>
+							<input type="text" name="currentUsername" autocomplete="currentUsername" required
+								class="input-legacy">
+
+							<label for="currentPassword" x-text="'Password'"></label>
+							<input type="password" name="currentPassword" autocomplete="currentPassword" required
+								class="input-legacy">
+
+							<button hx-post="/api/auth/login" hx-trigger="click" hx-target="#exit-auth" hx-swap="none"
+								class="cmbr-button-chrispy"
+								@click.prevent.stop="$dispatch('exiting', { message: 'Logging in.' }); postedUserShowToggle(); "
+								cmbr-i>Login</button>
+							<!-- ^ -->
+							<button class=" cmbr-button-chrispy" type="button" @click="openModal = false" cmbr-i>
+								Cancel
+							</button>
+						</form>
+					</div>
+					<hr class="hr-groove-bottom" style="width: 30rem">
+
+
+				</div>
+
+				<!-- ^ -->
+
+			</div>
+		</div>
+	</div>
+</div>

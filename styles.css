@@ -2261,8 +2261,10 @@ MODALS
 	/* 15% from the top and centered */
 	/* border: 1px solid #888; */
 	position: relative;
-	background-color: black;
-	border: 0.5rem ridge black;
+	align-items: center;
+	justify-items: stretch;
+	background-color: var(--cmbr-blass);
+	border: 1rem inset royalblue;
 	padding: 2rem;
 	/* width: 80%; */
 	/* Could be more or less, depending on screen size */

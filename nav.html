@@ -255,13 +255,13 @@
 					<slot style="padding:0.3rem;" x-ref="navSlot4">
 						<span id="dark" class="data-theme-button"
 							:style="Alpine.store('settings').theme === 'dark' ? 'color:initial' : 'color:transparent'"
-							@click="Alpine.store('settings').setTheme('dark')">🌙</span>
+							@click="Alpine.store('settings').theme = $el.id">🌙</span>
 						<span id="light" class="data-theme-button"
 							:style="Alpine.store('settings').theme === 'light' ? 'color:initial' : 'color:transparent'"
-							@click="Alpine.store('settings').setTheme('light')">☀️</span>
+							@click="Alpine.store('settings').theme = 'light'">☀️</span>
 						<span id="legacy" class="data-theme-button"
 							:style="Alpine.store('settings').theme === 'legacy' ? 'color:initial' : 'color:transparent'"
-							@click="Alpine.store('settings').setTheme('legacy')">🪻</span>
+							@click="Alpine.store('settings').theme = 'legacy'">🪻</span>
 					</slot>
 					<div>
 						<b class="chrispy" style="background-image: var(--cmbr-legacy-gradient); font-size: 1.3rem;"
@@ -406,41 +406,38 @@
 						<hr class="hr-cmbr-legacy-gradient"><br>
 					</div>
 
-					<div hx-get="../template/user.html" hx-trigger="load delay:500ms" hx-target="this"
+					<div hx-get="../com/auth/usersheet" hx-trigger="load delay:500ms" hx-target="this"
 						hx-swap="innerHTML">
 					</div>
 
 					<!--! AuthAccess !-->
 					<div x-data="{authOpen: false}">
-						<button id="loginlogout" class="cmbr-button-chrispy"
+						<button id="nav-loginlogout" class="cmbr-button-chrispy"
 							style="width:150px; max-height: 80px; height: 40px;" cmbr-left @click="authOpen = true;"
-							hx-get="../template/exmodal.html" hx-trigger="load delay:2000ms" hx-target="this"
+							hx-get="../com/auth/portal" hx-trigger="load delay:2000ms" hx-target="this"
 							hx-swap="outerHTML">
 							<img width="100%" height="100%" src="../images/squares-fade.svg" alt="loading..."
 								cmbr-loading />
 						</button>
 					</div>
-					<hr class="hr-cmbr-legacy-gradient">
-
-					<!-- % Site Monitor % -->
 					<div>
 						<b class="chrispy" style="background-image: var(--cmbr-legacy-gradient); font-size: 1.3rem;"
 							x-text="'Site Monitor'"></b>
 						<hr class="hr-cmbr-legacy-gradient"><br>
 					</div>
 					<div x-show="expanded" id="site-monitor" class="vt323 grid-col-1" style="box-sizing: border-box; border-right: 0.3rem ridge grey;
-						color: mediumturquoise;" x-cloak>
+							color: mediumturquoise;" x-cloak>
 						<div class="flex-table-r"><span x-text="'&hksearow;'"></div>
 						<!-- <div hx-post="/api/auth/version" hx-trigger="intersect delay:500ms" hx-target="this"
-							hx-swap="innerHTML">
-							<img width="100%" height="100%" src="../images/squares-fade.svg" alt="loading..."
-								cmbr-loading />
-						</div>
-						<div hx-post="/api/auth/threads" hx-trigger="intersect delay:1000ms" hx-target="this"
-							hx-swap="innerHTML">
-							<img width="100%" height="100%" src="../images/squares-fade.svg" alt="loading..."
-								cmbr-loading />
-						</div> -->
+								hx-swap="innerHTML">
+								<img width="100%" height="100%" src="../images/squares-fade.svg" alt="loading..."
+									cmbr-loading />
+							</div>
+							<div hx-post="/api/auth/threads" hx-trigger="intersect delay:1000ms" hx-target="this"
+								hx-swap="innerHTML">
+								<img width="100%" height="100%" src="../images/squares-fade.svg" alt="loading..."
+									cmbr-loading />
+							</div> -->
 
 						<div hx-get="../template/resizer" hx-trigger="intersect delay:1200ms" hx-target="this"
 							hx-swap="innerHTML">
@@ -459,28 +456,25 @@
 					<div style="z-index: 0;" hx-get="../template/rainfall.html" hx-target="body"
 						hx-trigger="load delay:1000ms" hx-swap="afterbegin">
 					</div>
-
-					<!-- <div hx-get="../template/resizer" hx-trigger="load delay:1200ms" hx-target="body"
-						hx-swap="afterbegin"></div> -->
-
-
-					<slot x-ref="navSlot5" class="trigger-links" x-data="{}">
-					</slot>
 				</div>
-				<!-- |=====| ♪ |=====| -->
-			</div> <!-- $ End Nav 5 $ -->
-		</div>
 
-		<template x-if="!homeNav">
-			<div class="nav-hoist">
-				<hr class="hr-nav-pad">
-				<hr class="hr-cmbr-gradient" style="position: fixed; height: 1rem; z-index: 0;">
-				<hr class="hr-cmbr-gradient">
-				<hr id="nav-anchor" class="hr-groove-top z-index: 0;">
+				<slot x-ref="navSlot5" class="trigger-links" x-data="{}">
+				</slot>
 			</div>
-		</template>
+			<!-- |=====| ♪ |=====| -->
+		</div> <!-- $ End Nav 5 $ -->
+	</div><!-- % End Nav Sail % !-->
 
-	</div> <!-- % End Nav Sail % !-->
+	<template x-if="!homeNav">
+		<div class="nav-hoist">
+			<hr class="hr-nav-pad">
+			<hr class="hr-cmbr-gradient" style="position: fixed; height: 1rem; z-index: 0;">
+			<hr class="hr-cmbr-gradient">
+			<hr id="nav-anchor" class="hr-groove-top z-index: 0;">
+		</div>
+	</template>
+
+	<!-- </div>
 	<hr class="hr-push-up">
-	<hr class="hr-cmbr-legacy-gradient">
+	<hr class="hr-cmbr-legacy-gradient"> -->
 </div> <!-- & End Nav Handle & !-->

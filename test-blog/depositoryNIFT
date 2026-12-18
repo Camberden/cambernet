@@ -84,7 +84,7 @@
 	},
 	allNotesREFRESH: function() {
 		const allNotesLoad = setTimeout(() => {
-			return $get('/api/notes/all/' + CMBRutil.autograph());
+			return $get('/api/notes/all/' + Alpine.store('settings').name);
 			clearTimeout(allNotesLoad);
 		}, 10000);
 	},
@@ -95,7 +95,7 @@
 	
 
 
-	}" x-init="allNotes = await $get('/api/notes/all/' + CMBRutil.autograph())">
+	}" x-init="allNotes = await $get('/api/notes/all/' + Alpine.store('settings').name)">
 
 	<!-- % LEFT -->
 	<div id=" blog-post-listings" class="blog-item" @notify="routeNoteSelection(newSingleNote);">
@@ -111,7 +111,7 @@
 				x-transition:leave.duration.400ms x-transition:enter.scale.80 x-transition:leave.scale.90
 				x-transition.scale.origin.top>
 				<h1 class="lora-bold flexfixed-row" x-text="'CMBR Notes Despository'"></h1>
-				<samp class="flexfixed-row" x-text="'Welcome, ' + CMBRutil.autograph()"></samp>
+				<samp class="flexfixed-row" x-text="'Welcome, ' + Alpine.store('settings').name"></samp>
 				<i class="flexfixed-row" x-text="'Browse below &downarrow;'"></i>
 			</div>
 		</heading>
@@ -206,7 +206,7 @@
 		<div x-show="active===1" x-collapse x-cloak>
 			<form id="notes-form" class="flex-table-header button-grid-row" :hx-post="'/api/notes/'"
 				hx-target="#blog-post-body" hx-trigger="submit" hx-swap="innerHTML"
-				@submit.delay.2000ms="allNotes = await $get('/api/notes/all/' + CMBRutil.autograph())">
+				@submit.delay.2000ms="allNotes = await $get('/api/notes/all/' + Alpine.store('settings').name)">
 
 				<div>
 					<label for="newNoteTitle" x-text="'Title'"></label><br>
@@ -333,7 +333,7 @@
 					</ul>
 				</div>
 
-				<!-- value: '---\n\ntitle: '+ modNoteTitle + '\nlocation: '+ modNoteLocation +'\ntime: '+ modNoteCreatedAt +'\nauthor:'+ CMBRutil.autograph() +'\ntags: \['+ modNoteTags +'\] \naudio: \['+ modNoteAudio +'\] \nphotos: \['+ modNotePhotos +'\] \n\n---\n\n' + modNoteContent, -->
+				<!-- value: '---\n\ntitle: '+ modNoteTitle + '\nlocation: '+ modNoteLocation +'\ntime: '+ modNoteCreatedAt +'\nauthor:'+ Alpine.store('settings').name +'\ntags: \['+ modNoteTags +'\] \naudio: \['+ modNoteAudio +'\] \nphotos: \['+ modNotePhotos +'\] \n\n---\n\n' + modNoteContent, -->
 				<label for="updateNoteContent" x-text="'Content'"></label><br>
 				<textarea id="updateNoteContent" name="updateNoteContent" :value="singleNoteContent"
 					required></textarea>

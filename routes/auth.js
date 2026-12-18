@@ -30,7 +30,8 @@ const getSafeReturnTo = (req) => {
 	} catch (error) {
 		return '/';
 	}
-}; // % [=== | END IMPORTANT ROUTE RETURN HANDLER |===> % //
+};
+// % [=== | END IMPORTANT ROUTE RETURN HANDLER |===> % //
 
 // & PROCESS AND THREAD HANDLERS % //
 router.post('/version', async (req, res) => {
@@ -131,12 +132,11 @@ router.post('/register', async (req, res) => {
 	}
 });
 
-router.post('/login', async (req, res) => {
+router.post('/login', async (req, res,) => {
 	let connection;
 	try {
 		console.log("AT LOGIN TRY CATCH");
 		const { currentUsername, currentPassword } = req.body;
-		// const returnTo = getSafeReturnTo(req);
 
 		console.log("Awaiting user query");
 		connection = await pool.getConnection();
@@ -174,49 +174,29 @@ router.post('/login', async (req, res) => {
 			return res.status(500).json({ error: 'Invalid token generated.' });
 		} else {
 			const user = verifyToken(token);
-			req.user = user;
+			// req.user = { id: user.payload.id, name: user.payload.username, isAuthenticated: true }
+			const self = { id: user.payload.id, name: user.payload.username, isAuthenticated: true }
 			console.log('Login Response Token Setting...');
 			res.cookie('jwt_token', token, {
 				...COOKIE_OPTIONS
 			});
-			// return res.redirect(returnTo);
-			console.log('Log before Login Response Header');
-			return res.send({
+			console.log('Log before Login Response Header: Awaiting Success Message');
+			return res.status(200).send({
 				message: 'User Logged in Successfully!',
-				user: { id: user.payload.id, name: user.payload.username, isAuthenticated: true },
-				location: '/'
+				user
 			});
-
 		}
 	} catch (err) {
 		console.error('Login error:', err);
 		res.clearCookie('jwt_token', COOKIE_OPTIONS);
 		return res.status(500).json({ error: 'Login failed', details: err.message });
 	}
+	// return res.status(200).send({
+	// 	message: 'User Logged in Successfully!',
+	// 	user: { id: user.payload.id, name: user.payload.username, isAuthenticated: true },
+	// });
+	// next();
 });
-
-// router.get('/login', async (req, res) => {
-// 	console.log('[=== | BEGIN LOGIN GET |===>');
-// 	try {
-
-// 		if (!req.user) {
-// 			console.log('[=== | NO REQ dot USER |===>');
-// 			const user = { id: 0, name: null, isAuthenticated: false }
-// 			return res.status(204).json({
-// 				message: 'User Not Found on Login GET',
-// 				user
-// 			});
-// 		};
-// 		const user = { id: req.user?.payload?.id, name: req.user?.payload?.name, isAuthenticated: true }
-// 		console.log("User logged in.");
-// 		console.log('|===> | END LOGIN GET |===]');
-// 		return res.send({
-// 			user
-// 		});
-// 	} catch (error) {
-// 		console.error('ReferenceError:', error);
-// 	}
-// });
 
 router.get('/login', cookieJwtAuth, (req, res) => {
 	console.log('[=== | BEGIN GET LOGIN |===>');
@@ -225,8 +205,7 @@ router.get('/login', cookieJwtAuth, (req, res) => {
 
 		if (!req.user) {
 			console.log('|===> | NO REQ dot USER |===]');
-			return res.status(204).json({
-				error: 'User Not Found on Reactivation',
+			return res.status(200).json({
 				user: { id: 0, name: null, isAuthenticated: false }
 			});
 		};
@@ -238,8 +217,12 @@ router.get('/login', cookieJwtAuth, (req, res) => {
 
 		console.log(`User reactivated: ${user.name} (${user.id})`);
 		console.log('|===> | REQ dot USER @ Login GET |===]');
-		return res.json({
-			user
+		return res.status(200).json({
+			user: {
+				id: req.user.id,
+				name: req.user.username,
+				isAuthenticated: true
+			}
 		});
 	} catch (error) {
 		console.error('ReferenceError:', error);
@@ -248,18 +231,40 @@ router.get('/login', cookieJwtAuth, (req, res) => {
 
 
 router.get('/logout', (req, res) => {
-	console.log("Logging out user...");
+	console.log("GET: Logging out user...");
 	res.clearCookie('jwt_token', COOKIE_OPTIONS);
-	return res.clearCookie('jwt_token', COOKIE_OPTIONS);
+	const user = { id: 0, name: null, isAuthenticated: false }
+	console.log('[=== | Cookie Cleared |===>');
+	return res.status(200).json({
+		user
+	});
+	console.log('End Logout');
+	// return res.clearCookie('jwt_token', COOKIE_OPTIONS);
 });
 
 router.post('/logout', (req, res) => {
-	console.log("Logging out user...");
-	res.clearCookie('jwt_token', COOKIE_OPTIONS);
-	return res.redirect(getSafeReturnTo(req));
+
+	console.log('[=== | BEGIN POST LOGOUT |===>');
+	try {
+		console.log('|===| Trying to POST... |===>');
+
+		if (req.user) {
+			console.log('req user: ' + req.user)
+		};
+
+		console.log("POST: Logging out user...CLEARING COOKIE...");
+		res.clearCookie('jwt_token', COOKIE_OPTIONS);
+		console.log('Log before LogOUT Response Header: Awaiting Success Message');
+		return res.status(200).json({
+			user: { "id": 0, "name": null, "isAuthenticated": false }
+		});
+	} catch (error) {
+		console.error('ReferenceError:', error);
+	}
 });
 
 router.get('/smoothlanding', (req, res) => {
+	console.log('Smoothlanding.');
 	return res.redirect(getSafeReturnTo(req));
 });
 

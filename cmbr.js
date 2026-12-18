@@ -131,13 +131,13 @@ document.addEventListener("alpine:init", () => {
 	Alpine.directive('tooltip', (el, { expression }) => {
 		tippy(el, { content: expression });
 	});
-
-	Alpine.directive('autograph', async function (el, { autographTimeout }) {
-		setTimeout(() => {
+	// ? x-autograph:2000
+	Alpine.directive('autograph', async function (el, { value, expression }, { cleanup }) {
+		const autographDuration = Number(parseInt(value)) || 2000;
+		expression = setTimeout(() => {
 			console.groupCollapsed('|=====| CMBR X-Autograph |=====[ START ]=========]>');
 			console.time('X-Autograph Directive');
-			// TODO REPLACE WITH $STORE WHEN WORKABLE
-			let validity = Alpine.store('settings').userAuthenticated ? true : false;
+			let validity = Alpine.store('settings').isAuthenticated ? true : false;
 			validity ? console.info('Confirmed Authenticated at Outset') : console.warn({ 'Not Authenticated at Directive Load.': validity });
 			console.log({ 'X-Autograph: Authenticated BEFORE 2000ms?': validity });
 			if (validity) {
@@ -146,26 +146,34 @@ document.addEventListener("alpine:init", () => {
 				el.setAttribute('x-transition.duration.500ms', '');
 				el.setAttribute('x-cloak', validity);
 			}
-			validity = Alpine.store('settings').userName ? true : false;
+			validity = Alpine.store('settings').name ? true : false;
 			console.log({ 'X-Autograph: Authenticated AFTER 2000ms?': validity });
-			console.info({ 'X-Autograph User': Alpine.store('settings').userName });
+			console.info({ 'X-Autograph User': Alpine.store('settings').name });
 			console.groupEnd(']=====[ END ]=====| CMBR X-Autograph <[=====|');
-			el.innerHTML = Alpine.store('settings').userAuthenticated ? Alpine.store('settings').userName : "Anonymous";
-			clearTimeout(autographTimeout);
-		}, 2000);
+			el.innerHTML = Alpine.store('settings').isAuthenticated ? Alpine.store('settings').name : "Anonymous";
+			// clearTimeout(expression);
+		}, autographDuration);
 		el.setAttribute('style', 'opacity: 0.5');
+
+		cleanup(() => {
+			clearTimeout(expression);
+		})
 	});
 
-
-	Alpine.directive('clock', function (el, { xClockTickInterval }) {
-
-		setInterval(() => {
+	// |=====| x-directive:value.modifier.modifier="expression"
+	// ? x-clock:1000
+	Alpine.directive('clock', function (el, { value, expression }, { cleanup }) {
+		const clockDuration = Number(parseInt(value)) || 1000;
+		expression = setInterval(() => {
 			const now = new Date();
 			const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long', hour: '2-digit', minute: '2-digit', second: '2-digit' };
 			el.textContent = now.toLocaleDateString('en-US', options);
-			clearInterval(xClockTickInterval);
-		}, 1000);
+		}, clockDuration);
+		cleanup(() => {
+			clearInterval(expression);
+		})
 	});
+	// |=====| x-directive:value.modifier.modifier="expression"
 	Alpine.directive('retrieval', function (el, { expression }) {
 		console.log(expression);
 		const ex = JSON.parse(expression);
@@ -275,130 +283,159 @@ document.addEventListener('alpine:init', () => {
 document.addEventListener('alpine:init', () => {
 
 	Alpine.store('settings', {
-		userName: Alpine.$persist(null).as('CMBRnetUserName'),
-		userId: Alpine.$persist(0).as('CMBRnetUserId'),
-		userAuthenticated: Alpine.$persist(false).as('CMBRnetUserAuthenticated'),
-		theme: Alpine.$persist('legacy').as('CMBRnetTheme'),
-		language: Alpine.$persist('en').as('CMBRnetLanguage'),
-		lastPlayingVideo: Alpine.$persist('https://www.youtube.com/watch?v=3kBvuZwM8rA').as('CMBRnetLastPlayingVideo'),
-		lastPlayingVideoTimestamp: Alpine.$persist(0).as('CMBRnetLastPlayingVideoTimestamp'),
-		lastPlayingTune: Alpine.$persist('Meaning').as('CMBRnetLastPlayingTune'),
-		lastViewedNetjournal: Alpine.$persist(50).as('CMBRnetLastViewedNetjournal'),
-		lastViewedNetnote: Alpine.$persist(50).as('CMBRnetLastViewedNetnote'),
-		lastViewedTypesheet: Alpine.$persist(0).as('CMBRnetLastViewTypesheet'),
-		lastViewedOverworld: Alpine.$persist('Outset Overlook').as('CMBRnetLastViewedOverworld'),
-		lastViewedCoordinates: Alpine.$persist([35.789656, -79.005929]).as('CMBRnetLastViewedCoordinates'),
-		lastViewedUSstate: Alpine.$persist('US-NC').as('CMBRnetLastViewedUSstate'),
-		lastViewedWorldCountry: Alpine.$persist('US').as('CMBRnetLastViewedWorldCountry'),
-		draftNetjournalContent: Alpine.$persist('# Entry').as('CMBRnetDraftNetjournalContent'),
-		draftNetnoteContent: Alpine.$persist('# Entry').as('CMBRnetDraftNetnoteContent'),
+		$userName: Alpine.$persist(null).as('CMBRnetUserName'),
+		$userId: Alpine.$persist(0).as('CMBRnetUserId'),
+		$userAuthenticated: Alpine.$persist(false).as('CMBRnetUserAuthenticated'),
+		$theme: Alpine.$persist('legacy').as('CMBRnetTheme'),
+		$wallpaper: Alpine.$persist('var(--bg-image)').as('CMBRnetWallpaper'),
+		$language: Alpine.$persist('en').as('CMBRnetLanguage'),
+		$lastPlayingVideo: Alpine.$persist('https://www.youtube.com/watch?v=3kBvuZwM8rA').as('CMBRnetLastPlayingVideo'),
+		$lastPlayingVideoTimestamp: Alpine.$persist(0).as('CMBRnetLastPlayingVideoTimestamp'),
+		$lastPlayingTune: Alpine.$persist('Meaning').as('CMBRnetLastPlayingTune'),
+		$lastViewedNetjournal: Alpine.$persist(50).as('CMBRnetLastViewedNetjournal'),
+		$lastViewedNetnote: Alpine.$persist(50).as('CMBRnetLastViewedNetnote'),
+		$lastViewedTypesheet: Alpine.$persist(0).as('CMBRnetLastViewTypesheet'),
+		$lastViewedOverworld: Alpine.$persist('Outset Overlook').as('CMBRnetLastViewedOverworld'),
+		$lastViewedCoordinates: Alpine.$persist([35.789656, -79.005929]).as('CMBRnetLastViewedCoordinates'),
+		$lastViewedUSstate: Alpine.$persist('US-NC').as('CMBRnetLastViewedUSstate'),
+		$lastViewedWorldCountry: Alpine.$persist('US').as('CMBRnetLastViewedWorldCountry'),
+		$draftNetjournalContent: Alpine.$persist('# Entry').as('CMBRnetDraftNetjournalContent'),
+		$draftNetnoteContent: Alpine.$persist('# Entry').as('CMBRnetDraftNetnoteContent'),
 
 		init() {
-			document.body.dataset.theme = this.theme;
-			document.body.lang = this.language;
+			document.body.dataset.theme = this.$theme;
+			document.body.lang = this.$language;
 			console.groupCollapsed('|=====| CMBR SETTINGS |=====[ INIT ]=========]>');
-			console.log('Loaded Theme: ' + this.theme);
-			console.log('Loaded Language: ' + this.language);
-			console.log('Loaded User: ' + this.userName);
-			console.log('Loaded User ID: ' + this.userId);
-			console.log('Authentication Status: ' + this.userAuthenticated);
+			console.table({
+				'Loaded User': this.$userName,
+				'Loaded User ID': this.$userId,
+				'Authentication Status': this.$userAuthenticated,
+				'Loaded Theme:': this.$theme,
+				'Loaded Language': this.$language
+			});
 			console.groupEnd(']=====[ INIT ]=====| CMBR SETTINGS <[=====|');
 		},
-		setUserName(choice) {
-			this.userName = choice;
+		logout() {
+			this.$userName = null;
+			Alpine.$persist(null).as('CMBRnetUserName');
+			this.$userId = 0;
+			Alpine.$persist(0).as('CMBRnetUserId');
+			this.$userAuthenticated = false;
+			Alpine.$persist(false).as('CMBRnetUserAuthenticated');
+			this.$draftNetjournalContent = '# Entry';
+			Alpine.$persist('# Entry').as('CMBRnetDraftNetjournalContent');
+			this.$draftNetnoteContent = '# Entry';
+			Alpine.$persist('# Entry').as('CMBRnetDraftNetnoteContent');
+			document.body.style.backgroundImage = 'var(--bg-image)';
+		},
+		get name() {
+			return this.$userName;
+		},
+		set name(choice) {
+			this.$userName = choice;
 			Alpine.$persist(choice).as('CMBRnetUserName');
 		},
-		setUserId(choice) {
-			this.userId = choice;
+		get id() {
+			return this.$userId;
+		},
+		set id(choice) {
+			this.$userId = choice;
 			Alpine.$persist(choice).as('CMBRnetUserId');
 		},
-		setUserAuthenticated(choice) {
-			this.userAuthenticated = choice;
+		get isAuthenticated() {
+			return this.$userAuthenticated;
+		},
+		set isAuthenticated(choice) {
+			this.$userAuthenticated = choice;
 			Alpine.$persist(choice).as('CMBRnetUserAuthenticated');
 		},
-		logout() {
-			this.userName = null;
-			Alpine.$persist(null).as('CMBRnetUserName');
-			this.userId = 0;
-			Alpine.$persist(0).as('CMBRnetUserId');
-			this.userAuthenticated = false;
-			Alpine.$persist(false).as('CMBRnetUserAuthenticated');
-			this.draftNetjournalContent = '# Entry';
-			Alpine.$persist('# Entry').as('CMBRnetDraftNetjournalContent');
-			this.draftNetnoteContent = '# Entry';
-			Alpine.$persist('# Entry').as('CMBRnetDraftNetnoteContent');
+
+		get theme() {
+			return this.$theme;
 		},
-		setTheme(choice) {
-			console.log('Changing theme: ' + this.theme + ' → ' + choice);
+		set theme(choice) {
+			console.log('Changing theme: ' + this.$theme + ' → ' + choice);
+			this.$theme = choice;
 			Alpine.$persist(choice).as('CMBRnetTheme');
-			this.theme = choice;
-			document.body.dataset.theme = this.theme;
+			document.body.dataset.theme = this.$theme;
 		},
-		setLanguage(choice) {
-			console.log('Changing language: ' + this.language + ' → ' + choice);
+		get wallpaper() {
+			return this.$wallpaper;
+		},
+		set wallpaper(choice) {
+			console.log('Changing wallpaper: ' + this.$wallpaper + ' → ' + choice);
+			this.$wallpaper = choice;
+			Alpine.$persist(choice).as('CMBRnetWallpaper');
+			// document.body.style.backgroundImage = this.$wallpaper;
+		},
+		get language() {
+			return this.$language;
+		},
+		set language(choice) {
+			console.log('Changing language: ' + this.$language + ' → ' + choice);
 			Alpine.$persist(choice).as('CMBRnetLanguage');
-			this.language = choice;
+			this.$language = choice;
 			document.body.lang = this.language;
 		},
 		setLastPlayingVideo(choice) {
 			console.log('Last Played Video Saved');
 			Alpine.$persist(choice).as('CMBRnetLastPlayingVideo');
-			this.lastPlayingVideo = choice;
+			this.$lastPlayingVideo = choice;
 		},
 		setLastPlayingVideoTimestamp(choice) {
 			Alpine.$persist(choice).as('CMBRnetLastPlayingVideoTimestamp');
-			this.lastPlayingVideoTimestamp = choice;
+			this.$lastPlayingVideoTimestamp = choice;
 		},
 		setLastPlayingTune(choice) {
 			console.log('Last Played Tune Saved');
 			Alpine.$persist(choice).as('CMBRnetLastPlayingTune');
-			this.lastPlayingTune = choice;
+			this.$lastPlayingTune = choice;
 		},
 		setLastViewedNetjournal(choice) {
 			console.log('Last Viewed Netjournal saved');
 			Alpine.$persist(choice).as('CMBRnetLastViewedNetjournal');
-			this.lastViewedNetjournal = choice;
+			this.$lastViewedNetjournal = choice;
 		},
 		setLastViewedNetnote(choice) {
 			console.log('Last Viewed Netjournal saved');
 			Alpine.$persist(choice).as('CMBRnetLastViewedNetnote');
-			this.lastViewedNetnote = choice;
+			this.$lastViewedNetnote = choice;
 		},
 		setLastViewedTypesheet(choice) {
 			console.log('Last Viewed Typesheet saved');
 			Alpine.$persist(choice).as('CMBRnetLastViewedTypesheet');
-			this.lastViewNetTypesheet = choice;
+			this.$lastViewNetTypesheet = choice;
 		},
 		setLastViewedOverworld(choice) {
 			Alpine.$persist(choice).as('CMBRnetLastViewedOverworld');
-			this.lastViewedOverworld = choice;
+			this.$lastViewedOverworld = choice;
 		},
 		setLastViewedCoordinates([coords]) {
 			Alpine.$persist(coords).as('CMBRnetLastViewedCoordinates');
-			this.lastViewedCoordinates = coords;
+			this.$lastViewedCoordinates = coords;
 		},
 		setLastViewedUSstate(choice) {
 			Alpine.$persist(choice).as('CMBRnetLastViewedUSstate'),
-				this.lastViewedUSstate = choice;
+				this.$lastViewedUSstate = choice;
 		},
 		setLastViewedWorldCountry(choice) {
 			Alpine.$persist(choice).as('CMBRnetLastViewedWorldCountry');
-			this.lastViewedWorldCountry = choice;
+			this.$lastViewedWorldCountry = choice;
 		},
 		setDraftNetjournalContent(choice) {
 			console.log('Netjournal Content Body Saved.');
 			Alpine.$persist(choice).as('CMBRnetDraftNetjournalContent');
-			this.draftNetjournalContent = choice;
+			this.$draftNetjournalContent = choice;
 		},
 		setDraftNetnoteContent(choice) {
 			console.log('Netjournal Content Body Saved.');
 			Alpine.$persist(choice).as('CMBRnetDraftNetnoteContent');
-			this.draftNetnoteContent = choice;
+			this.$draftNetnoteContent = choice;
 		}
 	});
 });
 
-
+// $ NAVSTORE
 document.addEventListener('alpine:init', () => {
 
 	Alpine.store('navStore', {
