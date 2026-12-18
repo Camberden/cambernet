@@ -36,7 +36,7 @@ app.use('/api/todos', require('./routes/todos'));
 app.use(express.static(path.join(__dirname, '/'), { index: 'index.html', extensions: ['html', ''] }));
 app.get('/cloudspace', (req, res) => {
 	console.log('Cloudspace!');
-	res.sendFile(path.join(__dirname, 'cloudspace', 'index.html'));
+	res.sendFile(path.join(__dirname, '/cloudspace'), { index: 'index.html', extensions: ['html', ''] });
 });
 app.get('/blog', (req, res) => {
 	console.log('Netjournal!');
