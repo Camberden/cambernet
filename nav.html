@@ -14,7 +14,7 @@
 			atCloudspace: CMBRutil.atSiteCloudspace(),
 			sectionsHandle: CMBRutil.staticLinkTransform('sections.html'),
 			four04Handle: CMBRutil.staticLinkTransform('404.html'),
-		}" x-effect="atHomeNav()">
+		}" x-init="atHomeNav()">
 
 	<div id="nav-sail" style="
 		/* display: grid;
@@ -470,7 +470,9 @@
 			<hr class="hr-nav-pad">
 			<hr class="hr-cmbr-gradient" style="position: fixed; height: 1rem; z-index: 0;">
 			<hr class="hr-cmbr-gradient">
-			<hr id="nav-anchor" class="hr-groove-top z-index: 0;">
+			<!-- <hr id="nav-anchor"> -->
+			<hr id="nav-anchor" class="hr-groove-top" style="z-index: 0;">
+			<!-- <hr id="nav-anchor" class="hr-groove-top"> -->
 		</div>
 	</template>
 

@@ -45,15 +45,27 @@
 	notesUniqueTags: ['blogging', 'cmbr', 'philosophy', 'venting'],
 	tagValue: '',
 	singleNoteOpen: false,
+	loadingNotes: false,
 	markedLineParse: function (mdLine) {
 		return marked.parse(mdLine);
 	},
-	toggleSingleNoteOpen: function(){
+	toggleSingleNoteOpen(){
 		this.singleNoteOpen = ! this.singleNoteOpen;
 	},
-	loadingNotes: false,
-	toggleLoadingNotes: function(){
+	toggleLoadingNotes(){
 		this.loadingNotes = ! this.loadingNotes;
+	},
+	async getNoteById(val){
+		return await $get(`/api/notes/${val}`);
+	},
+	async getAllNotesByUser(){
+		return await $get(`/api/notes/all/${Alpine.store('settings').name}`);
+	},
+	allNotesREFRESH() {
+		setTimeout(() => {
+			return $get('/api/notes/all/' + Alpine.store('settings').name);
+			clearTimeout();
+		}, 10000);
 	},
 	routeNoteSelection: function(note) {
 		let routed = false;
@@ -82,12 +94,7 @@
 			return routed;
 		}
 	},
-	allNotesREFRESH: function() {
-		const allNotesLoad = setTimeout(() => {
-			return $get('/api/notes/all/' + Alpine.store('settings').name);
-			clearTimeout(allNotesLoad);
-		}, 10000);
-	},
+
 	routeFlagged: false,
 	toggleRouteFlagged: function() {
 		this.routeFlagged = ! this.routeFlagged;
@@ -95,7 +102,7 @@
 	
 
 
-	}" x-init="allNotes = await $get('/api/notes/all/' + Alpine.store('settings').name)">
+	}" x-init="allNotes = getAllNotesByUser()">
 
 	<!-- % LEFT -->
 	<div id=" blog-post-listings" class="blog-item" @notify="routeNoteSelection(newSingleNote);">
@@ -350,25 +357,6 @@
 
 				</div>
 			</form>
-			<!-- <form id="update-td-form" class="cmbr-flexfixed" :hx-put="'/api/todos/' + selectedTodoId"
-				hx-trigger="submit" hx-target="#alter-todos" hx-swap="innerHTML" x-effect="htmx.process($el)">
-				<h2 class="marker-green">Update Todopost</h2>
-				<hr class=" hr-cmbr-dark-gradient">
-				<hr class="hr-groove-top">
-				<div class="grid-col-1-3-1">
-					<label for="updateTdInfo" x-text="'Update'"></label>
-					<input type="text" id="updateTdInfo" name="updateTdInfo" placeholder="" required
-						x-effect="$el.setAttribute('placeholder', selectedTodoInfo); htmx.process($el)">
-					<wbr>
-				</div>
-				<hr class="hr-groove-bottom">
-				<hr class="hr-cmbr-dark-gradient">
-				<div class="grid-col-1-3-1">
-					<wbr>
-					<button type="submit" x-text="'Update Td'" @click="$store.site.reroute();" cmbr-i></button>
-					<wbr>
-				</div>
-			</form> -->
 
 		</div>
 
@@ -385,7 +373,7 @@
 					2200HRS</p>
 			</div>
 			<div id="blog-post-body" @htmx.process($el);>
-				<p x-html="singleNoteContent"></p>
+				<p x-html="markedLineParse(singleNoteContent)"></p>
 
 				<slot id="mdslot"></slot>
 
@@ -406,7 +394,7 @@
 		</div>
 
 		<div id="blog-tags">
-			<template x-for="tag in singleNoteTags">
+			<template x-for="tag of singleNoteTags.split(',')">
 				<option class="click-bar chrispy" x-text="tag"></option>
 			</template>
 		</div>

@@ -5,9 +5,9 @@
 	},
 	submissionProcess: function() {
 		this.toggleSubmitted();
-		const submittedTimeout = setTimeout(()=> {
+		submittedTimeout = setTimeout(()=> {
 			this.toggleSubmitted();
-			clearTimeout(submittedTimeout);
+			clearTimeout();
 		}, 5000);
 	},
 	recentUploads: {},
