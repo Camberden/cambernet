@@ -1,5 +1,29 @@
 <div id="depository-handle" class="dashboard-item" x-data="{
 	allNotes: {},
+	retrieveAllNotes(){
+		return await $get('/api/notes/')
+	},
+	markedLineParse: function (mdLine) {
+		return marked.parse(mdLine);
+	},
+	toggleSingleNoteOpen(){
+		this.singleNoteOpen = ! this.singleNoteOpen;
+	},
+	toggleLoadingNotes(){
+		this.loadingNotes = ! this.loadingNotes;
+	},
+	async getNoteById(val){
+		return await $get(`/api/notes/${val}`);
+	},
+	async getAllNotesByUser(){
+		return await $get(`/api/notes/all/${Alpine.store('settings').name}`);
+	},
+	allNotesREFRESH() {
+		setTimeout(() => {
+			return $get('/api/notes/all/' + Alpine.store('settings').name);
+			clearTimeout();
+		}, 10000);
+	},
 	modNoteId: '',
 	modNoteTitle: '',
 	modNoteLocation: '',
@@ -7,7 +31,7 @@
 	modNotePhotos: '',
 	modNoteTags: '',
 	modNoteContent: '',
-}" x-init="allNotes = $get('/api/notes/');">
+}" x-init="allNotes = retrieveAllNotes()">
 	<div>
 		<div>
 			<h2 :id="$id('modal-title')" class="lora-bold">New Note</h2>
@@ -17,7 +41,8 @@
 		</div>
 		<div>
 			<form id="notes-form" class="flex-table-header button-grid-row" :hx-post="'/api/notes/'"
-				hx-target="#modal-splash" hx-trigger="submit" hx-swap="innerHTML" x-effect="htmx.process($el);">
+				hx-target="#modal-splash" hx-trigger="submit" hx-swap="innerHTML"
+				@submit.delay.2000ms="allNotes = retrieveAllNotes()">
 
 				<div>
 					<label for="newNoteTitle" x-text="'Title'"></label><br>
@@ -58,8 +83,7 @@
 				<div>
 					<strong x-text="'Submit'"></strong><br>
 					<button class="cmbr-button-chrispy" type="submit" x-text="'Create Note'"
-						@click="$store.site.reroute(); alert(document.getElementById('modal-splash').innerHTML);"
-						cmbr-i></button>
+						@click="alert(document.getElementById('modal-splash').innerHTML);" cmbr-i></button>
 				</div>
 			</form>
 		</div>

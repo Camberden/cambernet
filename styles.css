@@ -2184,6 +2184,20 @@ PARTITIONING TRIAL
 	text-shadow: 0.2rem 0.2rem var(--cmbr-indigo);
 }
 
+.chrispynote {
+	border: 0.3rem groove var(--cmbr-blass);
+	border-bottom-right-radius: 50%;
+	border-top-left-radius: 15%;
+	border-left-width: 0rem;
+	border-top-width: 0rem;
+	background-image: url('../assets/artifacts/chrispy-headshot-2.jpg');
+	opacity: 90%;
+	width: 5rem;
+	height: 5rem;
+	box-shadow: 0.1rem 0.1rem 0.5rem 0.1rem var(--cmbr-indigo);
+	background-size: contain;
+}
+
 
 
 

@@ -1,0 +1,66 @@
+<form id="notes-form" class="flex-table-header button-grid-row" :hx-post="'/api/notes/'" hx-target="this"
+	hx-trigger="submit" hx-swap="innerHTML" x-effect="htmx.process($el)">
+
+	<div>
+		<label for="newNoteTitle" x-text="'Title'"></label><br>
+		<input x-model="modNoteTitle" type="text" id="newNoteTitle" class="flexfixed-input-text" name="newNoteTitle"
+			required>
+	</div>
+
+	<div>
+		<label for="newNoteLocation" x-text="'Location'"></label><br>
+		<input x-model="modNoteLocation" type="text" id="newNoteLocation" class="flexfixed-input-text"
+			name="newNoteLocation">
+	</div>
+
+	<div>
+		<label for="newNoteAudio" x-text="'Audio'"></label><br>
+		<input x-model="modNoteAudio" type="text" id="newNoteAudio" class="flexfixed-input-text" name="newNoteAudio">
+	</div>
+
+	<div>
+		<label for="newNotePhotos" x-text="'Photos'"></label><br>
+		<input x-model="modNotePhotos" type="text" id="newNotePhotos" class="flexfixed-input-text" name="newNotePhotos">
+	</div>
+
+	<div x-data="{
+					allTags: [],
+					tagListOpen: false,
+					toggleTagListOpen: function(){
+						this.tagListOpen = ! this.tagListOpen;
+					},
+
+				}">
+
+		<label for="newNoteTags"></label><br>
+		<input x-ref="newNoteTagRef" id="newNoteTags" x-model="modNoteTags" type="text" name="newNoteTags"
+			class="flexfixed-input-text">
+		<div class="click-bar" x-text="'Available'" @click="toggleTagListOpen()"></div>
+		<ul x-show="tagListOpen" style="border: 0.2rem ridge goldenrod; cursor: pointer;">
+			<template x-for="(tag, index) in notesUniqueTags" :key="index">
+				<li x-html="tag" @click="$refs.newNoteTagRef.value += tag + ', '"></li>
+			</template>
+		</ul>
+	</div>
+
+
+	<div>
+		<label for="newNoteContent" x-text="'Content'"></label><br>
+		<textarea x-model="modNoteContent" id="newNoteContent" name="newNoteContent" dirname="newNoteContent.dir"
+			required></textarea>
+	</div>
+	<div>
+		<strong x-text="'Submit'"></strong><br>
+		<button class="cmbr-button-chrispy" type="submit" x-text="'Create Note'"
+			@click="$dispatch('submittal', { message: 'Submittal: Note Created' })" cmbr-i>
+		</button>
+	</div>
+</form>
+<div class="flex-table-row grid-col-6x-1" style="color: indianred; border-bottom-color: cadetblue;">
+	<span class="flex-table-col-body nmro" x-text="'&emsp14;' + '⛿_' + '&emsp14;&rArr;&emsp;' + modNoteTitle"></span>
+	<span class="flex-table-col-body" x-text="modNoteLocation"></span>
+	<span class="flex-table-col-body" x-text="modNoteAudio"></span>
+	<span class="flex-table-col-body" x-text="modNotePhotos"></span>
+	<span class="flex-table-col-body" x-text="modNoteTags + tagValue"></span>
+	<span class="flex-table-col-body" x-text="modNoteContent"></span>
+</div>

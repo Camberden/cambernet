@@ -1,0 +1,62 @@
+<!-- % PUTTING % PUDDING % |==========|-->
+<form id="update-notes-form" class="flex-table-header button-grid-row" :hx-put="'/api/notes/update/' + noteSelection"
+	hx-trigger="submit" hx-target="this" hx-swap="innerHTML" x-effect="htmx.process($el)">
+	<!-- $ x-init="$nextTick(() => htmx.process($el), alert('alert from HX-PUT'))" -->
+	<div>
+		<label for="updateNoteTitle" x-text="'Title'"></label><br>
+		<input type="text" id="updateNoteTitle" class="flexfixed-input-text" :value="singleNoteTitle"
+			name="updateNoteTitle" required>
+	</div>
+
+	<div>
+		<label for="updateNoteLocation" x-text="'Location'"></label><br>
+		<input type="text" id="updateNoteLocation" class="flexfixed-input-text" :value="singleNoteLocation"
+			name="updateNoteLocation">
+	</div>
+
+
+	<div>
+		<label for="updateNoteAudio" x-text="'Audio'"></label><br>
+		<input type="text" id="updateNoteAudio" class="flexfixed-input-text" :value="singleNoteAudio"
+			name="updateNoteAudio">
+	</div>
+
+	<div>
+		<!-- TODO: HANDLE FILE UPLOAD -->
+		<!-- <form hx-boost="true" action="/api/media/upload" method="POST" enctype="multipart/form-data">
+			<input type="file" name="heic-photo" />
+			<button type="submit" x-text="'Photo Upload'" class="trigger-box" @submit.stop></button>
+		</form> -->
+		<label for="updateNotePhotos" x-text="'Photos'"></label><br>
+		<input type="text" id="updateNotePhotos" class="flexfixed-input-text" :value="singleNotePhotos"
+			name="updateNotePhotos">
+	</div>
+
+	<div x-data="{
+					updateNoteTagsPresets: false,
+				}">
+
+		<label for="updateNoteTags" x-text="'Tags'"></label><br>
+		<input id="updateNoteTags" type="text" name="updateNoteTags" class="flexfixed-input-text"
+			:value="singleNoteTags">
+		<div class="click-bar" x-text="'Available'" @click="updateNoteTagsPresets = ! updateNotTagsPresents">
+		</div>
+		<ul style="border: 0.2rem ridge goldenrod; cursor: pointer;">
+			<template x-for="(tag, index) in notesUniqueTags" :key="index">
+				<li x-html="tag" @click="tagValue += tag + ', '"></li>
+			</template>
+		</ul>
+	</div>
+
+	<!-- value: '---\n\ntitle: '+ modNoteTitle + '\nlocation: '+ modNoteLocation +'\ntime: '+ modNoteCreatedAt +'\nauthor:'+ Alpine.store('settings').name +'\ntags: \['+ modNoteTags +'\] \naudio: \['+ modNoteAudio +'\] \nphotos: \['+ modNotePhotos +'\] \n\n---\n\n' + modNoteContent, -->
+	<label for="updateNoteContent" x-text="'Content'"></label><br>
+	<textarea id="updateNoteContent" name="updateNoteContent" :value="singleNoteContent" required></textarea>
+
+	<div class="flexfixed-row" style="background-color: var(--cmbr-blass-frame);">
+		<button class="cmbr-button-chrispy" type="submit"
+			@click="$dispatch('submittal', { message: 'Submittal: Note Content Updated!' })"
+			x-text="'UPDATE NOTE ENTRY'" cmbr-i>
+		</button>
+
+	</div>
+</form>

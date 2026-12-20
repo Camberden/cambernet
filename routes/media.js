@@ -38,7 +38,7 @@ router.post('/upload', upload.single('heic-photo'), function (req, res) {
 			console.log('Uploaded file cleaned up successfully');
 		}
 	});
-	// res.redirect('/');
+	res.redirect('/');
 });
 
 /* // ! |====================>

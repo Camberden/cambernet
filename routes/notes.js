@@ -130,7 +130,7 @@ router.get('/:id', cookieJwtAuth, async (req, res) => {
 // Create a new note
 router.post('/', cookieJwtAuth, async (req, res) => {
     console.log('Notes API: router.post(`/`)');
-    pool.releaseConnection();
+    let connection;
     try {
         const { newNoteTitle, newNoteLocation, newNoteAudio, newNotePhotos, newNoteTags, newNoteContent } = req.body;
         const user_id = parseInt(req.user?.id);
@@ -140,14 +140,14 @@ router.post('/', cookieJwtAuth, async (req, res) => {
             return res.status(400).json({ error: 'Title and content are required' });
         }
 
-        await pool.getConnection();
+        connection = await pool.getConnection();
         console.log("Pool gets first notes connection");
-        const [result] = await pool.execute(
+        const [result] = await connection.execute(
             'INSERT INTO notes (user_id, title, location, audio, photos, tags, content) VALUES (?, ?, ?, ?, ?, ?, ?)',
             [user_id, newNoteTitle, newNoteLocation, newNoteAudio, newNotePhotos, newNoteTags, newNoteContent]
         );
 
-        pool.releaseConnection();
+        connection.release();
 
         res.send({
             message: '(1) Note created successfully!',
@@ -156,10 +156,9 @@ router.post('/', cookieJwtAuth, async (req, res) => {
         });
 
     } catch (error) {
+        connection.release();
         console.error('Note creation error:', error);
         res.status(500).json({ error: 'Failed to create note' });
-    } finally {
-        pool.releaseConnection();
     }
 });
 
@@ -181,9 +180,9 @@ router.put('/update/:id', cookieJwtAuth, async (req, res) => {
     let connection;
     try {
 
-        connection = await pool.getConnection();
         console.log("Putting NOTE with ID:", id);
         console.log("Id type:", typeof id);
+        connection = await pool.getConnection();
         // TODO updateNoteTitle, updateNoteLocation, updateNoteAudio, updateNotePhotos, updateNoteTags, updateNoteContent
         const {
             updateNoteTitle: title,
@@ -227,34 +226,36 @@ router.put('/update/:id', cookieJwtAuth, async (req, res) => {
 
 // Delete a note (owner only)
 router.delete('/:id', cookieJwtAuth, async (req, res) => {
+    let connection;
     try {
         const { id } = req.params;
         const user_id = req.user.id;
 
-        await pool.getConnection();
+        connection = await pool.getConnection();
 
         // Check ownership
-        const [notes] = await pool.execute(
+        const [notes] = await connection.execute(
             'SELECT user_id FROM notes WHERE id = ?',
             [id]
         );
 
         if (notes.length === 0) {
-            pool.releaseConnection();
+            connection.release();
             return res.status(404).json({ error: 'Note not found' });
         }
 
         if (notes[0].user_id !== user_id) {
-            pool.releaseConnection();
+            connection.release();
             return res.status(403).json({ error: 'Unauthorized' });
         }
 
-        await pool.execute('DELETE FROM notes WHERE id = ?', [id]);
+        await connection.execute('DELETE FROM notes WHERE id = ?', [id]);
 
-        pool.releaseConnection();
+        connection.release();
 
         res.json({ message: 'Note deleted successfully' });
     } catch (error) {
+        connection.release();
         console.error('Note delete error:', error);
         res.status(500).json({ error: 'Failed to delete note' });
     }
