@@ -11,10 +11,63 @@ const { charterDir } = require('../services/charterService');
 const { heiconversion } = require('../services/imageService');
 const { cookieJwtAuth } = require('../middleware/auth.js');
 const { notifyUser } = require('../middleware/notify.js');
-const { upload, uploadMiddleware } = require('../middleware/media');
+const {
+	destinationHEIC,
+	destinationWALLPAPERS,
+	destinationTRAVEL,
+	destinationREFDOCS,
+	destinationEXPEDITIONARY, } = require('../middleware/media');
 
+function generalFileUpload(req, res, next) {
+	console.groupCollapsed('|===[ generalFileUpload ]===>')
+	destinationWALLPAPERS.single('wallpaper')(req, res, (err) => {
+		if (err instanceof multer.MulterError) {
+			console.warn('Expected Upload File Field Caught en route: ' + typeof err);
+		} else {
+			console.error('Other Error at File Field Upload en route: ' + err);
+		}
+		next();
+	});
+	destinationTRAVEL.single('travel')(req, res, (err) => {
+		if (err instanceof multer.MulterError) {
+			console.warn('Expected Upload File Field Caught en route: ' + typeof err);
+		} else {
+			console.error('Other Error at File Field Upload en route: ' + err);
+		}
+		next();
+	});
+	destinationREFDOCS.single('refdoc')(req, res, (err) => {
+		if (err instanceof multer.MulterError) {
+			console.warn('Expected Upload File Field Caught en route: ' + typeof err);
+		} else {
+			console.error('Other Error at File Field Upload en route: ' + err);
+		}
+		next();
+	});
+	destinationEXPEDITIONARY.single('expeditionary')(req, res, (err) => {
+		if (err instanceof multer.MulterError) {
+			console.warn('Expected Upload File Field Caught en route: ' + typeof err);
+		} else {
+			console.error('Other Error at File Field Upload en route: ' + err);
+		}
+		next();
+	});
+	console.groupEnd('|===[ END ] === [ generalFileUpload ]===|')
 
-router.post('/upload', upload.single('heic-photo'), function (req, res) {
+};
+
+router.post('/upload', generalFileUpload, function (req, res) {
+	if (!req.file) {
+		console.log('Uploading...');
+	}
+	// (async () => {
+	// const inputBuffer = await promisify(fs.readFile)(req.file.path);
+	// await promisify(fs.writeFile)(`images/uploads/photo-${Date.now()}.jpg`, req.file);
+	// });
+	res.send('Uploaded');
+});
+
+router.post('/upload/heic', destinationHEIC.single('heic-photo'), function (req, res) {
 	if (!req.file) {
 		return res.status(400).send('No file uploaded');
 	}
@@ -29,7 +82,6 @@ router.post('/upload', upload.single('heic-photo'), function (req, res) {
 		});
 
 		await promisify(fs.writeFile)(`images/uploads/photo-${Date.now()}.jpg`, outputBuffer);
-
 	})();
 	fs.unlink(req.file.path, (err) => {
 		if (err) {
@@ -38,29 +90,37 @@ router.post('/upload', upload.single('heic-photo'), function (req, res) {
 			console.log('Uploaded file cleaned up successfully');
 		}
 	});
-	res.redirect('/');
+	res.send('Uploaded');
 });
 
 /* // ! |====================>
 * IMAGE & DOCUMENT RETRIEVAL
 */ // ! |====================>
 
-router.get('/uploads', async (req, res, next) => {
+router.get('/uploads', async (req, res) => {
 	console.log("Uploads Photos Access")
 	try {
 		const togetFolder = './images/uploads';
 		const fhouwdoughs = fs.readdirSync(togetFolder);
 		console.log("fuck the what")
 		if (fhouwdoughs) {
-			console.warn("fhouwdough prawsess...");
+			console.log("fhouwdough prawsess...");
 			res.json(fhouwdoughs);
-			next();
+			// next();
 		}
 	} catch (err) {
 		console.error("Issue");
-		next();
+		// next();
 	}
 });
+
+router.delete('/uploads/:pathway', async (req, res) => {
+	const { pathway } = req.params;
+	unlink(pathway, (err) => {
+		if (err) throw err;
+		res.send('Deleted: ' + pathway);
+	});
+})
 router.get('/travel-photos', async (req, res, next) => {
 	console.log("Travel Photos Access")
 	try {
@@ -68,7 +128,7 @@ router.get('/travel-photos', async (req, res, next) => {
 		const fhouwdoughs = fs.readdirSync(togetFolder);
 		console.log("fuck the what")
 		if (fhouwdoughs) {
-			console.warn("fhouwdough senn ding prawsess...");
+			console.log("fhouwdough senn ding prawsess...");
 
 			res.json(fhouwdoughs);
 			next();
@@ -261,6 +321,7 @@ router.delete('/clouds/:id', cookieJwtAuth, async (req, res) => {
 % CALENDAR EVENTS
 */ // ! |====================>
 
+// * PUBLIC
 router.get('/calendar', async (req, res) => {
 	let connection;
 	try {
@@ -268,6 +329,42 @@ router.get('/calendar', async (req, res) => {
 		console.log("Calendar Events before query");
 		const [calendarEvents] = await connection.execute(
 			'SELECT cal.id, cal.user_id, cal.title, cal.start, cal.end, cal.info, cal.category, u.username FROM calendar cal JOIN users u ON cal.user_id = u.id ORDER BY cal.start DESC'
+		);
+		console.log("Cal after query before release");
+
+		const parsedCalendarEvents = calendarEvents.map(calendarEvent => ({
+			id: calendarEvent.id,
+			title: calendarEvent.title,
+			start: calendarEvent.start,
+			end: calendarEvent.end,
+			extendedProps: {
+				info: calendarEvent.info || null,
+				category: calendarEvent.category || null,
+			}
+		}));
+		console.log("Calendar Events parsed");
+
+		return res.json(parsedCalendarEvents);
+	} catch (error) {
+		console.error('fetch error:', error);
+		return res.status(500).json({ error: 'Failed to fetch calendar events!' });
+	} finally {
+		connection?.release();
+	}
+});
+
+// * PRIVATE
+router.get('/calendar/private', cookieJwtAuth, async (req, res) => {
+	const userId = req.user?.payload?.id;
+	if (!userId) {
+		return res.status(401).json({ error: 'Unauthorized' });
+	}
+	let connection;
+	try {
+		connection = await pool.getConnection();
+		console.log("Calendar Events before query");
+		const [calendarEvents] = await connection.execute(
+			'SELECT cal.id, cal.user_id, cal.title, cal.start, cal.end, cal.info, cal.category FROM calendar cal WHERE cal.user_id = ? ORDER BY cal.start DESC'
 		);
 		console.log("Cal after query before release");
 
@@ -342,7 +439,6 @@ router.post('/calendar', cookieJwtAuth, async (req, res) => {
 	}
 
 });
-
 
 router.put('/calendar/:id', cookieJwtAuth, async (req, res) => {
 	const eventId = Number.parseInt(req.params.id, 10);

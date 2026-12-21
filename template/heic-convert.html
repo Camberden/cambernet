@@ -11,17 +11,17 @@
 		}, 5000);
 	},
 	recentUploads: {},
-}">
+}" x-init="recentUploads = await $get('/api/media/uploads/')">
 
 
 	<!-- <template> -->
 	<h2 class="marker-green">Single Heic2Jpeg</h2>
-	<form hx-boost="true" action="/api/media/upload" method="POST" enctype="multipart/form-data">
+	<form hx-post="/api/media/upload/heic" hx-trigger="submit" hx-target="previous" enctype="multipart/form-data">
 		<input type="file" name="heic-photo" />
-		<button type="submit" x-text="'Get me heic to jpg!'" class="trigger-box" @click="submissionProcess()"></button>
+		<button type="click" x-text="'Get me heic to jpg!'" class="trigger-box" @click="submissionProcess()"></button>
 	</form>
 
-	<div x-show="submitted" x-effect="recentUploads = await $get('/api/media/uploads')">
+	<div x-show="submitted">
 		<template x-for="(item, index) in recentUploads" :key="index">
 			<div>
 				<figure>

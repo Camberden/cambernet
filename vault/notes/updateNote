@@ -1,7 +1,6 @@
 <!-- % PUTTING % PUDDING % |==========|-->
 <form id="update-notes-form" class="flex-table-header button-grid-row" :hx-put="'/api/notes/update/' + noteSelection"
 	hx-trigger="submit" hx-target="this" hx-swap="innerHTML" x-effect="htmx.process($el)">
-	<!-- $ x-init="$nextTick(() => htmx.process($el), alert('alert from HX-PUT'))" -->
 	<div>
 		<label for="updateNoteTitle" x-text="'Title'"></label><br>
 		<input type="text" id="updateNoteTitle" class="flexfixed-input-text" :value="singleNoteTitle"

@@ -10,14 +10,35 @@
 	}
 	 }">
 
+	<!-- <button class="trigger-box" @click="folderData = await $get('/api/media/uploads')"> -->
 	<button class="trigger-box" @click="folderData = await $get('/api/media/travel-photos')">
 		Show Travel Photos
 	</button>
+	<img id="cmbr-loading" class="htmx-indicator" width="100%" height="100%" src="../images/squares-fade.svg"
+		alt="loading..." cmbr-loading />
 
-	<div class="cmbr-pen flex-grid-cmbr flex-table-r" x-data>
+	<form hx-post="/api/media/upload" hx-encoding="multipart/form-data" hx-target="#upload-zone-1"
+		hx-indicator="#progress">
+		<input type="file" name="travel" />
+		<button type="submit">Upload</button>
+		<div id="progress" class="htmx-indicator">Uploading...</div>
+	</form>
+
+	<div id="upload-zone-1"> </div>
+
+	<div class="cmbr-pen flex-grid-cmbr flex-table-r" style="gap: 2rem;" x-data="{
+		inspectingItem: -1,
+		inspectingItemToggle(val) {
+			if (this.inspectingItem === val) {
+				return this.inspectingItem = -1;
+			} else {
+				return this.inspectingItem = val;
+			}
+		},
+	}">
 		<template x-for="(item, index) in folderData" :key="index">
 			<div>
-				<figure>
+				<figure @click="inspectingItemToggle(index)">
 					<img :src="'/assets/travel-photos/' + item" width="300" height="200"
 						@mouseover="$tooltip(item); $el.style='outline: 0.1rem solid magenta; cursor: pointer;'"
 						@mouseout="$el.style='outline:none;'" />
@@ -25,6 +46,11 @@
 						<a :href="'/assets/travel-photos/' + item"></a>
 					</figcaption>
 				</figure>
+				<div x-show="inspectingItem === index" class="button-grid-row">
+					<button @click="htmx.process($el)" class="cmbr-button" hx-confirm="Confirm Deletion?"
+						:hx-delete="item">DELETE</button>
+				</div>
+
 			</div>
 		</template>
 	</div>

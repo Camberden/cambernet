@@ -4,7 +4,7 @@
 		<p x-text="singleNoteCreatedAt.substring(0, singleNoteCreatedAt.indexOf('T'))">August 11th, 2024</p>
 		<p x-text="singleNoteLocation">Chapel Hill Suite</p>
 		<p class="hrs"
-			x-text="singleNoteCreatedAt.substring(singleNoteCreatedAt.indexOf('T') + 1, singleNoteCreatedAt.lastIndexOf(':'))">
+			x-text="singleNoteCreatedAt.substring(singleNoteCreatedAt.indexOf('T') + 1, singleNoteCreatedAt.lastIndexOf(':')).replace(':', '')">
 			2200HRS</p>
 	</div>
 	<div id="blog-post-body" @intersect="htmx.process($el)">
