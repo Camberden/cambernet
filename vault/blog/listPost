@@ -1,0 +1,20 @@
+<div x-data="{
+		mediaNETJOURNAL: [],
+		outputNETJOURNAL: '',
+		mediaListNETJOURNALopen: false,
+		mediaListNETJOURNAL(){
+			return $get('/api/media/netjournal');
+		},
+		mediaListNETJOURNALopenToggle(){
+			this.photoMenuTravelOpen = ! this.photoMenuTravelOpen;
+		},
+	}" x-init="mediaNETJOURNAL = mediaListNETJOURNAL()">
+	<output x-html="outputNETJOURNAL"></output>
+	<div class="click-bar" @click="mediaListNETJOURNALopenToggle()"><span x-text="'Select Photo'"></span></div>
+	<div class="trigger-collapse" x-show="mediaListNETJOURNALopen" style="z-index: 100;" x-collapse x-cloak>
+		<template x-for="item in mediaNETJOURNAL">
+			<div x-html="marked.parse(item)">
+			</div>
+		</template>
+	</div>
+</div>

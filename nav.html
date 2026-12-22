@@ -410,9 +410,7 @@
 						<hr class="hr-cmbr-legacy-gradient"><br>
 					</div>
 
-					<div hx-get="../com/auth/usersheet" hx-trigger="load delay:500ms" hx-target="this"
-						hx-swap="innerHTML" x-effect="htmx.process($el)">
-					</div>
+
 
 					<!--! AuthAccess !-->
 					<div x-data="{authOpen: false}">
@@ -432,17 +430,22 @@
 					<div id="site-monitor" class="vt323 grid-col-1" style="box-sizing: border-box; border-right: 0.3rem ridge grey;
 							color: mediumturquoise;">
 						<div class="flex-table-r"><span x-text="'&hksearow;'"></div>
-						<div hx-post="/api/auth/version" hx-trigger="intersect delay:500ms" hx-target="this"
+						<div hx-get="../com/auth/usersheet" hx-trigger="load" hx-target="this" hx-swap="innerHTML"
+							x-effect="htmx.process($el)">
+							<img width="100%" height="100%" src="../images/squares-fade.svg" alt="loading..."
+								cmbr-loading />
+						</div>
+						<div hx-post="/api/auth/version" hx-trigger="intersect delay:1000ms" hx-target="this"
 							hx-swap="innerHTML">
 							<img width="100%" height="100%" src="../images/squares-fade.svg" alt="loading..."
 								cmbr-loading />
 						</div>
-						<div hx-post="/api/auth/threads" hx-trigger="intersect delay:1000ms" hx-target="this"
+						<div hx-post="/api/auth/threads" hx-trigger="intersect delay:1500ms" hx-target="this"
 							hx-swap="innerHTML">
 							<img width="100%" height="100%" src="../images/squares-fade.svg" alt="loading..."
 								cmbr-loading />
 						</div>
-						<div hx-get="../template/resizer" hx-trigger="intersect delay:1200ms" hx-target="this"
+						<div hx-get="../template/resizer" hx-trigger="intersect delay:1500ms" hx-target="this"
 							hx-swap="innerHTML">
 							<img width="100%" height="100%" src="../images/squares-fade.svg" alt="loading..."
 								cmbr-loading />

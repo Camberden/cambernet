@@ -1,0 +1,51 @@
+<form id="update-BPs-form" class="flex-table-header button-grid-row">
+	<div>
+		<label for="updateBpTitle" x-text="'Title'"></label><br>
+		<input type="text" id="updateBpTitle" class="flexfixed-input-text" :value="singleBPTitle" name="updateBpTitle"
+			required>
+	</div>
+
+	<div>
+		<label for="updateBpLocation" x-text="'Location'"></label><br>
+		<input type="text" id="updateBpLocation" class="flexfixed-input-text" :value="singleBPLocation"
+			name="updateBpLocation">
+	</div>
+
+
+	<div>
+		<label for="updateBpAudio" x-text="'Audio'"></label><br>
+		<input type="text" id="updateBpAudio" class="flexfixed-input-text" :value="singleBPAudio" name="updateBpAudio">
+	</div>
+
+
+	<div>
+		<label for="updateBpPhotos" x-text="'Photos'"></label><br>
+		<input type="text" id="updateBpPhotos" class="flexfixed-input-text" :value="singleBPPhotos"
+			name="updateBpPhotos">
+	</div>
+
+
+	<div>
+		<label for="updateBpTags"></label><br>
+		<input x-ref="updateBpTagsRef" id="updateBpTags" type="text" name="updateBpTags" class="flexfixed-input-text"
+			:value="singleBPTags">
+		<div class="click-bar" x-text="'Available'" @click="toggleTagListOpen()"></div>
+		<ul x-show="tagListOpen" style="border: 0.2rem ridge goldenrod; cursor: pointer;">
+			<template x-for="(tag, index) in BPsUniqueTags" :key="index">
+				<li x-html="tag" @click="$refs.updateBpTagsRef.value += tag + ', '"></li>
+			</template>
+		</ul>
+	</div>
+
+	<label for="updateBpContent" x-text="'Content'"></label><br>
+	<textarea id="updateBpContent" name="updateBpContent" :value="singleBPContent" required></textarea>
+
+	<div class="flexfixed-row" style="background-color: var(--cmbr-blass-frame);">
+		<button class="cmbr-button-chrispy" :hx-put="'/api/blog/update/' + BPSelection" hx-trigger="click"
+			hx-target="next output" hx-swap="innerHTML settle:1s transition:true" x-effect="htmx.process($el)"
+			@click="$dispatch('submittal', { message: 'Submittal: BP Content Updated!' })" x-text="'UPDATE BP ENTRY'"
+			cmbr-i>
+		</button>
+		<output></output>
+	</div>
+</form>

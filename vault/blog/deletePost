@@ -1,0 +1,9 @@
+<div>
+
+	<i x-html="'Confirm deletion of note: ' + BPSelection"></i>
+	<input class="input-legacy" type="hidden" :value="BPSelection" />
+	<button class="cmbr-button-chrispy" :hx-delete="'/api/blog/' + BPSelection" hx-trigger="click" hx-target="this"
+		hx-swap="none settle:1s transition:true" x-effect="htmx.process($el)"
+		@click="$dispatch('submittal', { message: 'Submittal: Note Deleted' })" x-text="'Delete'" cmbr-i></button>
+
+</div>

@@ -1,0 +1,57 @@
+<form id="netjournal-form" class="flex-table-header button-grid-row">
+
+	<div>
+		<label for="newBpTitle" x-text="'Title'"></label><br>
+		<input x-model="modBPTitle" type="text" id="newBpTitle" class="flexfixed-input-text" name="newBpTitle" required>
+	</div>
+
+	<div>
+		<label for="newBpLocation" x-text="'Location'"></label><br>
+		<input x-model="modBPLocation" type="text" id="newBpLocation" class="flexfixed-input-text" name="newBpLocation">
+	</div>
+
+	<div>
+		<label for="newBpAudio" x-text="'Audio'"></label><br>
+		<input x-model="modBPAudio" type="text" id="newBpAudio" class="flexfixed-input-text" name="newBpAudio">
+	</div>
+
+	<div>
+		<label for="newBpPhotos" x-text="'Photos'"></label><br>
+		<input x-model="modBPPhotos" type="text" id="newBpPhotos" class="flexfixed-input-text" name="newBpPhotos">
+	</div>
+
+	<div>
+		<label for="newBpTags"></label><br>
+		<input x-ref="newBpTagRef" id="newBpTags" x-model="modBPTags" type="text" name="newBpTags"
+			class="flexfixed-input-text">
+		<div class="click-bar" x-text="'Available'" @click="toggleTagListOpen()"></div>
+		<ul x-show="tagListOpen" style="border: 0.2rem ridge goldenrod; cursor: pointer;">
+			<template x-for="(tag, index) in BPUniqueTags" :key="index">
+				<li x-html="tag" @click="$refs.newBpTagRef.value += tag + ', '"></li>
+			</template>
+		</ul>
+	</div>
+
+
+	<div>
+		<label for="newBpContent" x-text="'Content'"></label><br>
+		<textarea x-model="modBPContent" id="newBpContent" name="newBpContent" dirname="newBpContent.dir"
+			required></textarea>
+	</div>
+	<div>
+		<strong x-text="'Submit'"></strong><br>
+		<button class="cmbr-button-chrispy" x-text="'Create Note'" :hx-post="'/api/blog/'" hx-target="next output"
+			hx-trigger="click" hx-swap="innerHTML" x-effect="htmx.process($el)"
+			@click="$dispatch('submittal', { message: 'Submittal: Netjournal Post Created' })" cmbr-i>
+		</button>
+		<output></output>
+	</div>
+</form>
+<div class="flex-table-row grid-col-6x-1" style="color: indianred; border-bottom-color: cadetblue;">
+	<span class="flex-table-col-body nmro" x-text="'&emsp14;' + '⛿_' + '&emsp14;&rArr;&emsp;' + modBPTitle"></span>
+	<span class="flex-table-col-body" x-text="modBPLocation"></span>
+	<span class="flex-table-col-body" x-text="modBPAudio"></span>
+	<span class="flex-table-col-body" x-text="modBPPhotos"></span>
+	<span class="flex-table-col-body" x-text="modBPTags + tagValue"></span>
+	<span class="flex-table-col-body" x-text="modBPContent"></span>
+</div>

@@ -6,245 +6,268 @@ const { markdownMarkup } = require("../services/markdownService");
 
 const router = express.Router();
 
-// Create a new blog post
-router.post('/', cookieJwtAuth, async (req, res, next) => {
+router.post('/', cookieJwtAuth, async (req, res) => {
 
-  try {
+	console.log('BLOG API: [=====| POST / |==========>');
+	let connection;
+	try {
+		const { newBpTitle, newBpLocation, newBpAudio, newBpPhotos, newBpTags, newBpContent } = req.body;
+		const user_id = parseInt(req.user?.id);
+		console.log(typeof user_id);
+		console.log(user_id);
+		if (!newBpTitle || !newBpContent) {
+			return res.status(400).json({ error: 'Title and content are required' });
+		}
 
-    if (!req.user) {
-      res.sendStatus(404);
-      return;
-    }
+		connection = await pool.getConnection();
+		console.log("Pool gets first notes connection");
+		const [result] = await connection.execute(
+			'INSERT INTO blog_posts (user_id, title, location, audio, photos, tags, content) VALUES (?, ?, ?, ?, ?, ?, ?)',
+			[user_id, newBpTitle, newBpLocation, newBpAudio, newBpPhotos, newBpTags, newBpContent]
+		);
 
-    const { newBpTitle, newBpLocation, newBpAudio, newBpPhotos, newBpTags, newBpContent } = req.body;
-    const user_id = req.user.payload.id;
-    console.log(user_id);
+		connection.release();
 
-    if (!newBpTitle || !newBpContent) {
-      return res.status(400).json({ error: 'Title and content are required' });
-    }
+		res.send({
+			message: '(1) BP created successfully!',
+			postId: result.insertId,
+			user: req.user,
+		});
 
-    await pool.getConnection();
-
-    const [result] = await pool.query(
-      'INSERT INTO blog_posts (user_id, title, location, audio, photos, tags, content) VALUES (?, ?, ?, ?, ?, ?, ?)',
-      [user_id, newBpTitle, newBpLocation, newBpAudio, newBpPhotos, newBpTags, newBpContent]
-    );
-
-    await pool.releaseConnection();
-
-    // res.redirect('../blog/blog.html');
-    res.redirect('../../test-blog/');
-
-    // res.send({
-    //   message: '(1) Blog post created successfully!',
-    //   postId: result.insertId,
-    //   location: '/blog/blog.html',
-    //   redirectUrl: 'blog/blog.html'
-    // });
-  } catch (error) {
-    console.error('Blog post creation error:', error);
-    res.status(500).json({ error: 'Failed to create blog post' });
-  }
-  next();
+	} catch (error) {
+		connection?.release();
+		console.error('Netjournal creation error:', error);
+		res.status(500).json({ error: 'Failed to create note' });
+	}
 });
+
 router.get('/', async (req, res) => {
-  const closeout = req.body.message;
-  console.log("hi")
-  res.send(closeout);
-});
+	console.log('BLOG API: [=====| GET / (public) |==========>');
+	let connection;
+	if (!req.user) {
+		console.log("No user.");
+	};
 
-// Get all blog posts (public)
+	try {
+		connection = await pool.getConnection();
 
-// Get a single blog post
-router.get('/read/:id', async (req, res, next) => {
-  console.log('Blog API: router.get(`/read/:id`) [res.send(req.params)]');
-  console.log('These are simply the request parameters.');
-  res.send(req.params);
-  next();
+		const [posts] = await connection.execute(
+			'SELECT bp.id, bp.title, bp.location, bp.audio, bp.photos, bp.tags, bp.content, bp.created_at, u.username FROM blog_posts bp JOIN users u ON bp.user_id = u.id ORDER BY bp.created_at DESC'
+		);
+
+		connection.release();
+
+		const parsedPosts = posts.map(note => ({
+			...note,
+		}));
+
+		res.json(parsedPosts);
+	} catch (error) {
+		connection?.release();
+		console.error('BP fetch error:', error);
+		res.status(500).json({ error: 'Failed to fetch posts.' });
+	}
 });
-// Update a blog post (owner only)
-// ^ Former: `SELECT bp.*, u.username FROM blog_posts bp JOIN users u ON bp.user_id = u.id WHERE bp.id = ?`
-// ^ const id = parseInt(req.params.id).toFixed(0);
 
 router.get('/all/:username', cookieJwtAuth, async (req, res) => {
-  console.log('Blog API: router.get(`/all/:username`) [const parsedPosts = posts.map(post => ({...post, }));]');
+	console.log('Blog API: router.get(`/all/:username`) [const parsedPosts = posts.map(post => ({...post, }));]');
 
-  try {
-    if (!req.user.payload.username) {
-      console.log("Not a user.");
-      return res.status(404).json({ error: "Not a user." });
-    }
-    const currentUser = req.user.payload.username;
-    console.log(currentUser);
+	try {
+		if (!req.user.payload.username) {
+			console.log("Not a user.");
+			return res.status(404).json({ error: "Not a user." });
+		}
+		const currentUser = req.user.payload.username;
+		console.log(currentUser);
 
-    await pool.getConnection();
+		await pool.getConnection();
 
-    const [posts] = await pool.execute(
-      'SELECT bp.id, bp.title, bp.location, bp.tags, bp.photos, bp.audio, bp.content, bp.created_at, u.username FROM blog_posts bp JOIN users u ON bp.user_id = u.id ORDER BY bp.created_at DESC'
-    );
+		const [posts] = await pool.execute(
+			'SELECT bp.id, bp.title, bp.location, bp.tags, bp.photos, bp.audio, bp.content, bp.created_at, u.username FROM blog_posts bp JOIN users u ON bp.user_id = u.id ORDER BY bp.created_at DESC'
+		);
 
-    const [postLengths] = await pool.execute(
-      'SELECT COUNT(*) AS postCount FROM blog_posts bp JOIN users u ON bp.user_id = u.id WHERE u.username = ?',
-      [currentUser]
-    );
+		const [postLengths] = await pool.execute(
+			'SELECT COUNT(*) AS postCount FROM blog_posts bp JOIN users u ON bp.user_id = u.id WHERE u.username = ?',
+			[currentUser]
+		);
 
-    console.log("Post lengths: " + postLengths[0].postCount);
+		console.log("Post lengths: " + postLengths[0].postCount);
 
-    // ! Store the post count in req.blog for later use
-    req.blog = {
-      posts: posts,
-      postCount: postLengths[0].postCount
-    };
+		// ! Store the post count in req.blog for later use
+		req.blog = {
+			posts: posts,
+			postCount: postLengths[0].postCount
+		};
 
-    // ! Parse JSON fields
-    const parsedPosts = posts.map(post => ({
-      ...post,
-    }));
-    //  tags: post.tags ? JSON.parse(post.tags) : [],
-    // content: post.content ? markdownMarkup(post.content) : ''
-    // console.log(content + 'This is content, ' + typeof content + 'This is content type, ' + typeof post.content + 'This is post.content type');
-    pool.releaseConnection();
-    res.json(parsedPosts);
-  } catch (error) {
-    console.error('Blog fetch error:', error);
-    res.status(500).json({ error: 'Failed to fetch blog posts' });
-  }
+		// ! Parse JSON fields
+		const parsedPosts = posts.map(post => ({
+			...post,
+		}));
+		//  tags: post.tags ? JSON.parse(post.tags) : [],
+		// content: post.content ? markdownMarkup(post.content) : ''
+		// console.log(content + 'This is content, ' + typeof content + 'This is content type, ' + typeof post.content + 'This is post.content type');
+		pool.releaseConnection();
+		res.json(parsedPosts);
+	} catch (error) {
+		console.error('Blog fetch error:', error);
+		res.status(500).json({ error: 'Failed to fetch blog posts' });
+	}
 });
 
 router.get('/all', async (req, res) => {
-  console.log('Blog API: router.get(`/all`) [const parsedPosts = posts.map(post => ({...post, }));]');
+	console.log('Blog API: router.get(`/all`) [const parsedPosts = posts.map(post => ({...post, }));]');
 
-  if (req.message) {
-    console.log(message);
-  }
-  try {
-    await pool.getConnection();
+	if (req.message) {
+		console.log(message);
+	}
+	try {
+		await pool.getConnection();
 
-    const [posts] = await pool.execute(
-      'SELECT bp.id, bp.title, bp.location, bp.audio, bp.photos, bp.tags, bp.content, bp.created_at, u.username FROM blog_posts bp JOIN users u ON bp.user_id = u.id ORDER BY bp.created_at DESC'
-    );
+		const [posts] = await pool.execute(
+			'SELECT bp.id, bp.title, bp.location, bp.audio, bp.photos, bp.tags, bp.content, bp.created_at, u.username FROM blog_posts bp JOIN users u ON bp.user_id = u.id ORDER BY bp.created_at DESC'
+		);
 
-    pool.releaseConnection();
-    console.log("Connection released; checking posts length:", posts.length);
+		pool.releaseConnection();
+		console.log("Connection released; checking posts length:", posts.length);
 
-    // ! Parse JSON fields
-    const parsedPosts = posts.map(post => ({
-      ...post,
-    }));
-    // tags: post.tags ? JSON.parse(post.tags) : []
+		// ! Parse JSON fields
+		const parsedPosts = posts.map(post => ({
+			...post,
+		}));
+		// tags: post.tags ? JSON.parse(post.tags) : []
 
-    res.json(parsedPosts);
-  } catch (error) {
-    console.error('Blog fetch error:', error);
-    res.status(500).json({ error: 'Failed to fetch blog posts' });
-  }
+		res.json(parsedPosts);
+	} catch (error) {
+		console.error('Blog fetch error:', error);
+		res.status(500).json({ error: 'Failed to fetch blog posts' });
+	}
 });
 
 router.get('/:id', async (req, res) => {
-  console.log('Blog API: router.get(`/:id`) [const id = req.params.id]');
-  try {
-    const id = parseInt(req.params.id).toFixed(0);
-    console.log("Fetching blog post with ID:", id);
-    console.log("Id type:", typeof id);
+	console.log('Blog API: router.get(`/:id`) [const id = req.params.id]');
+	try {
+		const id = parseInt(req.params.id).toFixed(0);
+		console.log("Fetching blog post with ID:", id);
+		console.log("Id type:", typeof id);
 
-    await pool.getConnection();
-    console.log("Getting connection; checking type:")
-    const [posts] = await pool.execute(
-      `SELECT bp.id, bp.title, bp.location, bp.audio, bp.photos, bp.tags, bp.content, bp.created_at FROM blog_posts bp WHERE bp.id = ?`
-      , [id]
-    );
+		await pool.getConnection();
+		console.log("Getting connection; checking type:")
+		const [posts] = await pool.execute(
+			`SELECT bp.id, bp.title, bp.location, bp.audio, bp.photos, bp.tags, bp.content, bp.created_at FROM blog_posts bp WHERE bp.id = ?`
+			, [id]
+		);
 
-    pool.releaseConnection();
-    console.log("Connection released; checking posts length:", posts.length);
-    if (posts.length === 0) {
-      return res.status(404).json({ error: 'Blog post not found' });
-    }
+		pool.releaseConnection();
+		console.log("Connection released; checking posts length:", posts.length);
+		if (posts.length === 0) {
+			return res.status(404).json({ error: 'Blog post not found' });
+		}
 
-    const parsedPost = posts.map(post => ({
-      ...post,
-    }));
-    console.log(parsedPost);
+		const parsedPost = posts.map(post => ({
+			...post,
+		}));
+		console.log(parsedPost);
 
-    res.json(parsedPost);
-  } catch (error) {
-    console.error('Blog fetch error:', error);
-    res.status(500).json({ error: 'Failed to fetch blog post' });
-  }
+		res.json(parsedPost);
+	} catch (error) {
+		console.error('Blog fetch error:', error);
+		res.status(500).json({ error: 'Failed to fetch blog post' });
+	}
 });
-router.put('/:id', cookieJwtAuth, async (req, res) => {
-  try {
-    const updateBpId = parseInt(req.params.id).toFixed(0);
-    const { updateBpTitle, updateBpLocation, updateBpAudio, updateBpPhotos, updateBpTags, updateBpContent } = req.body;
-    const user_id = req.user.payload.id;
 
-    await pool.getConnection();
+router.put('/update/:id', cookieJwtAuth, async (req, res) => {
+	console.log('BLOG API: [=====| PUT :id |==========>');
+	const id = Number.parseInt(req.params.id);
+	const userId = req.user?.id;
+	if (!Number.isInteger(id) || id < 1) {
+		return res.status(400).json({ error: 'Invalid BP ID' });
+	}
 
-    // Check ownership
-    const [posts] = await pool.execute(
-      'SELECT user_id FROM blog_posts WHERE id = ?',
-      [updateBpId]
-    );
+	if (!userId) {
+		return res.status(401).json({ error: 'Unauthorized' });
+	}
+	let connection;
 
-    if (posts.length === 0) {
-      pool.releaseConnection();
-      return res.status(404).json({ error: 'Blog post not found' });
-    }
+	try {
+		connection = await pool.getConnection();
+		const updateBpId = parseInt(req.params.id).toFixed(0);
+		const {
+			updateBpTitle: title,
+			updateBpLocation: location,
+			updateBpAudio: audio,
+			updateBpPhotos: photos,
+			updateBpTags: tags,
+			updateBpContent: content
+		} = req.body;
 
-    if (posts[0].user_id !== user_id) {
-      pool.releaseConnection();
-      return res.status(403).json({ error: 'Unauthorized' });
-    }
+		// Check ownership
+		const [posts] = await pool.execute(
+			'SELECT user_id FROM blog_posts WHERE id = ?',
+			[updateBpId]
+		);
 
-    await pool.execute(
-      'UPDATE blog_posts SET title = ?, location = ?, audio = ?, photos = ?, tags = ?, content = ? WHERE id = ?',
+		if (posts.length === 0) {
+			connection.release();
+			return res.status(404).json({ error: 'BP not found' });
+		}
 
-      [updateBpTitle, updateBpLocation, updateBpAudio, updateBpPhotos, updateBpTags, updateBpContent, updateBpId]
-    );
+		if (Number(posts[0].user_id) !== userId) {
+			connection.release();
+			return res.status(403).json({ error: 'Unauthorized' });
+		}
 
-    pool.releaseConnection();
+		if (posts.length === 0) {
 
-    res.json({ message: 'Blog post updated successfully' });
-  } catch (error) {
-    console.error('Blog update error:', error);
-    res.status(500).json({ error: 'Failed to update blog post' });
-  }
+			await connection.execute(
+				'UPDATE blog_posts SET title = ?, location = ?, audio = ?, photos = ?, tags = ?, content = ? WHERE id = ?',
+				[title, location, audio, photos, tags, content, updateBpId]
+			);
+		}
+		connection.release();
+
+		res.send('Netjournal updated successfully');
+	} catch (error) {
+		connection?.release();
+		console.error('Blog update error:', error);
+		res.status(500).json({ error: 'Failed to update blog post' });
+	}
 });
 // Delete a blog post (owner only)
 router.delete('/:id', cookieJwtAuth, async (req, res) => {
-  try {
-    const deleteBpId = parseInt(req.params.id).toFixed(0);
-    const user_id = req.user.payload.id;
-    console.log("Fetching delete param:", deleteBpId);
-    console.log("Id type:", typeof deleteBpId);
+	console.log('BLOG API: [=====| DELETE :id |==========>');
+	let connection;
+	try {
+		const { id } = req.params;
+		const user_id = req.user.id;
 
-    await pool.getConnection();
+		connection = await pool.getConnection();
 
-    // Check ownership
-    const [posts] = await pool.execute(
-      'SELECT user_id FROM blog_posts WHERE id = ?',
-      [deleteBpId]
-    );
+		// Check ownership
+		const [posts] = await connection.execute(
+			'SELECT user_id FROM blog_posts WHERE id = ?',
+			[id]
+		);
 
-    if (posts.length === 0) {
-      pool.releaseConnection();
-      return res.status(404).json({ error: 'Blog post not found' });
-    }
+		if (posts.length === 0) {
+			connection.release();
+			return res.status(404).json({ error: 'Note not found' });
+		}
 
-    if (posts[0].user_id !== user_id) {
-      pool.releaseConnection();
-      return res.status(403).json({ error: 'Unauthorized' });
-    }
+		if (posts[0].user_id !== user_id) {
+			connection.release();
+			return res.status(403).json({ error: 'Unauthorized' });
+		}
 
-    await pool.execute('DELETE FROM blog_posts WHERE id = ?', [deleteBpId]);
+		await connection.execute('DELETE FROM blog_posts WHERE id = ?', [id]);
 
-    pool.releaseConnection();
+		connection.release();
 
-    res.json({ message: 'Blog post deleted successfully' });
-  } catch (error) {
-    console.error('Blog delete error:', error);
-    res.status(500).json({ error: 'Failed to delete blog post' });
-  }
+		res.send('BP deleted successfully');
+	} catch (error) {
+		connection?.release();
+		console.error('Note delete error:', error);
+		res.status(500).json({ error: 'Failed to delete note' });
+	}
 });
 
 module.exports = router;

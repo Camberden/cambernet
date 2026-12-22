@@ -48,8 +48,8 @@
 	<title>Chrispy's Vault</title>
 </head>
 
-<body style="max-height: 200vh; overflow-x: hidden !important;" hx-get="../compon/tube.html" hx-target="nav"
-	hx-trigger="load" hx-swap="afterend">
+<body style="max-height: 200vh; overflow-x: hidden !important;" hx-get="../compon/tube.html" hx-target="this"
+	hx-trigger="load" hx-swap="beforeend" style="height:200vh; overflow-x: hidden">
 
 	<nav hx-get="/nav.html" hx-target="this" hx-trigger="load" hx-swap="innerHTML" x-bg></nav>
 
@@ -79,8 +79,11 @@
 		singleNoteContent: '',
 		singleNoteAll: '',
 		singleNote: [],
-		jsonNote: {},
 		totalNotes: [],
+		loadNoteAudioOnSelect: true,
+		toggleNoteAudioOnSelect(){
+			this.loadNoteAudioOnSelect = ! this.loadNoteAudioOnSelect;
+		},
 		notesUniqueYears: ['2024', '2025', '2026'],
 		notesUniqueTags: ['blogging', 'cmbr', 'philosophy', 'venting'],
 		allTags: [],
@@ -91,9 +94,55 @@
 		tagValue: '',
 		singleNoteOpen: false,
 		loadingNotes: false,
+		purgeInterval: function() {
+		CMBRutil.killInterval(CMBRutil.interval);
+		},
+		mdEntries: {},
+		mdSelected: '# Markdown Selected!',
+		markedTest: '# Marked Test! \n ## Starter \n > blockquote with greater than \n ~tilde strikethrough~ \n ',
+		markedTest1: '# Heading 1 \n ## Heading 2 \n > blockquote with greater than \n ~tilde strikethrough~ \n ',
+		markedTest2: '### Heading 3 \n #### Heading 4 \n _underscore_ \n `backticks` ',
+		markedTest3: '**strong?** \n <ins>ins underline</ins> \n === triple equals ===',
+		dlEntry: [],
+		dlArray: [],
+		ddTags: [],
+		dldtLitem: 1,
+		propertiesRefreshed: true,
+		togglePropertiesRefreshed: function(){
+		this.propertiesRefreshed = ! this.propertiesRefreshed;
+		console.log(this.propertiesRefreshed);
+		},
+		markedFileParse: function (mdFile) {
+			this.togglePropertiesRefreshed();
+			this.ddTags = [];
+			fetch(mdFile).then( response => response.text()).then( (result) => {
+				var parsedMd = marked.parse(result);
+				document.querySelector('#mdSlot').innerHTML = parsedMd;
+			});
+
+			const loadFrontmatter = setTimeout(() => {
+			try {
+				this.dlArray = document.getElementsByTagName('DL')[0].innerHTML;
+				this.dlEntry = Array.from(this.dlArray.split('\n'));
+			} catch (error) {
+				console.log(this.dlEntry);
+			}
+			let j = 1;
+			for (let i = 0; i < this.dlEntry.length; i++) { if (i> 0 && this.dlEntry[i - j].includes('tags')) {
+				if (!this.dlEntry[i].includes('<dt>')) {
+					this.ddTags[j - 1] = i;
+					j++;
+				};
+				};
+			};
+				clearTimeout(loadFrontmatter);
+				this.togglePropertiesRefreshed();
+			}, 1000);
+		},
 		markedLineParse: function (mdLine) {
 			return marked.parse(mdLine);
 		},
+		classTags: [],
 		toggleSingleNoteOpen(){
 			this.singleNoteOpen = ! this.singleNoteOpen;
 		},
@@ -121,10 +170,11 @@
 				this.singleNoteContent = note.content || 'empty';
 				this.singleNoteCreatedAt = note.created_at || '';
 				this.singleNoteUpdatedAt = note.updated_at || '';
-				let tubeIdStart = this.singleNoteAudio.split('v=')[1];
-
-				tubeVideoIdentity = tubeIdStart;
-				loadTubeVideo(tubeVideoIdentity);
+				if (this.loadNoteAudioOnSelect) {
+					let tubeIdStart = this.singleNoteAudio.split('v=')[1];
+					tubeVideoIdentity = tubeIdStart;
+					loadTubeVideo(tubeVideoIdentity);
+				};
 				routed = true;
 			} catch (error) {
 				if (typeof note !== Object) {
@@ -141,10 +191,11 @@
 		toggleRouteFlagged: function() {
 			this.routeFlagged = ! this.routeFlagged;
 		}
-	}" class="index-grid">
+		}" class="index-grid">
 
 		<!-- % c1, r2, u3, d4 % -->
-		<article class="cmbr-item hr-push-up" x-data="{ active: 0 }" x-init="allNotes = getAllNotesByUser();"
+		<article class="cmbr-item hr-push-up" x-data="{ active: 0 }"
+			x-init="allNotes = getAllNotesByUser(); $watch('allNotes', value => console.log('All Notes Updated.'))"
 			@submittal="active = 0;  $nextTick(() => { allNotes = getAllNotesByUser(); });">
 
 			<hr class=" hr-push-up">
@@ -240,23 +291,23 @@
 		<section class="cmbr-item">
 			<div>
 				<heading>
-					<div x-show="routeFlagged" class="grid-col-1">
-						<span class="lora-bold flexfixed-row" x-text="'CMBR Note Loaded'"></span>
-						<span class="nmro" x-html="noteSelection + '&emsp14;Selected'"></span>
+					<div x-show="routeFlagged" class="grid-col-1 flex-table-r">
+						<span class="lora-bold" x-text="'CMBR Note Loaded'"></span>
+						<span class="nmro" x-html="noteSelection + '&emsp14;&rarr;&emsp14;Selected'"></span>
 					</div>
 					<div x-show=" !routeFlagged" class="grid-col-1">
 						<h1 class="lora-bold flexfixed-row" x-text="'CMBR Notes Despository'"></h1>
 						<i class="flexfixed-row nmro" x-text="'Browse below &downarrow;'"></i>
 					</div>
 				</heading>
-				<div>
-					<select id=" blog-post-year-select">
+				<div class="flex-table-r">
+					<select id=" blog-post-year-select" disabled>
 						<option value="all-years">All Years</option>
 						<template x-for="item in notesUniqueYears">
 							<option x-text="item"></option>
 						</template>
 					</select>
-					<select id="blog-post-tags-select">
+					<select id="blog-post-tags-select" disabled>
 						<option value="all-tags">All Tags</option>
 						<template x-for="item in notesUniqueTags">
 							<option x-text="item"></option>
@@ -298,7 +349,40 @@
 			</div>
 
 		</section>
+		<section class="dashboard-grid"
+			x-init="mdEntries = $get('/api/media/netjournal'); $watch('ddTags', value => (classTags = value))">
+			<div class=" dashboard-item">
+				<h1 x-html="'MD Doclists'"></h1>
+				<div class="flexfixed-row">
+					<template x-for="(item, index) in mdEntries" :key="item">
+						<button class="cmbr-button" style="min-width: 2rem;"
+							x-text="(index + 1 )+ ': ' + item.substring(item.lastIndexOf('/') + 1, item.lastIndexOf('.'))"
+							@click="markedFileParse('/depository/netjournal/' + item)"></button>
+					</template>
+				</div>
+				<div class=" cmbr-item cmbr-item-center" style="max-width: 100%;">
+					<div id="cmbrEntry" class="blogging-font">
+						<slot id="mdSlot"></slot>
+						<hr>
+					</div>
+				</div>
+				<div class="cmbr-item vt323 affection grid-col-1" style="border: 0.3rem solid inset; min-height: 20rem;"
+					x-effect="$watch('ddTags', value => (classTags = value))" x-show="propertiesRefreshed"
+					x-transition.duration.1000ms>
+					<template x-for="(item, index) in dlEntry" :key="item">
+						<div>
+							<template x-if="item !== ''">
+								<div x-html="item" :class="classTags.includes(index) ? 'chrispy' : ''">
+								</div>
+								<!-- <span :style="classTags.includes(index) ? 'border: 0.2rem ridge var(--cmbr-input-border-color);' : 'border: 0.2rem ridge transparent;'"></span> -->
+							</template>
+
+						</div>
+					</template>
+				</div>
+		</section>
 	</main>
+
 
 
 </body>

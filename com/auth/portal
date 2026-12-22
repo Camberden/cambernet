@@ -68,21 +68,22 @@
 					<hr x-show="postedUserShow" class="hr-groove-top">
 					<div x-show="postedUserShow === true" x-transition>
 						<template x-for="item in postedUser" :key="index">
-							<dl>
-								<dt x-text="'User'"></dt>
-								<dd class="rarr" x-html="item.name"
-									x-effect="Alpine.store('settings').name = item.name; console.log(item.name);">
-								</dd>
-								<dt x-text="'Account'"></dt>
-								<dd class="nmro" x-html="item.id"
-									x-effect="Alpine.store('settings').id = item.id; console.log(item.id);">
-								</dd>
-								<dt x-text="'Status'"
-									x-effect="Alpine.store('settings').isAuthenticated = item.isAuthenticated; console.log(item.isAuthenticated);">
-								</dt>
-								<dd class="rarr" x-text="item.isAuthenticated">
-								</dd>
-							</dl>
+							<div>
+								<div><b class="rarr" x-text="'User'"></b>
+									<var x-html="item.name" x-effect="Alpine.store('settings').name = item.name"></var>
+								</div>
+								<div><b class="rarr" x-text="'Account'"></b>
+									<var class="nmro" x-html="item.id" x-effect="Alpine.store('settings').id = item.id">
+									</var>
+								</div>
+								<div>
+									<b class=" rarr" x-text="'Status'"
+										x-effect="Alpine.store('settings').isAuthenticated = item.isAuthenticated">
+									</b>
+									<var x-text="item.isAuthenticated ? 
+				'Logged in.' : 'Logged out.'" :style="item.isAuthenticated ? 'color: forestgreen;' : 'color: indianred;'">
+									</var>
+								</div>
 						</template>
 					</div>
 					<!-- $nextTick(()=> { console.table({'POSTED USER': postedUser},{'Showing...': postedUserShow}) });"> -->

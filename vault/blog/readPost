@@ -1,0 +1,16 @@
+<div id="blog-post-target" class="blogging-font" style="background-color: var(--cmbr-blass);"
+	x-effect="htmx.process($el)">
+	<div>
+		<p x-text="singleBPCreatedAt.substring(0, singleBPCreatedAt.indexOf('T'))">August 11th, 2024</p>
+		<p x-text="singleBPLocation">Chapel Hill Suite</p>
+		<p class="hrs"
+			x-text="singleBPCreatedAt.substring(singleBPCreatedAt.indexOf('T') + 1, singleBPCreatedAt.lastIndexOf(':')).replace(':', '')">
+			2200HRS</p>
+	</div>
+	<div id="blog-post-body" @intersect="htmx.process($el)">
+		<p x-html="markedLineParse(singleBPContent)"></p>
+
+		<slot id="mdslot"></slot>
+
+	</div>
+</div>

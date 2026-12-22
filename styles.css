@@ -166,8 +166,8 @@ LIGHT & DARK MODES
 /* |=====| DARK |=====| */
 [data-theme="dark"] {
 	/* ? Fonts & Links ? */
-	--font-color: whitesmoke;
-	/* --font-color: var(--cmbr-blue); */
+	/* --font-color: whitesmoke; */
+	--font-color: var(--cmbr-blue);
 	--link-color: var(--cmbr-orange);
 	--section-title: var(--cmbr-blue);
 	--section-title-line: var(--cmbr-indigo);
@@ -188,6 +188,7 @@ LIGHT & DARK MODES
 	--cmbr-input-font: Lora;
 	--cmbr-input-focus-color: chartreuse;
 	--cmbr-input-border-color: cornflowerblue;
+
 }
 
 /* |=====| LEGACY |=====| */
@@ -1717,6 +1718,12 @@ select {
 	/* color: burlywood; */
 	border: 0.3rem ridge black;
 	border-color: var(--cmbr-input-border-color);
+}
+
+select:disabled {
+	cursor: not-allowed;
+	color: darkslategrey;
+	border-color: grey;
 }
 
 select:hover {

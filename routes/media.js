@@ -157,7 +157,7 @@ router.get('/travel-photos', async (req, res) => {
 	try {
 		const togetFolder = './assets/travel-photos';
 		const fhouwdoughs = fs.readdirSync(togetFolder);
-		console.log("fuck the what")
+		console.log("|==[][FS][][ TRAVEL ][][GET][]==|")
 		if (fhouwdoughs) {
 			console.log("Sending Travel Fhouwdoughs...");
 			res.json(fhouwdoughs);
@@ -171,7 +171,7 @@ router.get('/reference-docs', async (req, res) => {
 	try {
 		const togetFolder = './assets/reference-docs';
 		const fhouwdoughs = fs.readdirSync(togetFolder);
-		console.log("fuck the what")
+		console.log("|==[][FS][][ REFDOCS ][][GET][]==|")
 		if (fhouwdoughs) {
 			console.warn("Sending Refdocs...");
 			res.json(fhouwdoughs);
@@ -186,7 +186,7 @@ router.get('/fantasy-graphics', async (req, res) => {
 	try {
 		const togetFolder = './assets/fantasy-graphics';
 		const fhouwdoughs = fs.readdirSync(togetFolder);
-		console.log("fuck the what")
+		console.log("|==[][FS][][ FANTASY ][][GET][]==|")
 		if (fhouwdoughs) {
 			console.warn("Sending...");
 			res.json(fhouwdoughs);
@@ -201,7 +201,22 @@ router.get('/artifacts', async (req, res) => {
 	try {
 		const togetFolder = './assets/artifacts';
 		const fhouwdoughs = fs.readdirSync(togetFolder);
-		console.log("fuck the what")
+		console.log("|==[][FS][][ ARTIFACTS ][][GET][]==|")
+		if (fhouwdoughs) {
+			console.warn("Sending...");
+			res.json(fhouwdoughs);
+		}
+	} catch (err) {
+		console.error('Media send issue: ' + err);
+		res.status(500).json({ error: 'Did not get media' });
+	}
+});
+router.get('/netjournal', async (req, res) => {
+	console.log("Netjournal Access")
+	try {
+		const togetFolder = './depository/netjournal';
+		const fhouwdoughs = fs.readdirSync(togetFolder);
+		console.log("|==[][FS][][ NETJOURNAL ][][GET][]==|")
 		if (fhouwdoughs) {
 			console.warn("Sending...");
 			res.json(fhouwdoughs);

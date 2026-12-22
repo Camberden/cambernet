@@ -4,19 +4,23 @@
 
 	<div>
 		<template x-for="(item, index) in user" :key="index">
-			<dl>
-				<dt class="rarr" x-text="'User'"></dt>
-				<dd x-html="item.name" x-effect="Alpine.store('settings').name = item.name"></dd>
-				<dt class="rarr" x-text="'Account'"></dt>
-				<dd class="nmro" x-html="item.id" x-effect="Alpine.store('settings').id = item.id">
-				</dd>
-				<dt class=" rarr" x-text="'Status'"
-					x-effect="Alpine.store('settings').isAuthenticated = item.isAuthenticated">
-				</dt>
-				<dd x-text="item.isAuthenticated ? 
+			<div>
+				<div><b class="rarr" x-text="'User'"></b>
+					<var x-html="item.name" x-effect="Alpine.store('settings').name = item.name"></var>
+				</div>
+				<div><b class="rarr" x-text="'Account'"></b>
+					<var class="nmro" x-html="item.id" x-effect="Alpine.store('settings').id = item.id">
+					</var>
+				</div>
+				<div>
+					<b class=" rarr" x-text="'Status'"
+						x-effect="Alpine.store('settings').isAuthenticated = item.isAuthenticated">
+					</b>
+					<var x-text="item.isAuthenticated ? 
 				'Logged in.' : 'Logged out.'" :style="item.isAuthenticated ? 'color: forestgreen;' : 'color: indianred;'">
-				</dd>
-			</dl>
+					</var>
+				</div>
+			</div>
 		</template>
 	</div>
 </div>

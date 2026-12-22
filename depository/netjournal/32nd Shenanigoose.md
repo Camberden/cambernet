@@ -26,7 +26,7 @@ _Below are ideas for the page that may have otherwise been fleeting and reserved
 1. Generate all zones onLoad.
 2. FlyTo for zone selection!
 
-<hr>
+***
 
 ### Music Additions
 - Windwaker Great Sea: https://www.youtube.com/watch?v=FftDrweUNvc

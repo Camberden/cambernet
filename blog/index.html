@@ -3,10 +3,12 @@
 
 <head>
 	<meta charset="UTF-8" name="viewport" content="width=device-width, initial-scale=1.0">
-	<meta name="referrer" content="no-referrer" />
-	<link rel="shortcut icon" href="/images/cmbr-sig.svg">
-	<link rel="stylesheet" type="text/css" href="/styles.css" media="screen" />
-	<link rel="stylesheet" type="text/css" href="workspace.css" media="screen" />
+	<!-- <meta name="referrer" content="no-referrer" /> -->
+	<link rel="shortcut icon" href="../images/cmbr-sig.svg">
+	<link rel="stylesheet" type="text/css" href="../styles.css" media="screen" />
+	<link rel="stylesheet" type="text/css" href="../mediaquery.css" media="screen" />
+	<link rel="stylesheet" type="text/css" href="blog.css" media="screen" />
+
 	<!-- $ Leaflet JS $ -->
 	<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
 		integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
@@ -21,7 +23,7 @@
 	<script src="https://unpkg.com/tippy.js@6"></script>
 	<script src="https://unpkg.com/smoothscroll-polyfill@0.4.4/dist/smoothscroll.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.0.7/dist/js/splide.min.js"></script>
-	<!-- ! HTMX & Miscellaneous: Popper JS, Tippy JS, Smoothscroll JS !, Splide JS -->
+	<!-- ! HTMX & Miscellaneous: Popper JS, Tippy JS, Smoothscroll JS, Splide JS ! -->
 	<!-- ^ Alpine JS ^ -->
 	<script src="https://unpkg.com/@alpinejs/ui@3.x.x/dist/cdn.min.js"></script>
 	<script src="https://unpkg.com/alpinejs-fetch@latest/dist/api.min.js"></script>
@@ -44,86 +46,338 @@
 	<script src="https://cdn.jsdelivr.net/npm/dompurify@3.4/dist/purify.min.js"></script>
 	<!-- % Markdown Related: FullCalendar JS, SimpleMDE JS, Marked JS, DOM Purify JS % -->
 	<script src="/cmbr.js"></script>
-
-	<title>Chrispy's Blog</title>
+	<title>Chrispy's Netjournal</title>
 </head>
 
-<body data-theme="dark">
+<body data-theme="legacy">
 
-	<nav id="nav" hx-get="/nav.html" hx-target="#nav" hx-trigger="load" hx-swap="innerHTML" x-bg></nav>
+	<nav id="nav" hx-get="/nav.html" hx-target="this" hx-trigger="load" hx-swap="innerHTML" x-bg></nav>
 
-	<main id="blog-main" class="flex-grid-cmbr grid-col-1-3-1" x-data="{
-		}">
+	<main id="blog-main" class="cmbr-grid" style="padding-top: 6rem;" x-data="{
+	/** 
+	 * @var tubeVideoIdentity 
+	 * @borrows tubeVideoIdentity /compon/tube.html 
+	*/
+	BPSelection: 0,
+	BPListCount: 0,
+	allBPs: {},
+	/* // MODIFIED OR NEW BP VARIABLES // */
+	modBPId: '',
+	modBPTitle: '',
+	modBPLocation: '',
+	modBPCreatedAt: '',
+	modBPAudio: '',
+	modBPPhotos: '',
+	modBPTags: '',
+	modBPContent: '',
+	/* // SINGLE BP VARIABLES // */
+	singleBPId: '',
+	singleBPTitle: '',
+	singleBPLocation: '',
+	singleBPCreatedAt: '',
+	singleBPUpdatedAt: '',
+	singleBPAudio: '',
+	singleBPPhotos: '',
+	singleBPTags: '',
+	singleBPContent: '',
+	singleBPAll: '',
+	// BPModel: {
+	// 	id: elt.id,
+	// 	title: elt.title,
+	// 	location: elt.location,
+	// 	createdAt: elt.created_at,
+	// 	updatedAt: elt.updated_at,
+	// 	audio: elt.audio || null,
+	// 	photos: elt.photos || null,
+	// 	tags: elt.tags || null,
+	// 	content: elt.content
+	// },
+	singleBP: [],
+	newSingleBP: {},
+	jsonBP: {},
+	totalBPs: [],
+	BPsUniqueYears: ['2024', '2025', '2026'],
+	BPsUniqueTags: ['blogging', 'cmbr', 'philosophy', 'venting'],
+	tagValue: '',
+	singleBPOpen: false,
+	loadingBPs: false,
+	markedLineParse: function (mdLine) {
+		return marked.parse(mdLine);
+	},
+	toggleSingleBPOpen(){
+		this.singleBPOpen = ! this.singleBPOpen;
+	},
+	toggleLoadingBPs(){
+		this.loadingBPs = ! this.loadingBPs;
+	},
+	async getBPById(val){
+		return await $get(`/api/blog/${val}`);
+	},
+	async getAllBPs(){
+		return await $get(`/api/blog/`);
+	},
+	async getAllBPsByUser(){
+		return await $get(`/api/blog/all/${Alpine.store('settings').name}`);
+	},
+	routeBPSelection: function(bPost) {
+		let routed = false;
+		try {
+			this.singleBPId = bPost.id || '';
+			this.singleBPTitle = bPost.title || '';	
+			this.singleBPLocation = bPost.location || null;
+			this.singleBPAudio = bPost.audio || null;
+			this.singleBPPhotos = bPost.photos || null;
+			this.singleBPTags = bPost.tags || null;
+			this.singleBPContent = bPost.content || 'empty';
+			this.singleBPCreatedAt = bPost.created_at || '';
+			this.singleBPUpdatedAt = bPost.updated_at || '';
+			let tubeIdStart = this.singleBPAudio.split('v=')[1];
+			tubeVideoIdentity = tubeIdStart;
+			loadTubeVideo(tubeVideoIdentity);
+			changeCoordinates(CMBRutil.coordinates[this.singleBPLocation]);
+			routed = true;
+		} catch (error) {
+			if (typeof bPost !== Object) {
+				console.warn('Parameter is non-object: ' + bPost);
+			} else {
+				console.error(error);
+			}
+		} finally {
+			return routed;
+		}
+	},
 
+	routeFlagged: false,
+	toggleRouteFlagged: function() {
+		this.routeFlagged = ! this.routeFlagged;
+	}
+	
+	}" x-init="allBPs = getAllBPs(); $watch('allBPs', value => console.log('All BPs Updated.'))"
+		@submittal="active = 0;  $nextTick(() => { setTimeout(()=> { allBPs = getAllBPs(); clearTimeout();}, 1000); });">
 
 		<!-- % LEFT -->
-		<div class="blog-item" id="blog-post-listings">
-
-			<select id="blog-post-year-select">
-				<option value="all-years">All Years</option>
-			</select>
-			<br>
+		<div id="blog-post-listings" class="cmbr-item cmbr-item-left" @notify="routeBPSelection(newSingleBP);">
+			<heading>
+				<div class="grid-row-1-1-1" x-transition @intersect.1400ms="routeFlagged = ! routeFlagged">
+					<h1 class="lora-bold flexfixed-row" x-text="'CMBR Netjournal'"></h1>
+					<div x-show="routeFlagged" style="display:contents">
+						<i class="nmro flex-table-col-body" x-text="BPSelection + '&emsp14;Selected'"></i>
+					</div>
+					<div x-show="!routeFlagged" style="display:contents">
+						<i class="flexfixed-row" x-text="'for ' + Alpine.store('settings').name"></i>
+					</div>
+				</div>
+			</heading>
+			<hr class="hr-cmbr-dark-gradient">
+			<div>
+				<select id="blog-post-year-select" disabled>
+					<option value="all-years">All Years</option>
+					<template x-for="item in BPsUniqueYears">
+						<option x-text="item"></option>
+					</template>
+				</select>
+				<select id="blog-post-tags-select" disabled>
+					<option value="all-tags">All Tags</option>
+					<template x-for="item in BPsUniqueTags">
+						<option x-text="item"></option>
+					</template>
+				</select>
+			</div>
 			<hr class="hr-cmbr-dark-gradient">
 			<hr class="hr-groove-top">
 
-			<ul id="blog-post-list">
+			<!-- ! CHANGE BP SELECTION ! -->
+			<div @notify="routeFlagged = true">
 
-			</ul>
+				<ul id="blog-post-list" @route="
+			$dispatch('notify', { message: 'BP Content Changed!' })">
 
+
+					<template x-for="(BP, index) in allBPs" :key="index">
+
+						<li @click="BPSelection = Number(BP.id);
+					$dispatch('route', { 
+						content: [BP.id, BP.title, BP.created_at],
+				 })" :style="BP.id == BPSelection ? 'color: var(--cmbr-gold)' : 'inherit'">
+							<span class="nmro" x-text="BP.id + '&emsp14;' + BP.title"></span>
+							<!-- ? ROUTE TOTAL ITEMS IS FOR FUTURE INDEXING, PERHAPS ? -->
+						</li>
+					</template>
+
+				</ul>
+			</div>
+			<div style="display:contents;">
+				<template x-for="BP in $get('/api/blog/' + BPSelection);">
+					<output x-ref="BPLoadOutput" x-html="routeBPSelection(BP)"></output>
+				</template>
+			</div>
 			<hr class="hr-groove-bottom">
 			<hr class="hr-cmbr-dark-gradient">
-
 		</div>
+
+
 		<!-- % CENTER -->
-		<article id="blog-post-articles" class="blogging-font">
-			<hr class="hr-push-down">
-			<div class="blog-post-header">
-				<button id="previous-bp" class="blog-button cmbr-button-chrispy">Previous</button>
-				<button id="next-bp" class="blog-button cmbr-button-chrispy">Next</button>
-			</div>
-			<div x-show="!modifyingBp">
-				<div>
-					<p id="blog-post-date">August 11th, 2024</p>
-					<p id="blog-post-location">Chapel Hill Suite</p>
-					<p id="blog-post-time">2200HRS</p>
+		<article id="blog-post-articles" class="cmbr-item cmbr-item-center blogging-font" x-data="{
+		active: 0,
+		}">
+			<div class="blog-post-header flexfixed-row">
+				<div x-data="{
+					id: 1,
+					get modifying() {
+						return this.active === this.id
+					},
+					set modifying(value) {
+							this.active = value ? this.id : null
+					},
+				}">
+					<button class="cmbr-button-chrispy" x-text="'CREATE'"
+						:style="modifying ? 'border-color: inherit;' : 'border-color: black;'" :disabled="active === 3"
+						@click="modifying = ! modifying">
+					</button>
 				</div>
-				<div>
-					<p id="blog-post-body"></p>
+				<div x-data="{
+					id: 2,
+					get modifying() {
+						return this.active === this.id
+					},
+					set modifying(value) {
+							this.active = value ? this.id : null
+					},
+				}">
+					<button class="cmbr-button-chrispy" x-text="'READ'"
+						:style="modifying ? 'border-color: inherit;' : 'border-color: black;'"
+						:disabled="BPSelection === 0" @click="modifying = ! modifying"></button>
+				</div>
+				<div x-data="{
+					id: 3,
+					get modifying() {
+						return this.active === this.id;
+					},
+					set modifying(value) {
+							this.active = value ? this.id : null;
+					},
+				}">
+					<button class="cmbr-button-chrispy" x-text="'UPDATE'"
+						:style="modifying ? 'border-color: goldenrod;' : 'border-color: black;'"
+						:disabled="BPSelection === 0" @click="modifying = ! modifying">ENTRY
+						EDITOR</button>
+				</div>
+				<div x-data="{
+					id: 4,
+					get modifying() {
+						return this.active === this.id;
+					},
+					set modifying(value) {
+						this.active = value ? this.id : null;
+					},
+				}">
+					<button class="cmbr-button-chrispy" x-text="'DELETE'"
+						:style="modifying ? 'border-color: indianred;' : 'border-color: black;'"
+						:disabled="BPSelection === 0" @click="modifying = ! modifying">ENTRY
+						DELETION</button>
+				</div>
+			</div>
+			<div x-show="active===1" x-collapse x-cloak>
+				<div hx-get="/vault/blog/createPost" hx-trigger="intersect" hx-target="this" hx-swap="innerHTML"
+					@intersect="htmx.process($el);">
+				</div>
+
+			</div>
+			<div x-show="active===2" x-collapse x-cloak>
+				<div hx-get=" /vault/blog/readPost" hx-trigger="intersect" hx-target="this" hx-swap="innerHTML"
+					@intersect="htmx.process($el)">
+				</div>
+
+			</div>
+			<div x-show="active===3" x-collapse x-cloak>
+
+				<div hx-get="/vault/blog/updatePost" hx-trigger="intersect" hx-target="this"
+					hx-swap="innerHTML settle:500ms transition:true" @intersect="htmx.process($el)">
+				</div>
+			</div>
+			<div x-show="active===4" x-collapse x-cloak>
+
+				<div hx-get="/vault/blog/deletePost" hx-trigger="intersect" hx-target="this" hx-swap="innerHTML"
+					@intersect="htmx.process($el)">
 				</div>
 			</div>
 
+			<!--! Target !-->
+			<div id="blog-post-target" class="blogging-font" style="background-color: var(--cmbr-blass);"
+				@htmx.process($el);>
+				<div>
+					<p x-text="singleBPCreatedAt.substring(0, singleBPCreatedAt.indexOf('T'))">August 11th, 2024</p>
+					<p x-text="singleBPLocation">Chapel Hill Suite</p>
+					<p class="hrs"
+						x-text="singleBPCreatedAt.substring(singleBPCreatedAt.indexOf('T') + 1, singleBPCreatedAt.lastIndexOf(':'))">
+						2200HRS</p>
+					<br>
+				</div>
+				<div id="blog-post-body" @htmx.process($el);>
+					<p x-html="markedLineParse(singleBPContent)"></p>
 
+					<slot id="mdslot"></slot>
+				</div>
+			</div>
 		</article>
 
 		<!-- % RIGHT -->
-		<div class="blog-item" id="blog-post-media">
-			<h3>Post <span id="displayed-post"></span></h3>
-			<h4><span id="blog-post-title"></span></h4>
+		<div id="blog-post-media" class="cmbr-item cmbr-item-right">
 
+			<div>
+				<!-- <strong id="blog-post-title" x-text="singleBPTitle">
+			</strong>
 			<hr class="hr-cmbr-dark-gradient">
 			<hr class="hr-groove-top">
-
-			<div id="blog-tags">
-				<div id="blog-post-tags"></div>
+		</div> -->
+				<!-- <div style="max-height: 42rem; overflow-y: auto;">
+			<div id="blog-tags" class="button-grid-row">
+				<template x-for="tag of singleBPTags.split(',')">
+					<option class="chrispy cmbr-button" x-text="tag"></option>
+				</template>
 			</div>
-
-			<div id="blog-map"></div>
-
-			<div id="blog-photos">
+			<div id="blog-photos" @mouseenter="$tooltip(singleBPPhotos)" style="width:300px; height: 100px;"
+				:style="'outline: 0.2rem dotted burlywood; background-image: url(' + singleBPPhotos + ');'">
 			</div>
-
-			<div id="blog-music">
-				<!-- <div id="player"></div> -->
-				<div hx-get="../compon/tubeSlot" hx-target="this" hx-swap="outerHTML" hx-trigger="load"></div>
+			<div id="blog-music" style="outline: 0.2rem dotted mediumslateblue;">
+				<div hx-get="../compon/tubeSlot" hx-target="this" hx-swap="outerHTML" hx-trigger="load">
+					<img width="100" height="100" src="../images/squares-fade.svg" alt="loading..." cmbr-loading />
+				</div>
 			</div>
+		</div> -->
+				<div class="blog-post-header">
+					<h3 x-text="singleBPTitle" style="font-size: 1.2rem;"> </h3>
+				</div>
+				<i class="flexfixed-row" cmbr-right x-text="singleBPCreatedAt" style="font-size: 0.5rem;"></i>
+				<hr class="hr-cmbr-dark-gradient">
+				<hr class="hr-groove-top">
 
-			<hr class="hr-groove-bottom">
-			<hr class="hr-cmbr-dark-gradient">
-		</div>
+				<div id="blog-post-tags">
+					<template x-for="tag of singleBPTags.split(',')">
+						<span class="chrispy cmbr-button" x-text="tag.length > 3 ? tag : ''"></span>
+					</template>
+				</div>
+
+				<div x-ref="blogMap" id="blog-map">
+					<!-- <samp x-text="singleBPLocation"></samp> -->
+				</div>
+
+				<div id="blog-photos" :style="'background: url(' + singleBPPhotos + ');'">
+				</div>
+
+				<div id="blog-music">
+					<div hx-get="../compon/tubeSlot" hx-target="this" hx-swap="outerHTML" hx-trigger="load">
+						<img width="100" height="100" src="../images/squares-fade.svg" alt="loading..." cmbr-loading />
+					</div>
+				</div>
+
+				<hr class="hr-groove-bottom">
+				<hr class="hr-cmbr-dark-gradient">
+				<div>
+				</div>
 
 	</main>
 
-	<script src="blog-data.js"></script>
 	<script src="blog.js"></script>
 
 </body>
