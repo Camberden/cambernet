@@ -67,6 +67,34 @@ router.post('/upload', generalFileUpload, function (req, res) {
 	res.send('Uploaded');
 });
 
+router.post('/upload/wallpaper', destinationWALLPAPERS.single('wallpaper'), function (req, res) {
+	console.log(req.file.path);
+	if (!req.file) {
+		console.log('Uploading...');
+	}
+	res.send('Uploaded');
+});
+router.post('/upload/travel', destinationTRAVEL.single('travel'), function (req, res) {
+	console.log(req.file.path);
+	if (!req.file) {
+		console.log('Uploading...');
+	}
+	const itemLocation = req.file.path;
+	res.send(itemLocation);
+});
+router.post('/upload/refdocs', destinationTRAVEL.single('refdoc'), function (req, res) {
+	if (!req.file) {
+		console.log('Uploading...');
+	}
+	res.send('Uploaded');
+});
+router.post('/upload/expeditionary', destinationEXPEDITIONARY.single('expeditionary'), function (req, res) {
+	if (!req.file) {
+		console.log('Uploading...');
+	}
+	res.send('Uploaded');
+});
+
 router.post('/upload/heic', destinationHEIC.single('heic-photo'), function (req, res) {
 	if (!req.file) {
 		return res.status(400).send('No file uploaded');
@@ -115,47 +143,45 @@ router.get('/uploads', async (req, res) => {
 });
 
 router.delete('/uploads/:pathway', async (req, res) => {
-	const { pathway } = req.params;
-	unlink(pathway, (err) => {
-		if (err) throw err;
-		res.send('Deleted: ' + pathway);
+	const { pathway } = req.file.path;
+	fs.unlink(req.file.path, (err) => {
+		if (err) {
+			console.error('File cleanup failed:', err);
+		} else {
+			console.log('Uploaded file cleaned up successfully');
+		}
 	});
 })
-router.get('/travel-photos', async (req, res, next) => {
+router.get('/travel-photos', async (req, res) => {
 	console.log("Travel Photos Access")
 	try {
 		const togetFolder = './assets/travel-photos';
 		const fhouwdoughs = fs.readdirSync(togetFolder);
 		console.log("fuck the what")
 		if (fhouwdoughs) {
-			console.log("fhouwdough senn ding prawsess...");
-
+			console.log("Sending Travel Fhouwdoughs...");
 			res.json(fhouwdoughs);
-			next();
 		}
 	} catch (err) {
 		console.error("Issue");
-		next();
 	}
 });
-router.get('/reference-docs', async (req, res, next) => {
+router.get('/reference-docs', async (req, res) => {
 	console.log("Reference Docs Access")
 	try {
 		const togetFolder = './assets/reference-docs';
 		const fhouwdoughs = fs.readdirSync(togetFolder);
 		console.log("fuck the what")
 		if (fhouwdoughs) {
-			console.warn("senn dingh fhouwdough prawsess...");
-
+			console.warn("Sending Refdocs...");
 			res.json(fhouwdoughs);
-			next();
 		}
 	} catch (err) {
-		console.error("Issue");
-		next();
+		console.error('Media send issue: ' + err);
+		res.status(500).json({ error: 'Did not get media' });
 	}
 });
-router.get('/fantasy-graphics', async (req, res, next) => {
+router.get('/fantasy-graphics', async (req, res) => {
 	console.log("Fantasy Graphics Access")
 	try {
 		const togetFolder = './assets/fantasy-graphics';
@@ -164,14 +190,13 @@ router.get('/fantasy-graphics', async (req, res, next) => {
 		if (fhouwdoughs) {
 			console.warn("Sending...");
 			res.json(fhouwdoughs);
-			next();
 		}
 	} catch (err) {
-		console.error("Issue");
-		next();
+		console.error('Media send issue: ' + err);
+		res.status(500).json({ error: 'Did not get media' });
 	}
 });
-router.get('/artifacts', async (req, res, next) => {
+router.get('/artifacts', async (req, res) => {
 	console.log("Artifacts Access")
 	try {
 		const togetFolder = './assets/artifacts';
@@ -180,14 +205,13 @@ router.get('/artifacts', async (req, res, next) => {
 		if (fhouwdoughs) {
 			console.warn("Sending...");
 			res.json(fhouwdoughs);
-			next();
 		}
 	} catch (err) {
-		console.error("Issue");
-		res.next();
+		console.error('Media send issue: ' + err);
+		res.status(500).json({ error: 'Did not get media' });
 	}
 });
-router.get('/blog-photos', async (req, res, next) => {
+router.get('/blog-photos', async (req, res) => {
 	console.log("Blog Photos Access")
 	try {
 		const togetFolder = './assets/blog-photos';
@@ -196,11 +220,10 @@ router.get('/blog-photos', async (req, res, next) => {
 		if (fhouwdoughs) {
 			console.warn("Sending...");
 			res.json(fhouwdoughs);
-			next();
 		}
 	} catch (err) {
-		console.error("Issue");
-		res.next();
+		console.error('Media send issue: ' + err);
+		res.status(500).json({ error: 'Did not get media' });
 	}
 });
 

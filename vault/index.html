@@ -48,9 +48,8 @@
 	<title>Chrispy's Vault</title>
 </head>
 
-<body
-	style="background-image: url('../images/wallpapers/wallpaper-cereal-mountain-1.jpg'); max-height: 200vh; overflow-x: hidden !important;"
-	hx-get="../compon/tube.html" hx-target="nav" hx-trigger="load" hx-swap="afterend">
+<body style="max-height: 200vh; overflow-x: hidden !important;" hx-get="../compon/tube.html" hx-target="nav"
+	hx-trigger="load" hx-swap="afterend">
 
 	<nav hx-get="/nav.html" hx-target="this" hx-trigger="load" hx-swap="innerHTML" x-bg></nav>
 
@@ -58,7 +57,7 @@
 	<main x-data="{
 		noteSelection: 0,
 		noteListCount: 0,
-		allNotes: {},
+		allNotes: [],
 		/* // MODIFIED OR NEW NOTE VARIABLES // */
 		modNoteId: '',
 		modNoteTitle: '',
@@ -79,23 +78,16 @@
 		singleNoteTags: '',
 		singleNoteContent: '',
 		singleNoteAll: '',
-		// noteModel: {
-		// 	id: elt.id,
-		// 	title: elt.title,
-		// 	location: elt.location,
-		// 	createdAt: elt.created_at,
-		// 	updatedAt: elt.updated_at,
-		// 	audio: elt.audio || null,
-		// 	photos: elt.photos || null,
-		// 	tags: elt.tags || null,
-		// 	content: elt.content
-		// },
 		singleNote: [],
-		newSingleNote: {},
 		jsonNote: {},
 		totalNotes: [],
 		notesUniqueYears: ['2024', '2025', '2026'],
 		notesUniqueTags: ['blogging', 'cmbr', 'philosophy', 'venting'],
+		allTags: [],
+		tagListOpen: false,
+		toggleTagListOpen: function(){
+			this.tagListOpen = ! this.tagListOpen;
+		},
 		tagValue: '',
 		singleNoteOpen: false,
 		loadingNotes: false,
@@ -110,6 +102,9 @@
 		},
 		async getNoteById(val){
 			return await $get(`/api/notes/${val}`);
+		},
+		async getNotesCountByUser(){
+			return await $get(`/api/notes/count/${Alpine.store('settings').name}`);
 		},
 		async getAllNotesByUser(){
 			return await $get(`/api/notes/all/${Alpine.store('settings').name}`);
@@ -133,9 +128,9 @@
 				routed = true;
 			} catch (error) {
 				if (typeof note !== Object) {
-					console.warn('Parameter is non-object: ' + note);
+					console.log('Ignored Tubevid Non-Object @ routeNoteSelection');
 				} else {
-					console.error(error);
+					console.log('Ignored Tubevid Load @ routeNoteSelection');
 				}
 			} finally {
 				return routed;
@@ -148,22 +143,10 @@
 		}
 	}" class="index-grid">
 
-		<!-- % c1, u2, d3 % -->
-		<article class="cmbr-item hr-push-up" x-data="{
-			active: 0,
-			showCREATE: false,
-			showUPDATE: false,
-			showDELETE: false,
-			toggleCREATE(){
-				this.showCREATE=!this.showCREATE; 
-			},
-			toggleUPDATE(){
-				this.showUPDATE=!this.showUPDATE;
-			},
-			toggleDELETE(){
-				this.showDELETE=!this.showDELETE;
-			}, 
-			}" x-init="allNotes = getAllNotesByUser()">
+		<!-- % c1, r2, u3, d4 % -->
+		<article class="cmbr-item hr-push-up" x-data="{ active: 0 }" x-init="allNotes = getAllNotesByUser();"
+			@submittal="active = 0;  $nextTick(() => { allNotes = getAllNotesByUser(); });">
+
 			<hr class=" hr-push-up">
 			<div class="button-grid-row">
 				<div x-data="{
@@ -174,7 +157,7 @@
 					set modifying(value) {
 							this.active = value ? this.id : null
 					},
-				}" @submittal.window.delay.2s="modifying = ! modifying; allNotes = getAllNotesByUser()">
+				}">
 					<h2 :id="$id('cmbr-depot-title')" class="lora-bold">Create</h2>
 					<button class="cmbr-button-chrispy"
 						:style="modifying ? 'border-color: inherit;' : 'border-color: black;'" :disabled="active === 3"
@@ -204,7 +187,7 @@
 					set modifying(value) {
 							this.active = value ? this.id : null;
 					},
-				}" @submittal.window.delay.2s="modifying = ! modifying; allNotes = getAllNotesByUser()">
+				}">
 					<h2 :id="$id('cmbr-depot-title')" class="lora-bold">Update</h2>
 					<button class="cmbr-button-chrispy"
 						:style="modifying ? 'border-color: goldenrod;' : 'border-color: black;'"
@@ -219,7 +202,7 @@
 					set modifying(value) {
 						this.active = value ? this.id : null;
 					},
-				}" @submittal.window.delay.2s="modifying = ! modifying; allNotes = getAllNotesByUser()">
+				}">
 					<h2 :id="$id('cmbr-depot-title')" class="lora-bold">Delete</h2>
 					<button class="cmbr-button-chrispy"
 						:style="modifying ? 'border-color: indianred;' : 'border-color: black;'"
@@ -229,7 +212,7 @@
 			</div>
 			<div x-show="active===1" x-collapse x-cloak>
 				<div hx-get="/vault/notes/createNote" hx-trigger="intersect" hx-target="this" hx-swap="innerHTML"
-					@intersect="htmx.process($el)">
+					@intersect="htmx.process($el);">
 				</div>
 
 			</div>
@@ -241,8 +224,8 @@
 			</div>
 			<div x-show="active===3" x-collapse x-cloak>
 
-				<div hx-get="/vault/notes/updateNote" hx-trigger="intersect" hx-target="this" hx-swap="innerHTML"
-					@intersect="htmx.process($el)">
+				<div hx-get="/vault/notes/updateNote" hx-trigger="intersect" hx-target="this"
+					hx-swap="innerHTML settle:500ms transition:true" @intersect="htmx.process($el)">
 				</div>
 			</div>
 			<div x-show="active===4" x-collapse x-cloak>
@@ -255,7 +238,7 @@
 		</article>
 
 		<section class="cmbr-item">
-			<div @notify="routeNoteSelection(newSingleNote);">
+			<div>
 				<heading>
 					<div x-show="routeFlagged" class="grid-col-1">
 						<span class="lora-bold flexfixed-row" x-text="'CMBR Note Loaded'"></span>
@@ -292,9 +275,9 @@
 
 						<template x-for="(note, index) in allNotes" :key="index">
 
-							<div @click="noteSelection = Number(note.id);
-								$dispatch('route', { content: note.title })"
-								:style="note.id == noteSelection ? 'color: var(--cmbr-gold)' : 'inherit'">
+							<div @load.once="index == 0 ? routeNoteSelection(note) : ''"
+								@click="noteSelection = Number(note.id); routeNoteSelection(note); $dispatch('route', { content: note.title })"
+								:style="note.id == noteSelection ? 'color: var(--cmbr-gold)' : 'inherit';">
 
 								<div class="chrispynote"
 									:style="'background-image: url(' + note.photos + '); cursor: pointer;'">
@@ -307,11 +290,11 @@
 
 					</div>
 				</div>
-				<div style="display:contents;">
+				<!-- <div x-show="noteSelection !== 0" x-cloak>
 					<template x-for="note in $get('/api/notes/' + noteSelection);">
 						<output x-ref="noteLoadOutput" x-html="routeNoteSelection(note)"></output>
 					</template>
-				</div>
+				</div> -->
 			</div>
 
 		</section>

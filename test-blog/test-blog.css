@@ -40,7 +40,7 @@ main {
 	/* border-width: 0.3rem; */
 	background: #0f0b07de;
 	height: max-content;
-	max-width: 50%;
+	max-width: 100%;
 }
 
 #blog-post-body>ul {
@@ -48,6 +48,10 @@ main {
 }
 
 #blog-post-body>ul>li::before {
+	content: attr(item) "⇒ ";
+}
+
+#blog-post-body>ol>li::before {
 	content: attr(item) "⇒ ";
 }
 
@@ -140,9 +144,9 @@ main {
 }
 
 #blog-photos {
-	box-sizing: content-box;
-	contain: content;
-	background-image: url('../images/wallpapers/wallpaper-cereal-mountain-1.jpg');
+	box-sizing: border-box;
+	/* outline: 0.1rem dotted salmon; */
+	background-image: transparent;
 	background-size: cover;
 	background-position: 100%;
 	height: 10rem;

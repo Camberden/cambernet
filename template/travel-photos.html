@@ -14,15 +14,7 @@
 	<button class="trigger-box" @click="folderData = await $get('/api/media/travel-photos')">
 		Show Travel Photos
 	</button>
-	<img id="cmbr-loading" class="htmx-indicator" width="100%" height="100%" src="../images/squares-fade.svg"
-		alt="loading..." cmbr-loading />
 
-	<form hx-post="/api/media/upload" hx-encoding="multipart/form-data" hx-target="#upload-zone-1"
-		hx-indicator="#progress">
-		<input type="file" name="travel" />
-		<button type="submit">Upload</button>
-		<div id="progress" class="htmx-indicator">Uploading...</div>
-	</form>
 
 	<div id="upload-zone-1"> </div>
 

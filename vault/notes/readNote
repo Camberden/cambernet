@@ -1,5 +1,4 @@
-<div id="blog-post-target" class="blogging-font" style="max-width: 40rem; background-color: var(--cmbr-blass);"
-	x-effect="htmx.process($el)">
+<div id="blog-post-target" class="blogging-font" background-color: var(--cmbr-blass);" x-effect="htmx.process($el)">
 	<div>
 		<p x-text="singleNoteCreatedAt.substring(0, singleNoteCreatedAt.indexOf('T'))">August 11th, 2024</p>
 		<p x-text="singleNoteLocation">Chapel Hill Suite</p>

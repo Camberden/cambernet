@@ -201,7 +201,7 @@
 										x-text="'Load Video'"></button>
 									<select
 										@change="tubeVideoIdentity = $el.value; $nextTick(() => { loadTubeVideo(); })">
-										<option x-text="'Select Video'" disabled></option>
+										<option x-text="'Select Video'" value="TrlKxV5KWJo"></option>
 										<template x-for="(item, index) in tubeVids" :key="index">
 											<option x-text="getTubeVidId(item)">
 											</option>
@@ -293,10 +293,14 @@
 								const bodyTag = document.querySelector('body');
 								
 								if (this.currentWallpaper === paper){
+									this.currentWallpaper = 'var(--bg-image)';
 									bodyTag.setAttribute('style', `background-image: var(--bg-image);`);
+									Alpine.store('settings').wallpaper = this.currentWallpaper;
+
 								} else {
 									this.currentWallpaper = paper;
 									bodyTag.setAttribute('style', `background-image: url('${this.currentWallpaper}');`);
+									Alpine.store('settings').wallpaper = this.currentWallpaper;
 								}
 								console.info('Wallpaper Changed: ' + paper);
 							},
@@ -425,31 +429,25 @@
 							x-text="'Site Monitor'"></b>
 						<hr class="hr-cmbr-legacy-gradient"><br>
 					</div>
-					<div x-show="expanded" id="site-monitor" class="vt323 grid-col-1" style="box-sizing: border-box; border-right: 0.3rem ridge grey;
-							color: mediumturquoise;" x-cloak>
+					<div id="site-monitor" class="vt323 grid-col-1" style="box-sizing: border-box; border-right: 0.3rem ridge grey;
+							color: mediumturquoise;">
 						<div class="flex-table-r"><span x-text="'&hksearow;'"></div>
-						<!-- <div hx-post="/api/auth/version" hx-trigger="intersect delay:500ms" hx-target="this"
-								hx-swap="innerHTML">
-								<img width="100%" height="100%" src="../images/squares-fade.svg" alt="loading..."
-									cmbr-loading />
-							</div>
-							<div hx-post="/api/auth/threads" hx-trigger="intersect delay:1000ms" hx-target="this"
-								hx-swap="innerHTML">
-								<img width="100%" height="100%" src="../images/squares-fade.svg" alt="loading..."
-									cmbr-loading />
-							</div> -->
-
+						<div hx-post="/api/auth/version" hx-trigger="intersect delay:500ms" hx-target="this"
+							hx-swap="innerHTML">
+							<img width="100%" height="100%" src="../images/squares-fade.svg" alt="loading..."
+								cmbr-loading />
+						</div>
+						<div hx-post="/api/auth/threads" hx-trigger="intersect delay:1000ms" hx-target="this"
+							hx-swap="innerHTML">
+							<img width="100%" height="100%" src="../images/squares-fade.svg" alt="loading..."
+								cmbr-loading />
+						</div>
 						<div hx-get="../template/resizer" hx-trigger="intersect delay:1200ms" hx-target="this"
 							hx-swap="innerHTML">
 							<img width="100%" height="100%" src="../images/squares-fade.svg" alt="loading..."
 								cmbr-loading />
 						</div>
 
-					</div>
-					<div>
-						<button class="cmbr-lock" hx-get="../template/processes.html" hx-trigger="click delay:1s"
-							hx-target="#site-monitor" hx-swap="beforeend" x-text="'Processes'">
-						</button>
 					</div>
 
 					<!-- ! Site Effects Dispatch ! -->

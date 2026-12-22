@@ -6,21 +6,21 @@ const router = express.Router();
 
 // Get all notes (public)
 router.get('/', async (req, res) => {
-    console.log('Notes API: router.get(`/`)');
-    pool.releaseConnection();
+
+    console.log('NOTES API: [=====| GET / (public) |==========>');
+    let connection;
     if (!req.user) {
         console.log("No user.");
     };
 
     try {
-        console.log("accessing router.get('/')");
-        await pool.getConnection();
+        connection = await pool.getConnection();
 
-        const [notes] = await pool.execute(
+        const [notes] = await connection.execute(
             'SELECT n.id, n.title, n.location, n.audio, n.photos, n.tags, n.content, n.created_at, u.username FROM notes n JOIN users u ON n.user_id = u.id ORDER BY n.created_at DESC'
         );
 
-        pool.releaseConnection();
+        connection.release();
 
         // Parse JSON fields
         const parsedNotes = notes.map(note => ({
@@ -39,7 +39,7 @@ router.get('/', async (req, res) => {
 
 // All notes for User (private)
 router.get('/all/:username', cookieJwtAuth, async (req, res) => {
-    console.log('NOTES API: router.get(`/all/:username`) [const parsedNotes notes.map(note => ({...notes, }));]');
+    console.log('NOTES API: [=====| GET all/:username |==========>');
 
     let connection;
     try {
@@ -53,27 +53,18 @@ router.get('/all/:username', cookieJwtAuth, async (req, res) => {
             console.log("Not a user.");
             return res.status(404).json({ error: "Not logged in at NOTES API Access" });
         }
-        // const currentUser = req.user.payload.username;
-        console.log('NOTES API User [=====> ' + username);
-
         connection = await pool.getConnection();
-
         // 'SELECT bp.id, bp.title, bp.location, bp.tags, bp.photos, bp.audio, bp.content, bp.created_at, u.username FROM blog_posts bp JOIN users u ON bp.user_id = u.id ORDER BY bp.created_at DESC'
         const [notes] = await connection.execute(
             'SELECT n.*, u.username FROM notes n JOIN users u ON n.user_id = u.id WHERE u.username = ? ORDER BY n.id DESC',
             [username]
         );
-        const [totalNotes] = await connection.execute(
-            'SELECT COUNT(*) AS notesCount FROM notes n JOIN users u ON n.user_id = u.id WHERE u.username = ?',
-            [username]
-        );
-
-        console.log("Total Notes Count for User: " + totalNotes[0].notesCount);
 
         if (notes.length === 0) {
             connection.release();
             res.send({
                 message: 'No notes found for this user.',
+                counts: totalNotes[0].notesCount,
                 user: currentUser,
             });
         }
@@ -94,8 +85,39 @@ router.get('/all/:username', cookieJwtAuth, async (req, res) => {
     }
 });
 
+router.get('count/:username', cookieJwtAuth, async (req, res) => {
+
+    let connection;
+    try {
+        // const { id } = req.params;
+        const { username } = req.params;
+        console.log("Fetching NOTE with username:", username);
+        console.log("username type:", typeof username);
+
+        console.log('currentUser from NOTES API' + username);
+        if (!req.user) {
+            console.log("Not a user.");
+            return res.status(404).json({ error: "Not logged in at NOTES API Access" });
+        }
+        connection = await pool.getConnection();
+        const [totalNotes] = await connection.execute(
+            'SELECT COUNT(*) AS notesCount FROM notes n JOIN users u ON n.user_id = u.id WHERE u.username = ?',
+            [username]
+        );
+        console.log("Total Notes Count for User: " + totalNotes[0].notesCount);
+
+        res.send(totalNotes[0].notesCount);
+
+    } catch (error) {
+        console.error('Note fetch error:', error);
+        res.status(500).json({ error: 'Failed to fetch all notes of user.' });
+    }
+
+});
+
 router.get('/:id', cookieJwtAuth, async (req, res) => {
-    console.log('NOTESAPI: router.get(`/:id`) [const id = req.params.id]');
+
+    console.log('NOTES API: [=====| GET :id |==========>');
     let connection;
     try {
         const id = parseInt(req.params.id).toFixed(0);
@@ -129,7 +151,8 @@ router.get('/:id', cookieJwtAuth, async (req, res) => {
 
 // Create a new note
 router.post('/', cookieJwtAuth, async (req, res) => {
-    console.log('Notes API: router.post(`/`)');
+
+    console.log('NOTES API: [=====| POST / |==========>');
     let connection;
     try {
         const { newNoteTitle, newNoteLocation, newNoteAudio, newNotePhotos, newNoteTags, newNoteContent } = req.body;
@@ -164,24 +187,22 @@ router.post('/', cookieJwtAuth, async (req, res) => {
 
 // Update a note (owner only)
 router.put('/update/:id', cookieJwtAuth, async (req, res) => {
-    console.log('Notes API: router.PUT(`/update/:id`)');
-    console.log('|========================> PUTTING PUDDING!');
+
+    console.log('NOTES API: [=====| PUT :id |==========>');
     const id = Number.parseInt(req.params.id);
     const userId = req.user?.id;
     if (!Number.isInteger(id) || id < 1) {
         return res.status(400).json({ error: 'Invalid Note ID' });
     }
-    console.log('|========================> PUTTING PUDDING!');
 
     if (!userId) {
         return res.status(401).json({ error: 'Unauthorized' });
     }
-    console.log('|========================> PUTTING PUDDING!');
     let connection;
     try {
 
-        console.log("Putting NOTE with ID:", id);
-        console.log("Id type:", typeof id);
+        // console.log("Putting NOTE with ID:", id);
+        // console.log("Id type:", typeof id);
         connection = await pool.getConnection();
         // TODO updateNoteTitle, updateNoteLocation, updateNoteAudio, updateNotePhotos, updateNoteTags, updateNoteContent
         const {
@@ -192,8 +213,6 @@ router.put('/update/:id', cookieJwtAuth, async (req, res) => {
             updateNoteTags: tags,
             updateNoteContent: content
         } = req.body;
-        console.log('|========================> TRYING PUTTING PUDDING!!!!!!!1');
-
         // Check ownership
         const [notes] = await connection.execute(
             'SELECT user_id FROM notes WHERE id = ?',
@@ -215,7 +234,7 @@ router.put('/update/:id', cookieJwtAuth, async (req, res) => {
             [title, location, audio, photos, tags, content, id]
         );
         connection.release();
-        res.json({ message: 'Note updated successfully' });
+        res.send('Note updated successfully');
 
     } catch (error) {
         connection?.release();
@@ -226,6 +245,8 @@ router.put('/update/:id', cookieJwtAuth, async (req, res) => {
 
 // Delete a note (owner only)
 router.delete('/:id', cookieJwtAuth, async (req, res) => {
+
+    console.log('NOTES API: [=====| DELETE :id |==========>');
     let connection;
     try {
         const { id } = req.params;
@@ -253,7 +274,7 @@ router.delete('/:id', cookieJwtAuth, async (req, res) => {
 
         connection.release();
 
-        res.json({ message: 'Note deleted successfully' });
+        res.send('Note deleted successfully');
     } catch (error) {
         connection.release();
         console.error('Note delete error:', error);

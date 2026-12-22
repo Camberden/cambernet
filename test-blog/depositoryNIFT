@@ -100,26 +100,19 @@
 		this.routeFlagged = ! this.routeFlagged;
 	}
 	
-
-
 	}" x-init="allNotes = getAllNotesByUser()">
 
 	<!-- % LEFT -->
-	<div id=" blog-post-listings" class="blog-item" @notify="routeNoteSelection(newSingleNote);">
+	<div id="blog-post-listings" class="blog-item" @notify="routeNoteSelection(newSingleNote);">
 		<heading>
-			<div x-show="routeFlagged" class="grid-row-1-1-1" x-transition:enter.duration.1000ms
-				x-transition:leave.duration.400ms x-transition:enter.scale.80 x-transition:leave.scale.90
-				x-transition.scale.origin.top @visible.delay.1400ms="toggleRouteFlagged()">
-				<h1 class="lora-bold flexfixed-row" x-text="'CMBR Note Loaded'"></h1>
-				<samp class="flexfixed-row" x-ref="noteNotifier"></samp>
-				<i class="nmro flex-table-col-body" x-text="noteSelection + '&emsp14;Selected'"></i>
-			</div>
-			<div x-show=" !routeFlagged" class="grid-row-1-1-1" x-transition:enter.duration.1000ms
-				x-transition:leave.duration.400ms x-transition:enter.scale.80 x-transition:leave.scale.90
-				x-transition.scale.origin.top>
-				<h1 class="lora-bold flexfixed-row" x-text="'CMBR Notes Despository'"></h1>
-				<samp class="flexfixed-row" x-text="'Welcome, ' + Alpine.store('settings').name"></samp>
-				<i class="flexfixed-row" x-text="'Browse below &downarrow;'"></i>
+			<div class="grid-row-1-1-1" x-transition @intersect.1400ms="routeFlagged = ! routeFlagged">
+				<h1 class="lora-bold flexfixed-row" x-text="'CMBR Netjournal'"></h1>
+				<div x-show="routeFlagged" style="display:contents" x-transition>
+					<i class="nmro flex-table-col-body" x-text="noteSelection + '&emsp14;Selected'"></i>
+				</div>
+				<div x-show="!routeFlagged" style="display:contents" x-transition>
+					<i class="flexfixed-row" x-text="'for ' + Alpine.store('settings').name"></i>
+				</div>
 			</div>
 		</heading>
 		<div>
@@ -140,7 +133,7 @@
 		<hr class="hr-groove-top">
 
 		<!-- ! CHANGE NOTE SELECTION ! -->
-		<div @notify="toggleRouteFlagged(); $nextTick(() => $refs.noteNotifier.innerText = $event.detail.message);">
+		<div @notify="routeFlagged = true">
 
 			<ul id="blog-post-list" @route="
 			$dispatch('notify', { message: 'Note Content Changed!' })">
@@ -164,6 +157,8 @@
 				<output x-ref="noteLoadOutput" x-html="routeNoteSelection(note)"></output>
 			</template>
 		</div>
+		<hr class="hr-groove-bottom">
+		<hr class="hr-cmbr-dark-gradient">
 	</div>
 
 
@@ -363,7 +358,7 @@
 
 
 		<!--! Target !-->
-		<div id="blog-post-target" class="blogging-font" style="max-width: 40rem; background-color: var(--cmbr-blass);"
+		<div id="blog-post-target" class="blogging-font" style="background-color: var(--cmbr-blass);"
 			@htmx.process($el);>
 			<div>
 				<p x-text="singleNoteCreatedAt.substring(0, singleNoteCreatedAt.indexOf('T'))">August 11th, 2024</p>
@@ -385,6 +380,7 @@
 
 	<!-- % RIGHT -->
 	<div id="blog-post-media" class="blog-item">
+
 		<div>
 			<!-- <div x-text="noteSelection"></div> -->
 			<strong id="blog-post-title" x-text="singleNoteTitle">
@@ -392,33 +388,32 @@
 			<hr class="hr-cmbr-dark-gradient">
 			<hr class="hr-groove-top">
 		</div>
+		<div style="max-height: 42rem; overflow-y: auto;">
+			<div id="blog-tags">
+				<template x-for="tag of singleNoteTags.split(', ')">
+					<option class="click-bar chrispy" x-text="tag"></option>
+				</template>
+			</div>
 
-		<div id="blog-tags">
-			<template x-for="tag of singleNoteTags.split(',')">
-				<option class="click-bar chrispy" x-text="tag"></option>
-			</template>
-		</div>
+			<div x-ref="blogMap" id="blog-map">
+				<samp x-text="singleNoteLocation"></samp>
+			</div>
 
-		<div x-ref="blogMap" id="blog-map">
-			<samp x-text="singleNoteLocation"></samp>
-		</div>
+			<div id="blog-photos" @mouseenter="$tooltip(singleNotePhotos)" style="width:300px; height: 100px;"
+				:style="'outline: 0.2rem dotted burlywood; background-image: url(' + singleNotePhotos + ');'">
+			</div>
 
-		<figure id="blog-photos" @mouseenter="$tooltip(singleNotePhotos)" style="width:300px; height: 100px;"
-			:style="'outline: 0.2rem dotted burlywood; background-image: url(' + singleNotePhotos + ');'">
-			<figcaption x-text="singleNotePhotos">
-			</figcaption>
-		</figure>
-
-		<div id="blog-music" style="outline: 0.2rem dotted mediumslateblue;">
-			<!-- <div id="player"></div> -->
-			<div hx-get="../compon/tubeSlot" hx-target="this" hx-swap="outerHTML" hx-trigger="load">
-				<img width="100" height="100" src="../images/squares-fade.svg" alt="loading..." cmbr-loading />
+			<div id="blog-music" style="outline: 0.2rem dotted mediumslateblue;">
+				<div hx-get="../compon/tubeSlot" hx-target="this" hx-swap="outerHTML" hx-trigger="load">
+					<img width="100" height="100" src="../images/squares-fade.svg" alt="loading..." cmbr-loading />
+				</div>
 			</div>
 		</div>
-		<hr class="hr-groove-bottom">
-		<hr class="hr-cmbr-dark-gradient">
+		<div>
+			<hr class="hr-groove-bottom">
+			<hr class="hr-cmbr-dark-gradient">
+		</div>
 	</div>
-
 
 </main>
 

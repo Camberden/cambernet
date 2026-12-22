@@ -1,5 +1,4 @@
-<form id="notes-form" class="flex-table-header button-grid-row" :hx-post="'/api/notes/'" hx-target="this"
-	hx-trigger="submit" hx-swap="innerHTML" x-effect="htmx.process($el)">
+<form id="notes-form" class="flex-table-header button-grid-row">
 
 	<div>
 		<label for="newNoteTitle" x-text="'Title'"></label><br>
@@ -23,15 +22,7 @@
 		<input x-model="modNotePhotos" type="text" id="newNotePhotos" class="flexfixed-input-text" name="newNotePhotos">
 	</div>
 
-	<div x-data="{
-					allTags: [],
-					tagListOpen: false,
-					toggleTagListOpen: function(){
-						this.tagListOpen = ! this.tagListOpen;
-					},
-
-				}">
-
+	<div>
 		<label for="newNoteTags"></label><br>
 		<input x-ref="newNoteTagRef" id="newNoteTags" x-model="modNoteTags" type="text" name="newNoteTags"
 			class="flexfixed-input-text">
@@ -51,9 +42,11 @@
 	</div>
 	<div>
 		<strong x-text="'Submit'"></strong><br>
-		<button class="cmbr-button-chrispy" type="submit" x-text="'Create Note'"
+		<button class="cmbr-button-chrispy" x-text="'Create Note'" :hx-post="'/api/notes/'" hx-target="next output"
+			hx-trigger="click" hx-swap="innerHTML" x-effect="htmx.process($el)"
 			@click="$dispatch('submittal', { message: 'Submittal: Note Created' })" cmbr-i>
 		</button>
+		<output></output>
 	</div>
 </form>
 <div class="flex-table-row grid-col-6x-1" style="color: indianred; border-bottom-color: cadetblue;">

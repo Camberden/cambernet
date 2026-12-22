@@ -289,7 +289,7 @@ document.addEventListener('alpine:init', () => {
 		$theme: Alpine.$persist('legacy').as('CMBRnetTheme'),
 		$wallpaper: Alpine.$persist('var(--bg-image)').as('CMBRnetWallpaper'),
 		$language: Alpine.$persist('en').as('CMBRnetLanguage'),
-		$lastPlayingVideo: Alpine.$persist('https://www.youtube.com/watch?v=3kBvuZwM8rA').as('CMBRnetLastPlayingVideo'),
+		$lastPlayingVideo: Alpine.$persist('TrlKxV5KWJo').as('CMBRnetLastPlayingVideo'),
 		$lastPlayingVideoTimestamp: Alpine.$persist(0).as('CMBRnetLastPlayingVideoTimestamp'),
 		$lastPlayingTune: Alpine.$persist('Meaning').as('CMBRnetLastPlayingTune'),
 		$lastViewedNetjournal: Alpine.$persist(50).as('CMBRnetLastViewedNetjournal'),
@@ -377,10 +377,22 @@ document.addEventListener('alpine:init', () => {
 			this.$language = choice;
 			document.body.lang = this.language;
 		},
-		setLastPlayingVideo(choice) {
+
+		get lastPlayingVideo() {
+			return this.$lastPlayingVideo
+		},
+		set lastPlayingVideo(choice) {
 			console.log('Last Played Video Saved');
 			Alpine.$persist(choice).as('CMBRnetLastPlayingVideo');
 			this.$lastPlayingVideo = choice;
+		},
+		get lastPlayingVideoTimestamp() {
+			return this.$lastPlayingVideoTimestamp
+		},
+		set lastPlayingVideoTimestamp(choice) {
+			console.log('Last Played Video Saved');
+			Alpine.$persist(choice).as('CMBRnetLastPlayingVideoTimestamp');
+			this.$lastPlayingVideoTimestamp = choice;
 		},
 		setLastPlayingVideoTimestamp(choice) {
 			Alpine.$persist(choice).as('CMBRnetLastPlayingVideoTimestamp');
@@ -563,7 +575,7 @@ const cmbrMdPlain = {
 const CMBRmarkedConfig = {
 	name: 'heading',
 	level: 'block',
-	start(src) { return src.match('##')?.index; },
+	start(src) { return src.match('#')?.index; },
 	tokenizer(src, tokens) {
 		const rule = /^(#{1,6})[ \t]+([^\r\n]+?)[ \t]*#*\r?(?:\n+|$)/;
 		const match = rule.exec(src);
@@ -576,7 +588,7 @@ const CMBRmarkedConfig = {
 			};
 		}
 		// return false to use original heading tokenizer
-		return false;
+		return true;
 	},
 };
 
@@ -595,7 +607,7 @@ const cmbrThematicBreak = {
 		}
 	},
 	renderer() {
-		return '<hr class="hr-cmbr-gradient">\n';
+		return '<hr cmbrhr>\n';
 	},
 };
 
@@ -947,7 +959,6 @@ const CMBRutil = {
 	 * @constant
 	 * @description default YouTube video ID: John Cage - 4:33
 	 */
-	tubeVideo: '6uNkTqNSulY',
 
 	/* |====================>
 	! JSON & Fetch API

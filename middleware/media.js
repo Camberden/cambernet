@@ -10,7 +10,7 @@ const storageHEIC = multer.diskStorage({
 		}
 	},
 	filename: (req, file, cb) => {
-		cb(null, Date.now() + '-' + file.originalname);
+		cb(null, Date.now() + '-' + file.originalname.substring(file.originalname.lastIndexOf('.'), file.originalname.length));
 	}
 });
 const storageWALLPAPERS = multer.diskStorage({
@@ -22,7 +22,7 @@ const storageWALLPAPERS = multer.diskStorage({
 		}
 	},
 	filename: (req, file, cb) => {
-		cb(null, 'wallpaper-' + Date.now());
+		cb(null, 'wallpaper-' + Date.now() + file.originalname.substring(file.originalname.lastIndexOf('.'), file.originalname.length));
 	}
 });
 const storageTRAVEL = multer.diskStorage({
@@ -34,7 +34,7 @@ const storageTRAVEL = multer.diskStorage({
 		}
 	},
 	filename: (req, file, cb) => {
-		cb(null, 'photo-' + 'aa-' + 'bb-' + Date.now());
+		cb(null, 'photo-' + 'aa-' + 'bb-' + Date.now() + file.originalname.substring(file.originalname.lastIndexOf('.'), file.originalname.length));
 	}
 }
 );

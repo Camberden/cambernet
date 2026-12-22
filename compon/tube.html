@@ -49,7 +49,7 @@
 		});
 	};
 	function onPlayerReady(event) {
-		event.target.cueVideoById(tubeVideoIdentity);
+		event.target.cueVideoById(Alpine.store('settings').lastPlayingVideo);
 	};
 
 	// ! playColors Monitors whether it is playing! :o
@@ -57,13 +57,13 @@
 		const ytStateTimeout = setTimeout(
 			playColors = false,
 			console.info("Sixty-five-thousand."),
-			console.info('playColors is now false'),
+			// console.info('playColors is now false'),
 			65000);
 		if (event.data == YT.PlayerState.PLAYING) {
 			clearTimeout(ytStateTimeout);
-			console.info('cleared s65000');
+			// console.info('cleared s65000');
 			playColors = true;
-			console.info('playColors is now true');
+			// console.info('playColors is now true');
 		}
 	};
 	/**
@@ -85,9 +85,12 @@
 			console.groupCollapsed("Loaded & Paused " + player.videoTitle);
 			console.groupEnd();
 			nowPlaying = player.videoTitle;
-			console.log('Playcolors: @ pauseVidonConsole after: ' + playColors);
+			// if (tubeVideoIdentity) {
+			// 	Alpine.store('settings').lastPlayingVideo = tubeVideoIdentity;
+			// };
+			// console.log('Playcolors: @ pauseVidOnConsole after: ' + playColors);
 		}, 500));
-		console.log("Now Playing: " + nowPlaying);
+		console.log("Now Playing: " + player.videoTitle);
 	};
 	function loadTubeVideo() {
 		playColors = false;
@@ -95,6 +98,7 @@
 			if (!tubeVideoIdentity) {
 				player.cueVideoById("TrlKxV5KWJo");
 			} else {
+				Alpine.store('settings').lastPlayingVideo = tubeVideoIdentity;
 				player.cueVideoById(tubeVideoIdentity);
 			}
 		} catch (error) {
@@ -113,7 +117,7 @@
 		} finally {
 			pauseVideoOnConsole();
 		}
-	}
+	};
 
 
 </script>

@@ -1,6 +1,4 @@
-<!-- % PUTTING % PUDDING % |==========|-->
-<form id="update-notes-form" class="flex-table-header button-grid-row" :hx-put="'/api/notes/update/' + noteSelection"
-	hx-trigger="submit" hx-target="this" hx-swap="innerHTML" x-effect="htmx.process($el)">
+<form id="update-notes-form" class="flex-table-header button-grid-row">
 	<div>
 		<label for="updateNoteTitle" x-text="'Title'"></label><br>
 		<input type="text" id="updateNoteTitle" class="flexfixed-input-text" :value="singleNoteTitle"
@@ -20,29 +18,65 @@
 			name="updateNoteAudio">
 	</div>
 
+	<!-- <div x-data="{
+		singleNotePhotoUPDATE: {},
+		singleNotePhotoINPUT(){
+			this.singleNotePhotoUPDATE = singleNotePhotos.replaceAll('../', '');
+		},
+		get snpU(){
+			return this.singleNotePhotoUPDATE;
+		},
+		photoMenuTravel: [],
+		photoMenuTravelOpen: false,
+		photoMenu(){
+			return $get('/api/media/travel-photos');
+		},
+		refreshPhotoMenu(val){
+			this.photoMenuTravel.push(val);
+		},
+		togglePhotoMenuTravelOpen(){
+			this.photoMenuTravelOpen = ! this.photoMenuTravelOpen;
+		},
+	}" x-init="singleNotePhotoINPUT(); photoMenuTravel = $get('/api/media/travel-photos')">
+		<form id="updPhoto" hx-boost="true" hx-post="/api/media/upload/travel" hx-trigger="submit"
+			hx-target="next output" hx-swap="innerHTML" enctype="multipart/form-data"
+			@htmx:after:request="console.log('Ran')">
+			<input type="file" name="travel" />
+			<button x-text="'Photo Upload'" class="cmbr-button-chrispy"></button>
+		</form>
+		<label for="updateNotePhotos" x-text="'Photos'"></label><br>
+		<output x-html="singleNotePhotoUPDATE"></output>
+		<div class="click-bar" @click="togglePhotoMenuTravelOpen()"><span x-text="'Select Photo'"></span></div>
+		<div class="trigger-collapse" x-show="photoMenuTravelOpen" style="z-index: 100;" x-collapse x-cloak>
+			<template x-for="item in $get('/api/media/travel-photos')">
+				<div>
+					<input type="radio" name="updateNotePhotos" :value="item"
+						@click="singleNotePhotoUPDATE = $el.value" />
+					<span x-text="item"></span>
+					<picture>
+						<source :srcset="'/assets/travel-photos/' + item" media="(orientation: landscape)" />
+						<img :src="'/assets/travel-photos/' + item" width="30" height="20" alt="Travel" />
+					</picture>
+				</div>
+			</template>
+		</div>
+	</div> -->
+
 	<div>
-		<!-- TODO: HANDLE FILE UPLOAD -->
-		<!-- <form hx-boost="true" action="/api/media/upload" method="POST" enctype="multipart/form-data">
-			<input type="file" name="heic-photo" />
-			<button type="submit" x-text="'Photo Upload'" class="trigger-box" @submit.stop></button>
-		</form> -->
 		<label for="updateNotePhotos" x-text="'Photos'"></label><br>
 		<input type="text" id="updateNotePhotos" class="flexfixed-input-text" :value="singleNotePhotos"
 			name="updateNotePhotos">
 	</div>
 
-	<div x-data="{
-					updateNoteTagsPresets: false,
-				}">
 
-		<label for="updateNoteTags" x-text="'Tags'"></label><br>
-		<input id="updateNoteTags" type="text" name="updateNoteTags" class="flexfixed-input-text"
-			:value="singleNoteTags">
-		<div class="click-bar" x-text="'Available'" @click="updateNoteTagsPresets = ! updateNotTagsPresents">
-		</div>
-		<ul style="border: 0.2rem ridge goldenrod; cursor: pointer;">
+	<div>
+		<label for="updateNoteTags"></label><br>
+		<input x-ref="updateNoteTagsRef" id="updateNoteTags" type="text" name="updateNoteTags"
+			class="flexfixed-input-text" :value="singleNoteTags">
+		<div class="click-bar" x-text="'Available'" @click="toggleTagListOpen()"></div>
+		<ul x-show="tagListOpen" style="border: 0.2rem ridge goldenrod; cursor: pointer;">
 			<template x-for="(tag, index) in notesUniqueTags" :key="index">
-				<li x-html="tag" @click="tagValue += tag + ', '"></li>
+				<li x-html="tag" @click="$refs.updateNoteTagsRef.value += tag + ', '"></li>
 			</template>
 		</ul>
 	</div>
@@ -52,10 +86,11 @@
 	<textarea id="updateNoteContent" name="updateNoteContent" :value="singleNoteContent" required></textarea>
 
 	<div class="flexfixed-row" style="background-color: var(--cmbr-blass-frame);">
-		<button class="cmbr-button-chrispy" type="submit"
+		<button class="cmbr-button-chrispy" :hx-put="'/api/notes/update/' + noteSelection" hx-trigger="click"
+			hx-target="next output" hx-swap="innerHTML settle:1s transition:true" x-effect="htmx.process($el)"
 			@click="$dispatch('submittal', { message: 'Submittal: Note Content Updated!' })"
 			x-text="'UPDATE NOTE ENTRY'" cmbr-i>
 		</button>
-
+		<output></output>
 	</div>
 </form>
